@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "channel": "pre-alpha",
+  "label": "final pre-alpha",
+  "sourceCommit": "b81cde5a058c471bd138a7970cd3a49dceca50fb",
+  "sourceCommitShort": "b81cde5",
+  "note": "Snapshot tejto verzie pochadza z commitu b81cde5 povodneho repa. Pri kazdej novej verzii tento subor prepiseme (verzia + sourceCommit)."
+}

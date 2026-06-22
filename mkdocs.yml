@@ -1,0 +1,184 @@
+site_name: Kyberware
+site_description: Dokumentácia integračnej platformy Kyberware (.NET 10, Blazor WASM, MS SQL + MongoDB)
+site_author: PRAESTAR
+site_url: https://magors-organisation.github.io/Kyberware/
+repo_url: https://github.com/MAGORS-organisation/Kyberware
+repo_name: MAGORS-organisation/Kyberware
+edit_uri: edit/devel/docs/
+copyright: Copyright &copy; 2026 PRAESTAR
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: sk
+  favicon: assets/favicon.ico
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - navigation.indexes
+    - navigation.top
+    - navigation.tracking
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+    - content.action.edit
+    - content.action.view
+    - announce.dismiss
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Prepnúť na tmavý režim
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Prepnúť na svetlý režim
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    repo: fontawesome/brands/github
+    edit: material/pencil
+    view: material/eye
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/MAGORS-organisation/Kyberware
+  generator: false
+  status:
+    new: Nové
+    deprecated: Zastarané
+
+plugins:
+  - search:
+      lang:
+        - sk
+        - en
+  - glightbox:
+      touchNavigation: true
+      loop: false
+      effect: zoom
+      zoomable: true
+      draggable: true
+  - git-revision-date-localized:
+      type: timeago
+      locale: sk
+      fallback_to_build_date: true
+      enable_creation_date: true
+  - minify:
+      minify_html: true
+      minify_js: true
+      minify_css: true
+
+markdown_extensions:
+  # Pythonove rozšírenia
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+
+  # PyMdown rozšírenia
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.magiclink
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+nav:
+  - Domov: index.md
+  - Architektúra:
+      - architecture/overview.md
+      - Projekty: architecture/projects.md
+      - Tok dát: architecture/data-flow.md
+      - Rozhodnutia (ADR):
+          - architecture/decisions/index.md
+          - architecture/decisions/0001-net-10-platform.md
+          - architecture/decisions/0002-blazor-wasm.md
+          - architecture/decisions/0003-bulma-css.md
+          - architecture/decisions/0004-mssql-mongo-dual.md
+          - architecture/decisions/0005-iis-windows-server-2019.md
+          - architecture/decisions/0006-microsoft-entra-sso.md
+          - architecture/decisions/0007-no-css-framework.md
+          - architecture/decisions/0008-security-and-scalability-baseline.md
+  - Frontend:
+      - frontend/overview.md
+      - Routing: frontend/routing.md
+      - Komponenty: frontend/components.md
+      - Štýly: frontend/styling.md
+  - Backend:
+      - backend/api.md
+      - Web hostiteľ: backend/web-host.md
+      - Application: backend/application-layer.md
+      - Domain: backend/domain.md
+  - Dáta:
+      - data/overview.md
+      - MS SQL: data/ms-sql.md
+      - MongoDB: data/mongodb.md
+  - Integrácie:
+      - integrations/overview.md
+      - Pridanie integrácie: integrations/adding-integration.md
+      - HTTP klient: integrations/http-client.md
+  - Deployment:
+      - deployment/overview.md
+      - Windows Server (od nuly): deployment/windows-server-build-run.md
+      - IIS: deployment/iis.md
+      - Publish: deployment/publish.md
+  - Vývoj:
+      - development/getting-started.md
+      - Konvencie: development/conventions.md
+      - Testovanie: development/testing.md
+      - Git workflow: development/git-workflow.md
+      - Microsoft Entra SSO: development/sso-microsoft-entra.md
+  - Referencia:
+      - reference/configuration.md
+      - reference/nuget-packages.md
+      - reference/glossary.md

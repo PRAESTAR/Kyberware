@@ -1,1 +1,158 @@
 # Kyberware
+
+Integračná platforma postavená na **.NET 10**, hostovaná na **Windows Server 2019 + IIS**, s dátovou vrstvou nad **MS SQL Server** a **MongoDB**. Frontend je moderný **SPA postavený na Blazor WebAssembly** s **vlastným odľahčeným CSS** (bez externého frameworku). Externé integrácie sú vystavené ako samostatné REST **API**.
+
+## Architektúra
+
+Projekt používa Clean Architecture so štyrmi vrstvami a tromi hostiteľmi:
+
+```
+Kyberware.slnx
+├── src/
+│   ├── Kyberware.Domain
+│   ├── Kyberware.Application
+│   ├── Kyberware.Infrastructure
+│   ├── Kyberware.Shared
+│   ├── Kyberware.Web
+│   ├── Kyberware.Web.Client
+│   └── Kyberware.Api
+└── tests/
+    ├── Kyberware.UnitTests
+    └── Kyberware.IntegrationTests
+```
+
+**Závislosti vrstiev:** Web/Api → Application → Domain ← Infrastructure → Application/Domain. Domain nemá žiadne externé závislosti. **Kyberware.Web.Client** (WASM) referencuje len `Kyberware.Shared` — nikdy nie Domain alebo Infrastructure (zaisťuje, že interná logika a connection stringy sa nikdy nedostanú do prehliadača).
+
+## Frontend (Blazor WebAssembly SPA)
+
+- Plnohodnotné single-page rozhranie napísané v C# (zdieľané DTO s API → typesafe end-to-end)
+- Build do statických súborov; servuje sa cez `Kyberware.Web` na IIS
+- Smerovanie cez `<Router>` (klientske, bez postbackov)
+- HTTP klienti:
+  - **default** — volá host (`Kyberware.Web`) — admin endpointy
+  - **`Kyberware.Api`** — pomenovaný klient pre verejné integračné API (CORS musí byť nakonfigurované)
+- Stránky:
+  - `/` — prehľad (`Home.razor`)
+  - `/configuration` — interaktívny prehľad efektívnej konfigurácie s filtrovaním (citlivé hodnoty maskuje server)
+
+## Technologický stack
+
+| Oblasť | Voľba |
+| --- | --- |
+| Runtime | .NET 10 (`net10.0`) |
+| SPA | Blazor WebAssembly (Microsoft.AspNetCore.Components.WebAssembly 10.0.7) |
+| CSS | Vlastný odľahčený systém (`kw-` triedy, bez frameworku) |
+| API | ASP.NET Core (controllers) + Microsoft.AspNetCore.OpenApi (natívne v .NET 10) |
+| Relačná DB | MS SQL Server (EF Core 10) |
+| Dokumentová DB | MongoDB (MongoDB.Driver) |
+| Logovanie | Serilog (Console + File + EventLog) |
+| Validácia | FluentValidation |
+| Mapping | Mapster |
+| Resilience | Polly (HTTP klienti) |
+| Hosting | IIS na Windows Server 2019 |
+| Testy | xUnit, FluentAssertions, NSubstitute, Testcontainers |
+
+## Predpoklady pre vývoj
+
+- **.NET SDK 10.0.203** (alebo novší 10.0.x — viď `global.json`)
+- Windows + PowerShell
+- Voliteľné: lokálne **MS SQL Server**, lokálne **MongoDB**
+
+## Štart
+
+```powershell
+git clone https://github.com/PRAESTAR/Kyberware.git
+cd Kyberware
+
+# obnova a build
+dotnet restore Kyberware.slnx
+dotnet build   Kyberware.slnx
+
+# spustenie WASM SPA + hostiteľa
+dotnet run --project src/Kyberware.Web
+
+# spustenie API (samostatne kvôli škálovateľnosti)
+dotnet run --project src/Kyberware.Api
+
+# testy
+dotnet test Kyberware.slnx
+```
+
+Po spustení `Kyberware.Web` otvor v prehliadači zobrazenú URL (napr. `https://localhost:7114`) — prvý request stiahne WASM bundle, ďalej už beží všetko klientsky.
+
+## Konfigurácia
+
+`Kyberware.Web` aj `Kyberware.Api` zdieľajú **jeden centrálny config `config/kyberware.json`** (typovaný a validovaný pri štarte):
+
+- `Database:SqlServer:ConnectionString` — MS SQL connection string
+- `Database:Mongo:ConnectionString`, `Database:Mongo:Database` — MongoDB
+- `Serilog` — logovanie do konzoly, súborov (`logs/`) a Windows Event Logu
+
+Citlivé hodnoty v lokálnom prostredí dávame do `config/kyberware.Local.json` (ignorované gitom) alebo cez environment variables.
+
+`Kyberware.Web.Client/wwwroot/appsettings.json` (voliteľné) môže obsahovať `ApiBaseUrl` na nasmerovanie WASM-a na verejné API z iného hostu.
+
+## Admin endpointy
+
+Hostiteľ `Kyberware.Web` vystavuje minimal-API:
+
+| Metóda | Endpoint | Popis |
+| --- | --- | --- |
+| `GET` | `/api/admin/health` | Health check (verzia, prostredie, čas) |
+| `GET` | `/api/admin/info` | Verzia, build (commit + čas), prostredie, stav SSO |
+| `GET` | `/api/admin/configuration` | Efektívna konfigurácia s maskovanými citlivými hodnotami |
+
+WASM SPA ich konzumuje cez typovaný klient (`IConfigurationClient`).
+
+## Deployment na IIS (Windows Server 2019)
+
+> 📘 **Kompletný návod od nuly** (inštalácia SDK, kompilácia a spustenie priamo na serveri):
+> [`docs/deployment/windows-server-build-run.md`](docs/deployment/windows-server-build-run.md)
+
+1. Nainštalovať **ASP.NET Core 10.0 Hosting Bundle**.
+2. Publikovať každý hostiteľský projekt zvlášť:
+   ```powershell
+   dotnet publish src/Kyberware.Web -c Release -o publish/web
+   dotnet publish src/Kyberware.Api -c Release -o publish/api
+   ```
+   Publish `Kyberware.Web` automaticky zabuduje WASM bundle z `Kyberware.Web.Client` cez project reference (`UseBlazorFrameworkFiles`).
+3. V IIS vytvoriť dva site-y (alebo aplikácie pod jedným site-om) s pool-om typu **No Managed Code**.
+4. Nastaviť identitu app pool-u tak, aby mala prístup k SQL / Mongo (Trusted_Connection alebo dedikovaný user).
+
+## Vetvenie
+
+- `main` — produkčná vetva, len overené zlúčenia z `devel`
+- `devel` — vývoj a testovanie
+
+## Dokumentácia
+
+Komplexná projektová dokumentácia (architektúra, ADR, integrácie, deployment, know-how) je v `docs/` a generuje sa cez **MkDocs Material**.
+
+```powershell
+# raz nainštalovať
+pip install -r requirements-docs.txt
+
+# lokálny dev server (auto-reload)
+mkdocs serve
+# → http://127.0.0.1:8000
+
+# statický build
+mkdocs build
+# výstup: site/
+```
+
+Štruktúra dokumentácie:
+
+- `docs/index.md` — úvod a rýchla orientácia
+- `docs/architecture/` — Clean Architecture, vrstvy, projekty, ADR
+- `docs/frontend/` — Blazor WASM, routing, komponenty, štýly
+- `docs/backend/` — Web hostiteľ, API, Application, Domain
+- `docs/data/` — MS SQL (EF Core), MongoDB
+- `docs/integrations/` — vzory pre nové integrácie, HTTP klient s Polly
+- `docs/deployment/` — IIS runbook, publish, Windows Server 2019
+- `docs/development/` — getting started, konvencie, testovanie, git workflow
+- `docs/reference/` — konfigurácia, NuGet balíčky, slovník pojmov
+
+## Licencia
+
+Pozri [LICENSE](LICENSE).

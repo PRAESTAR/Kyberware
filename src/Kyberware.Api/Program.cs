@@ -1,0 +1,89 @@
+using Kyberware.Api.Authentication;
+using Kyberware.Application;
+using Kyberware.Hosting;
+using Kyberware.Infrastructure;
+using Kyberware.Shared.Configuration;
+using Microsoft.Extensions.Options;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Anti-fingerprinting: Kestrel nepridáva hlavičku Server (ADR-0008). Pri hostovaní cez
+// IIS in-process treba navyše removeServerHeader vo web.config (IIS 10+).
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
+// Centrálny config (kyberware.json) — rovnaký súbor zdieľaný s Kyberware.Web.
+// ENV premenné a command-line sa pridávajú nakoniec kvôli prednosti (override).
+var configDir = AppContext.BaseDirectory;
+builder.Configuration
+    .AddJsonFile(Path.Combine(configDir, "kyberware.json"), optional: false, reloadOnChange: true)
+    .AddJsonFile(Path.Combine(configDir, $"kyberware.{builder.Environment.EnvironmentName}.json"), optional: true, reloadOnChange: true)
+    .AddJsonFile(Path.Combine(configDir, "kyberware.Local.json"), optional: true, reloadOnChange: true)
+    .AddEnvironmentVariables()
+    .AddCommandLine(args);
+
+// Serilog z centrálneho configu; meno aplikácie per hostiteľ.
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .Enrich.WithProperty("Application", "Kyberware.Api"));
+
+// Typovaný a validovaný centrálny config (fail-fast pri štarte).
+builder.Services.AddSingleton<IValidateOptions<KyberwareOptions>, KyberwareOptionsValidator>();
+builder.Services.AddOptions<KyberwareOptions>()
+    .Bind(builder.Configuration)
+    .ValidateOnStart();
+
+// Aplikačná a infraštruktúrna vrstva
+builder.Services.AddKyberwareApplication();
+builder.Services.AddKyberwareInfrastructure(builder.Configuration);
+
+// Microsoft Entra SSO — registruje sa iba ak Authentication:Enabled = true
+var authEnabled = builder.Services.AddKyberwareAuthentication(builder.Configuration);
+
+// API + OpenAPI (natívne v .NET 10)
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+
+// Hardening (ADR-0008): globálny per-IP rate limiter.
+builder.Services.AddKyberwareRateLimiting();
+builder.Services.AddOpenApi("v1", options =>
+{
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info.Title = "Kyberware API";
+        document.Info.Version = "v1";
+        document.Info.Description = "REST API pre Kyberware platformu (integračné rozhrania).";
+        return Task.CompletedTask;
+    });
+});
+
+var app = builder.Build();
+
+// Pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseSerilogRequestLogging();
+app.UseKyberwareSecurityHeaders();
+app.UseHttpsRedirection();
+
+app.UseRouting();
+app.UseRateLimiter();
+
+if (authEnabled)
+{
+    app.UseKyberwareAuthentication();
+}
+
+app.MapControllers();
+
+app.Run();
+
+/// <summary>
+/// Zverejnené pre integračné testy (WebApplicationFactory&lt;Program&gt;).
+/// </summary>
+public partial class Program { }

@@ -1,0 +1,40 @@
+# Architektúrne rozhodnutia (ADR)
+
+**Architecture Decision Records** zachytávajú významné rozhodnutia s ich kontextom, dôsledkami a alternatívami. Každé ADR je samostatný číslovaný dokument. Raz prijaté ADR sa **nemení** — ak sa rozhodnutie neskôr zmení, vznikne nové ADR, ktoré pôvodné supersedu-uje.
+
+## Šablóna
+
+```markdown
+# ADR-XXXX: Stručný titulok
+
+* **Status:** návrh / prijaté / supersedované ADR-YYYY
+* **Dátum:** YYYY-MM-DD
+* **Autor:** meno
+
+## Kontext
+Aký problém / situáciu riešime?
+
+## Rozhodnutie
+Čo sme sa rozhodli urobiť?
+
+## Dôsledky
+- Pozitívne
+- Negatívne
+- Riziká
+
+## Alternatívy
+Čo sme zvažovali a prečo neuspeli?
+```
+
+## Zoznam ADR
+
+| ID | Názov | Stav |
+| --- | --- | --- |
+| [ADR-0001](0001-net-10-platform.md) | .NET 10 ako runtime platforma | prijaté |
+| [ADR-0002](0002-blazor-wasm.md) | Blazor WebAssembly pre admin SPA | prijaté |
+| [ADR-0003](0003-bulma-css.md) | Bulma 1.0 ako CSS framework | supersedované ADR-0007 |
+| [ADR-0004](0004-mssql-mongo-dual.md) | Dvojitá dátová vrstva: MS SQL + MongoDB | prijaté |
+| [ADR-0005](0005-iis-windows-server-2019.md) | IIS na Windows Server 2019 ako hostiteľ | prijaté |
+| [ADR-0006](0006-microsoft-entra-sso.md) | Microsoft Entra SSO | prijaté |
+| [ADR-0007](0007-no-css-framework.md) | Bez CSS frameworku — vlastné CSS | prijaté |
+| [ADR-0008](0008-security-and-scalability-baseline.md) | Bezpečnostný a škálovací základ od pre-alpha | prijaté |

@@ -1,0 +1,36 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject NavigationManager Nav
+@inject IConfiguration Configuration
+
+@if (_authEnabled)
+{
+    <AuthorizeView>
+        <Authorized>
+            <span class="kw-nav__user">@context.User.Identity?.Name</span>
+            <button class="kw-btn kw-btn--small kw-btn--light" @onclick="BeginLogout">Odhlásiť</button>
+        </Authorized>
+        <NotAuthorized>
+            <button class="kw-btn kw-btn--small kw-btn--primary" @onclick="BeginLogin">Prihlásiť cez Microsoft</button>
+        </NotAuthorized>
+    </AuthorizeView>
+}
+else
+{
+    <span class="kw-tag kw-tag--warning" title="Authentication:Enabled = false v configu">SSO vypnuté</span>
+}
+
+@code {
+    private bool _authEnabled;
+
+    protected override void OnInitialized()
+    {
+        _authEnabled = Configuration.GetValue<bool>("Authentication:Enabled");
+    }
+
+    private void BeginLogin() =>
+        Nav.NavigateToLogin("authentication/login");
+
+    private void BeginLogout() =>
+        Nav.NavigateToLogout("authentication/logout");
+}
