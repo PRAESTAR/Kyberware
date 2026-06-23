@@ -12,7 +12,9 @@ Kyberware.slnx
 │   ├── Kyberware.Domain
 │   ├── Kyberware.Application
 │   ├── Kyberware.Infrastructure
+│   ├── Kyberware.Security
 │   ├── Kyberware.Shared
+│   ├── Kyberware.Hosting
 │   ├── Kyberware.Web
 │   ├── Kyberware.Web.Client
 │   └── Kyberware.Api
