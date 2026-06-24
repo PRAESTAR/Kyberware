@@ -21,8 +21,8 @@ public sealed class AuthenticationOptions
 }
 
 /// <summary>
-/// Sekcia "Authentication:MicrosoftEntra" — konfigurácia Entra app registration
-/// pre Web ako resource API (validuje tokeny vydané pre SPA klienta).
+/// Sekcia "Authentication:MicrosoftEntra" — Entra app registration pre Kyberware.Web ako
+/// interaktívny **OIDC web-app** (login používateľa cez Microsoft, ADR-0010).
 /// </summary>
 public sealed class MicrosoftEntraOptions
 {
@@ -32,15 +32,24 @@ public sealed class MicrosoftEntraOptions
     /// <summary>GUID Entra tenantu.</summary>
     public string TenantId { get; init; } = string.Empty;
 
-    /// <summary>Application (client) ID Entra registrácie pre Kyberware.Web ako Web API.</summary>
+    /// <summary>Application (client) ID Entra registrácie pre Kyberware.Web.</summary>
     public string ClientId { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Client secret (confidential web app, authorization code flow). **Drž v
+    /// `kyberware.Local.json` / ENV — nikdy v gite.**
+    /// </summary>
+    public string? ClientSecret { get; init; }
 
     /// <summary>Doména tenantu (napr. `kontoso.onmicrosoft.com`).</summary>
     public string Domain { get; init; } = string.Empty;
 
-    /// <summary>Audience hodnota očakávaná v access tokene (typicky `api://&lt;clientId&gt;`).</summary>
+    /// <summary>OIDC callback path; redirect URI (`&lt;host&gt;/signin-oidc`) musí byť v Entra registrácii.</summary>
+    public string CallbackPath { get; init; } = "/signin-oidc";
+
+    /// <summary>(Voliteľné) Audience — relevantné len pri volaní downstream API.</summary>
     public string? Audience { get; init; }
 
-    /// <summary>Scope (delegated permission) ktorý SPA klient žiada od tohto API. Default `access_as_user`.</summary>
+    /// <summary>(Voliteľné) Default scope pre downstream API. Default `access_as_user`.</summary>
     public string DefaultScope { get; init; } = "access_as_user";
 }

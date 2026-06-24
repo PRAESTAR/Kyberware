@@ -19,11 +19,11 @@ Tento dokument je rýchly štart pre nového vývojára.
 ## Klonovanie
 
 ```powershell
-git clone https://github.com/MAGORS-organisation/Kyberware.git
+git clone https://github.com/PRAESTAR/Kyberware.git
 cd Kyberware
 
-# devel branch je pre vývoj
-git checkout devel
+# develop branch je integračná vetva pre vývoj (Git-flow)
+git checkout develop
 ```
 
 ## Inštalácia .NET SDK
@@ -129,6 +129,32 @@ mkdocs serve
 
 - Plugin **C# Dev Kit** (VS Code).
 - Plugin **Razor / Blazor**.
+
+## SSO login (Microsoft Entra)
+
+Štandardne je login **vypnutý** (`Authentication:Enabled = false`) — web beží anonymne a vracia
+prázdne 200. Keď chceš **otestovať prihlasovanie cez Microsoft** ([ADR-0010](../architecture/decisions/0010-web-sso-oidc.md)):
+
+1. V Entra zaregistruj **web app** (Platform → Web) s redirect URI
+   **`https://localhost:7114/signin-oidc`** (port tvojho Web hostiteľa) a vytvor **client secret**.
+2. Doplň hodnoty do `config/kyberware.Local.json` (git-ignored — **secret nikdy do gitu**):
+
+   ```json title="config/kyberware.Local.json"
+   {
+     "Authentication": {
+       "Enabled": true,
+       "MicrosoftEntra": {
+         "TenantId": "<TENANT-GUID>",
+         "ClientId": "<CLIENT-ID>",
+         "ClientSecret": "<CLIENT-SECRET>"
+       }
+     }
+   }
+   ```
+3. Spusti `Kyberware.Web` a otvor root — presmeruje na **Microsoft login**, po prihlásení dostaneš
+   prázdne 200. Health (`/api/admin/health`) ostáva anonymné.
+
+Plná registrácia a postup: [SSO návod](sso-microsoft-entra.md).
 
 ## Troubleshooting
 

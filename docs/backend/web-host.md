@@ -94,12 +94,16 @@ Identicky ako Api — Serilog s konzolu, súbory v `logs/` a Windows Event Log.
 }
 ```
 
-## Bezpečnosť admin endpointov
+## Prihlásenie (Microsoft SSO) a bezpečnosť
 
-V tomto bode **nemajú autorizáciu**. Pred nasadením do produkcie:
+`Kyberware.Web` má **interaktívny Microsoft SSO login** cez server-side OpenID Connect
+([ADR-0010](../architecture/decisions/0010-web-sso-oidc.md)), riadený flagom `Authentication:Enabled`:
 
-1. Pridať autentifikáciu (Windows auth / cookie / OIDC).
-2. Označiť endpoint group atribútom `.RequireAuthorization("AdminPolicy")`.
-3. Preverené ADR pre auth model.
+- **`false`** (default) — web beží **anonymne**, root a ostatné cesty vracajú prázdne 200.
+- **`true`** — `AddKyberwareAuthentication` zaregistruje OIDC web-app a nastaví
+  **`FallbackPolicy = RequireAuthenticatedUser`**. Neprihlásený používateľ je presmerovaný na
+  **Microsoft login**; po prihlásení sa vráti na pôvodnú cestu (prázdne 200). „Všetci môžu všetko" —
+  žiadne roly, len vyžadované prihlásenie.
 
-Aktuálne sú endpointy zámerne otvorené, lebo platforma ešte nemá usermanagement. **Pred nasadením** — povinný gate v deployment runbooku.
+Výnimka: **`/api/admin/health`** má `[AllowAnonymous]` (warmup / monitoring probe). Ostatné admin
+endpointy spadajú pod login gate. Konfigurácia a registrácia: [SSO návod](../development/sso-microsoft-entra.md).
