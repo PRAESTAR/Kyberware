@@ -30,6 +30,12 @@
       "AllowedOrigins": []
     }
   },
+  "Analytics": {
+    "Ga4": {
+      "Enabled": false,
+      "MeasurementId": ""
+    }
+  },
   "Features": {},
   "Serilog": {
     "Using": [ "Serilog.Sinks.Console", "Serilog.Sinks.File", "Serilog.Sinks.EventLog" ],

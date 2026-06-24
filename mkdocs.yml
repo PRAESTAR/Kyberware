@@ -152,6 +152,7 @@ nav:
           - architecture/decisions/0009-post-quantum-readiness.md
           - architecture/decisions/0010-web-sso-oidc.md
           - architecture/decisions/0011-data-protection-gdpr.md
+          - architecture/decisions/0012-google-analytics-4.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md
@@ -170,6 +171,7 @@ nav:
       - integrations/overview.md
       - Pridanie integrácie: integrations/adding-integration.md
       - HTTP klient: integrations/http-client.md
+      - Google Analytics 4: integrations/google-analytics.md
   - Deployment:
       - deployment/overview.md
       - HW/SW požiadavky: deployment/requirements.md

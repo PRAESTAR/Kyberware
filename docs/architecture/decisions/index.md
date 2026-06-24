@@ -41,3 +41,4 @@ Aký problém / situáciu riešime?
 | [ADR-0009](0009-post-quantum-readiness.md) | Post-quantum readiness (crypto-agilita) | prijaté |
 | [ADR-0010](0010-web-sso-oidc.md) | Web SSO cez server-side OIDC (interaktívny login) | prijaté |
 | [ADR-0011](0011-data-protection-gdpr.md) | Ochrana osobných údajov a GDPR baseline | prijaté |
+| [ADR-0012](0012-google-analytics-4.md) | Google Analytics 4 — config/DB-driven, consent-gated | prijaté |

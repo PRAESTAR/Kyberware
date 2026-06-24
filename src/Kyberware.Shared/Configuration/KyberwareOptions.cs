@@ -15,8 +15,30 @@ public sealed class KyberwareOptions
 
     public ApiOptions Api { get; init; } = new();
 
+    /// <summary>Sekcia <c>Analytics</c> — webová analytika (GA4), viď ADR-0012.</summary>
+    public AnalyticsOptions Analytics { get; init; } = new();
+
     /// <summary>Feature flagy: kľúč → zapnuté/vypnuté.</summary>
     public Dictionary<string, bool> Features { get; init; } = new();
+}
+
+/// <summary>Sekcia <c>Analytics</c> — webová analytika.</summary>
+public sealed class AnalyticsOptions
+{
+    public Ga4Options Ga4 { get; init; } = new();
+}
+
+/// <summary>
+/// Sekcia <c>Analytics:Ga4</c> — Google Analytics 4 (ADR-0012). Config-driven, neskôr DB-driven.
+/// Snippet sa injektuje za behu iba ak <see cref="Enabled"/> a používateľ dal **súhlas** (consent-gated).
+/// </summary>
+public sealed class Ga4Options
+{
+    /// <summary>Zapnutie GA4. **Default false** (privacy by default).</summary>
+    public bool Enabled { get; init; }
+
+    /// <summary>Measurement ID (formát <c>G-XXXXXXXXXX</c>). Nie je tajomstvo.</summary>
+    public string MeasurementId { get; init; } = string.Empty;
 }
 
 /// <summary>Sekcia <c>Application</c>.</summary>
