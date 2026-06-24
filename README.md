@@ -25,6 +25,8 @@ Kyberware.slnx
 
 **Závislosti vrstiev:** Web/Api → Application → Domain ← Infrastructure → Application/Domain. Domain nemá žiadne externé závislosti. **Kyberware.Web.Client** (WASM) referencuje len `Kyberware.Shared` — nikdy nie Domain alebo Infrastructure (zaisťuje, že interná logika a connection stringy sa nikdy nedostanú do prehliadača).
 
+**Bezpečnostné jadro — MCP (Master Control Program):** nad vrstvami stojí riadiace bezpečnostné jadro votkané do seamov každej vrstvy (nie samostatný modul), ktoré sleduje anomálie a vie blokovať priame zásahy. Prepína sa configom (`Off/Passive/Active`); ovládanie je mimo SSO cez jedno master heslo (sealed verifier, nikdy v zdrojáku). Detail: [`docs/architecture/mcp.md`](docs/architecture/mcp.md).
+
 ## Frontend (Blazor WebAssembly SPA)
 
 - Plnohodnotné single-page rozhranie napísané v C# (zdieľané DTO s API → typesafe end-to-end)
