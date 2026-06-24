@@ -58,6 +58,10 @@ Systém **nesmie byť ľahko zraniteľný**. Pri každej zmene s bezpečnostným
 - **Kryptografiu rob cez `Kyberware.Security`** (crypto-agilné, ADR-0009) — nehardcoduj algoritmy;
   default klasické, PQC (ML-KEM-768 / ML-DSA-65 / hybrid) sa zapína cez config. PQC je
   pure-managed (BouncyCastle) → funguje aj na Windows Serveri 2019.
+- **Osobné údaje / GDPR** (ADR-0011): privacy by design — minimalizácia, šifrovanie PII cez
+  `Kyberware.Security`, **žiadne PII v logoch**, retencia + výmaz, consent (analytika).
+  Pri prvej PII entite povinný RoPA + retention + výmaz + audit test. Viď
+  [`docs/development/data-protection.md`](docs/development/data-protection.md).
 - Bezpečnostné brány **musia byť čisté**: `NuGetAudit`, `AnalysisModeSecurity=All`,
   `dotnet list package --vulnerable`. Advisory **neumlčuj** cez `NuGetAuditSuppress`, pokiaľ
   neexistuje opravená verzia — radšej bumpni balík (verzie len v `Directory.Packages.props`).
