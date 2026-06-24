@@ -121,10 +121,24 @@ WASM SPA ich konzumuje cez typovaný klient (`IConfigurationClient`).
 3. V IIS vytvoriť dva site-y (alebo aplikácie pod jedným site-om) s pool-om typu **No Managed Code**.
 4. Nastaviť identitu app pool-u tak, aby mala prístup k SQL / Mongo (Trusted_Connection alebo dedikovaný user).
 
-## Vetvenie
+## Vetvenie — Git-flow
 
-- `main` — produkčná vetva, len overené zlúčenia z `devel`
-- `devel` — vývoj a testovanie
+| Vetva | Z čoho | Kam | Účel |
+| --- | --- | --- | --- |
+| `master` | — | — | produkčná; každý commit = otagovaný release, žiadna priama práca |
+| `develop` | — | — | integračná; sem sa zlievajú features |
+| `feature/<nazov>` | `develop` | `develop` | nová funkcionalita / modul |
+| `release/<verzia>` | `develop` | `master` + `develop` | príprava release-u (jediný bump verzie) |
+| `hotfix/<verzia>` | `master` | `master` + `develop` | urgentná oprava produkcie |
+
+Pravidlá:
+
+- PR vždy **do `develop`** (nie do `master`); pred mergeom `pwsh ./scripts/run-tests.ps1` → `OVERALL: OK`.
+- Merge `release/`/`hotfix/` do `master` je **`--no-ff`** + **tag holým SemVer** — stabilné `1.0.0`,
+  pred-vydania so suffixom `1.0.0-alpha`, `1.0.0-beta`, `1.0.0-rc.1` (bez `v` prefixu, žiadne pole „channel").
+- **Nikdy `git push --force`** na `master`/`develop`.
+
+Detaily: [`docs/development/git-workflow.md`](docs/development/git-workflow.md).
 
 ## Dokumentácia
 
