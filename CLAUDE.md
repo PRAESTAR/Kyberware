@@ -58,6 +58,11 @@ Systém **nesmie byť ľahko zraniteľný**. Pri každej zmene s bezpečnostným
 - **Kryptografiu rob cez `Kyberware.Security`** (crypto-agilné, ADR-0009) — nehardcoduj algoritmy;
   default klasické, PQC (ML-KEM-768 / ML-DSA-65 / hybrid) sa zapína cez config. PQC je
   pure-managed (BouncyCastle) → funguje aj na Windows Serveri 2019.
+- **MCP — riadiace bezpečnostné jadro** (ADR-0014): votkané do seamov (edge/app/dáta interceptory),
+  **nie samostatný modul**; režim `Off/Passive/Active` cez config + DB `Settings`. Ovládanie MCP je
+  **mimo SSO** (jedno master heslo) — heslo **nikdy v plaintexte/zdrojáku**, len sealed verifier
+  (Argon2id cez `Kyberware.Security`), hodnota v `kyberware.Local.json`/ENV. Žiadne PII v logoch MCP.
+  Default fail-open + human-in-the-loop pre nezvratné akcie. Viď [`docs/architecture/mcp.md`](docs/architecture/mcp.md).
 - Bezpečnostné brány **musia byť čisté**: `NuGetAudit`, `AnalysisModeSecurity=All`,
   `dotnet list package --vulnerable`. Advisory **neumlčuj** cez `NuGetAuditSuppress`, pokiaľ
   neexistuje opravená verzia — radšej bumpni balík (verzie len v `Directory.Packages.props`).

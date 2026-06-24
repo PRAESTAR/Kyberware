@@ -139,6 +139,7 @@ nav:
       - architecture/overview.md
       - Projekty: architecture/projects.md
       - Tok dát: architecture/data-flow.md
+      - MCP — riadiace jadro: architecture/mcp.md
       - Rozhodnutia (ADR):
           - architecture/decisions/index.md
           - architecture/decisions/0001-net-10-platform.md
@@ -150,6 +151,7 @@ nav:
           - architecture/decisions/0007-no-css-framework.md
           - architecture/decisions/0008-security-and-scalability-baseline.md
           - architecture/decisions/0009-post-quantum-readiness.md
+          - architecture/decisions/0014-mcp-master-control-program.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md

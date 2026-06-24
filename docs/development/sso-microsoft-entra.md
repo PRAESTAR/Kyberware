@@ -2,6 +2,13 @@
 
 Rozhodnutie zachytené v [ADR-0006](../architecture/decisions/0006-microsoft-entra-sso.md). Tento dokument popisuje **infraštruktúru ktorá je v repe pripravená** a **postup zapnutia** pri nasadení.
 
+!!! warning "Výnimka — ovládanie MCP je mimo SSO"
+    Bežné prihlasovanie do aplikácie ide cez Entra SSO. **Ovládanie [MCP](../architecture/mcp.md)
+    (riadiaceho bezpečnostného jadra) je zámerne mimo SSO** — gate-uje ho **jedno master heslo**
+    (break-glass), aby strážca nezávisel od stráženého a fungoval aj keď je IdP dole. Heslo nikdy
+    v plaintexte/zdrojáku (sealed verifier, hodnota v `kyberware.Local.json`/ENV). Viď
+    [ADR-0014](../architecture/decisions/0014-mcp-master-control-program.md).
+
 ## Stav pripravenosti
 
 | Komponent | Stav |
