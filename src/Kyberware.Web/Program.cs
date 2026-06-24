@@ -71,15 +71,23 @@ if (authEnabled)
     app.UseKyberwareAuthentication();
 }
 
-// Admin endpointy (config view, health, ...)
+// Admin endpointy. Health je vždy anonymný (liveness probe).
 var adminGroup = app.MapGroup("/api/admin");
-adminGroup.MapAdminConfigurationEndpoints();
 adminGroup.MapAdminHealthEndpoints();
-adminGroup.MapAdminInfoEndpoints();
 
-// Pre-alpha: web (okrem /api) zatiaľ nič nezobrazuje — každá iná cesta vráti
-// prázdne HTTP 200 (žiadny obsah, prázdna stránka). SPA sa zapne neskôr vrátením
-// UseBlazorFrameworkFiles() + UseStaticFiles() vyššie a MapFallbackToFile("index.html").
+// Diagnostické endpointy (efektívny config + detailné info) odhaľujú citlivé veci (config strom,
+// commit, stav auth) → mapujú sa IBA keď je zapnutá auth (za loginom) alebo v Development.
+// V produkcii s vypnutou auth sa nemapujú, aby anonymný používateľ nedostal config/build dump.
+if (authEnabled || app.Environment.IsDevelopment())
+{
+    adminGroup.MapAdminConfigurationEndpoints();
+    adminGroup.MapAdminInfoEndpoints();
+}
+
+// Pre-alpha: web (okrem /api) zatiaľ nič nezobrazuje — každá iná cesta vráti prázdne HTTP 200.
+// Keď je Authentication:Enabled = true, tento fallback spadá pod FallbackPolicy (vyžaduje login),
+// takže root najprv presmeruje na Microsoft SSO a až po prihlásení vráti prázdne 200.
+// SPA sa zapne neskôr vrátením UseBlazorFrameworkFiles() + UseStaticFiles() a MapFallbackToFile("index.html").
 app.MapFallback(() => Results.Ok());
 
 app.Run();

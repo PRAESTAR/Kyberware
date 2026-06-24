@@ -1,26 +1,14 @@
-using System.Text.RegularExpressions;
 using Kyberware.Shared.Configuration;
 
 namespace Kyberware.Web.Endpoints;
 
 /// <summary>
-/// Admin endpointy pre prehľad efektívnej konfigurácie aplikácie.
-/// Citlivé hodnoty (heslá, kľúče) sa maskujú pred odoslaním klientovi.
+/// Admin endpoint pre prehľad efektívnej konfigurácie aplikácie. Citlivé hodnoty sa **úplne
+/// maskujú** (<see cref="SensitiveValueMasker"/>) a endpoint **vyžaduje prihlásenie**.
+/// Mapuje sa iba keď je zapnutá auth alebo v Development (viď <c>Program.cs</c>).
 /// </summary>
 public static class AdminConfigurationEndpoints
 {
-    private static readonly string[] SensitiveKeyHints =
-    {
-        "password",
-        "pwd",
-        "secret",
-        "apikey",
-        "api_key",
-        "token",
-        "connectionstring",
-        "connection-string",
-    };
-
     public static IEndpointRouteBuilder MapAdminConfigurationEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/configuration").WithTags("admin", "configuration");
@@ -31,7 +19,7 @@ public static class AdminConfigurationEndpoints
             var entries = root.AsEnumerable()
                 .Where(kvp => kvp.Value is not null)
                 .OrderBy(kvp => kvp.Key, StringComparer.OrdinalIgnoreCase)
-                .Select(kvp => new ConfigurationEntryDto(kvp.Key, MaskIfSensitive(kvp.Key, kvp.Value!)))
+                .Select(kvp => new ConfigurationEntryDto(kvp.Key, SensitiveValueMasker.Mask(kvp.Key, kvp.Value!)))
                 .ToList();
 
             var view = new ConfigurationViewDto(
@@ -42,34 +30,10 @@ public static class AdminConfigurationEndpoints
 
             return Results.Ok(view);
         })
+        .RequireAuthorization()
         .WithName("GetEffectiveConfiguration")
-        .WithDescription("Vráti efektívnu konfiguráciu aplikácie s maskovanými citlivými hodnotami.");
+        .WithDescription("Vráti efektívnu konfiguráciu s úplne maskovanými citlivými hodnotami. Vyžaduje prihlásenie.");
 
         return app;
-    }
-
-    private static string MaskIfSensitive(string key, string value)
-    {
-        var loweredKey = key.ToLowerInvariant();
-        if (SensitiveKeyHints.Any(hint => loweredKey.Contains(hint, StringComparison.Ordinal)))
-        {
-            return MaskValue(value);
-        }
-
-        return Regex.Replace(
-            value,
-            @"(?i)(password|pwd)\s*=\s*[^;]+",
-            "$1=***",
-            RegexOptions.CultureInvariant);
-    }
-
-    private static string MaskValue(string value)
-    {
-        if (string.IsNullOrEmpty(value))
-        {
-            return value;
-        }
-
-        return value.Length <= 4 ? "***" : $"{value[..2]}***{value[^2..]}";
     }
 }
