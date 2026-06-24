@@ -4,6 +4,21 @@ Všetky podstatné zmeny v tomto projekte sú v tomto súbore.
 Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/),
 projekt používa [SemVer](https://semver.org/lang/sk/).
 
+## [1.0.0-alpha] - 2026-06-22
+
+> ⚠️ **Alpha** — pridáva crypto-agilitu (post-quantum ready) ku kostre z pre-alpha.
+
+### Pridané
+- **Crypto-agilita / post-quantum ready** ([ADR-0009](docs/architecture/decisions/0009-post-quantum-readiness.md)):
+  nový projekt `Kyberware.Security` — KEM a digitálne podpisy **za rozhraniami**, algoritmus sa
+  vyberá cez config (`Security:Crypto`); **default klasické** (žiadna zmena správania).
+  - Klasické: RSA-OAEP-3072 (KEM), ECDSA P-256 (podpis).
+  - Post-kvantové: **ML-KEM-768** (FIPS 203), **ML-DSA-65** (FIPS 204) cez BouncyCastle.
+  - **Hybrid KEM**: RSA + ML-KEM cez HKDF-SHA256.
+  - Pure-managed → beží aj na **Windows Serveri 2019** (bez OS PQC podpory).
+- Dokumentácia: ADR-0009, `development/cryptography.md`, `reference/cbom.md` (Crypto Bill of Materials).
+- Audit/unit testy crypto-agility (round-tripy klasické + PQC + hybrid, config-driven výber providera).
+
 ## [1.0.0-pre-alpha] - 2026-06-22
 
 > ⚠️ **Pre-alpha** — kostra platformy. Nie je určená na produkčné nasadenie;
@@ -52,4 +67,5 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - Komplexná dokumentácia cez **MkDocs Material**; ADR-0001 – ADR-0008.
 - **Git-flow** (master/develop + feature/release/hotfix), Conventional Commits.
 
+[1.0.0-alpha]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0-alpha
 [1.0.0-pre-alpha]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0-pre-alpha
