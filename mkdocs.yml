@@ -150,6 +150,7 @@ nav:
           - architecture/decisions/0007-no-css-framework.md
           - architecture/decisions/0008-security-and-scalability-baseline.md
           - architecture/decisions/0009-post-quantum-readiness.md
+          - architecture/decisions/0011-data-protection-gdpr.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md
@@ -181,6 +182,7 @@ nav:
       - Kryptografia: development/cryptography.md
       - Git workflow: development/git-workflow.md
       - Microsoft Entra SSO: development/sso-microsoft-entra.md
+      - Ochrana osobných údajov (GDPR): development/data-protection.md
   - Referencia:
       - reference/configuration.md
       - reference/nuget-packages.md
