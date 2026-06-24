@@ -99,8 +99,10 @@ Hotfix sa merguje do **`master` aj `develop`**, aby sa oprava nestratila.
 ## Tagovanie release-ov
 
 - Tag vzniká pri merge do `master` (release alebo hotfix).
-- Formát: **holé SemVer bez prefixu** — `1.0.0`, `1.1.0`, `1.0.1` (version tag prefix je prázdny).
-- Aktuálne sme `1.0.0`, channel `pre-alpha` (viď `version.json`).
+- Formát: **holé SemVer bez prefixu** — stabilné `1.0.0`, `1.1.0`, `1.0.1`; **pred-vydania
+  so SemVer suffixom** `1.0.0-pre-alpha`, `1.0.0-beta`, `1.0.0-rc.1` (version tag prefix je prázdny).
+- **Žiadne samostatné pole „channel"** — pred-vydanie je súčasť verzie (suffix).
+- Aktuálne sme `1.0.0-pre-alpha` (viď `version.json`).
 
 ## Conventional commits
 
