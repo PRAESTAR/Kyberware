@@ -60,6 +60,9 @@ Kyberware.slnx
 - Windows + PowerShell
 - Voliteľné: lokálne **MS SQL Server**, lokálne **MongoDB**
 
+> Kompletné **minimálne požiadavky** (HW + SW pre produkciu aj vývoj):
+> [`docs/deployment/requirements.md`](docs/deployment/requirements.md).
+
 ## Štart
 
 ```powershell
