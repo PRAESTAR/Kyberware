@@ -2,6 +2,14 @@
 
 Rozhodnutie zachytené v [ADR-0006](../architecture/decisions/0006-microsoft-entra-sso.md). Tento dokument popisuje **infraštruktúru ktorá je v repe pripravená** a **postup zapnutia** pri nasadení.
 
+!!! note "Kyberware.Web = interaktívny OIDC web-app login (ADR-0010)"
+    `Kyberware.Web` používa **server-side OpenID Connect web-app** login
+    ([ADR-0010](../architecture/decisions/0010-web-sso-oidc.md)): pri štarte presmeruje na Microsoft
+    a po prihlásení vráti prázdne 200. Potrebuje **redirect URI `<host>/signin-oidc`** a **client
+    secret** (`Authentication:MicrosoftEntra:ClientSecret` do `kyberware.Local.json` / ENV — nikdy do
+    gitu). `Kyberware.Api` ostáva resource API (JWT Bearer). Sekcie nižšie o SPA/MSAL platia až po
+    zapnutí Blazor WASM klienta.
+
 ## Stav pripravenosti
 
 | Komponent | Stav |
@@ -36,11 +44,17 @@ Vytvorte tri app registrations (alebo zopakujte podľa počtu prostredí):
 
 Zaznamenajte: **Tenant ID**, **Application (client) ID**.
 
-### 1.2 Kyberware Web admin (resource server)
+### 1.2 Kyberware Web (web app — interaktívny login)
 
 - **Name:** `Kyberware.Web`
-- Postup ako vyššie, scope `access_as_user`.
-- Application ID URI: `api://kyberware-web`.
+- **Supported account types:** Single tenant (alebo podľa potreby)
+- **Platform → Web**, **Redirect URI:** `https://kyberware.example.com/signin-oidc`
+  (a pre dev `https://localhost:7114/signin-oidc`)
+- **Front-channel logout URL** (voliteľné): `https://kyberware.example.com/signout-callback-oidc`
+- **Certificates & secrets → New client secret** → hodnotu daj do `kyberware.Local.json`
+  (`Authentication:MicrosoftEntra:ClientSecret`), **nikdy do gitu**.
+
+Zaznamenajte: **Application (client) ID** a **Tenant ID**.
 
 ### 1.3 Kyberware SPA (public client)
 
@@ -63,7 +77,7 @@ Zaznamenajte: **Application (client) ID** SPA.
 Oba hostitelia zdieľajú centrálny `config/kyberware.json`. Production hodnoty daj do
 `config/kyberware.Production.json`:
 
-```json
+```json title="config/kyberware.Production.json (bez secretu)"
 {
   "Authentication": {
     "Enabled": true,
@@ -72,11 +86,16 @@ Oba hostitelia zdieľajú centrálny `config/kyberware.json`. Production hodnoty
       "TenantId": "<TENANT-GUID>",
       "ClientId": "<KYBERWARE.WEB-CLIENT-ID>",
       "Domain": "kontoso.onmicrosoft.com",
-      "Audience": "api://kyberware-web",
-      "DefaultScope": "access_as_user"
+      "CallbackPath": "/signin-oidc"
     }
   }
 }
+```
+
+Client secret **nikdy** nie je v gite — patrí do `config/kyberware.Local.json` (git-ignored) alebo ENV:
+
+```json title="config/kyberware.Local.json"
+{ "Authentication": { "MicrosoftEntra": { "ClientSecret": "<CLIENT-SECRET>" } } }
 ```
 
 Keďže `Kyberware.Web` aj `Kyberware.Api` čítajú ten istý súbor, pri rôznych app

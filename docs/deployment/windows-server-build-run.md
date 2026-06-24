@@ -177,6 +177,19 @@ Hlavné kľúče (`config/kyberware.json`):
 !!! tip "Verziu a build nasadenia zistíš cez `GET /api/admin/info`"
     Vráti verziu, git commit a čas buildu — užitočné na overenie, čo presne beží.
 
+### Zapnutie SSO loginu (Microsoft Entra) — voliteľné
+
+Web štandardne beží anonymne. Na zapnutie prihlasovania ([ADR-0010](../architecture/decisions/0010-web-sso-oidc.md)):
+
+1. V Entra zaregistruj **web app** s redirect URI **`https://<tvoj-host>/signin-oidc`** a vytvor **client secret**.
+2. Do **`config/kyberware.Local.json`** (alebo ENV) daj `TenantId`, `ClientId`, **`ClientSecret`**
+   a nastav `Authentication:Enabled = true`. Secret **nikdy** do `kyberware.json` v gite.
+3. Po reštarte IIS app poolu web pri otvorení presmeruje na **Microsoft login**; po prihlásení
+   vráti prázdne 200. `/api/admin/health` ostáva anonymné (pre probes).
+
+Pri IIS in-process nezabudni mať redirect URI presne podľa verejnej URL (`https://…/signin-oidc`).
+Plný postup (registrácia, scopes): [SSO návod](../development/sso-microsoft-entra.md).
+
 ---
 
 ## Krok 5 — Spustenie {#krok-5-spustenie}
