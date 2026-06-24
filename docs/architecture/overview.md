@@ -73,7 +73,16 @@ Detail jednotlivých projektov: [Projekty](projects.md).
 - **Result pattern** — žiadne výnimky pre business chyby; namiesto toho `Result<T>` z `Kyberware.Shared.Results`.
 - **Configuration-first** — všetky externé závislosti (DB, Mongo, integrácie) cez `IOptions<T>` z `appsettings.json`.
 
+## Bezpečnostné jadro (MCP)
+
+Nad vrstvami stojí **MCP — Master Control Program**, riadiace bezpečnostné jadro **votkané do seamov**
+každej vrstvy (HTTP edge, Application pipeline, dátové interceptory), nie samostatný modul. Sleduje
+anomálie a vie zablokovať priame zásahy; prepína sa configom (`Off/Passive/Active`). **Domain ostáva
+čistá** — MCP ju obchádza cez application a dátové seamy. Detail: [MCP](mcp.md) ·
+[ADR-0014](decisions/0014-mcp-master-control-program.md).
+
 ## Ďalej
 
+- [MCP — riadiace jadro](mcp.md) — bezpečnostný monitoring nad celým systémom.
 - [Tok dát](data-flow.md) — ako prejde request cez vrstvy.
 - [Architektúrne rozhodnutia (ADR)](decisions/index.md).

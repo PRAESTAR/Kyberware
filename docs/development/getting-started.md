@@ -92,12 +92,14 @@ LocalDB sa inštaluje s Visual Studio. Pripojenie:
 Server=(localdb)\MSSQLLocalDB;Database=Kyberware;Trusted_Connection=True
 ```
 
-Aktualizuj `appsettings.Local.json` (gitignored):
+Aktualizuj `config/kyberware.Local.json` (gitignored):
 
-```json title="src/Kyberware.Web/appsettings.Local.json"
+```json title="config/kyberware.Local.json"
 {
-  "ConnectionStrings": {
-    "SqlServer": "Server=(localdb)\\MSSQLLocalDB;Database=Kyberware;Trusted_Connection=True;TrustServerCertificate=True"
+  "Database": {
+    "SqlServer": {
+      "ConnectionString": "Server=(localdb)\\MSSQLLocalDB;Database=Kyberware;Trusted_Connection=True;TrustServerCertificate=True"
+    }
   }
 }
 ```

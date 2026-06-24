@@ -1,0 +1,100 @@
+# MCP — Master Control Program
+
+> *„Riadiace bezpečnostné jadro nad celým systémom."*
+
+**MCP** je vlastný bezpečnostný monitoring Kyberware — sleduje anomálie, píše chyby a vie
+**zablokovať priame zásahy**. Inšpirácia je MCP z Tronu: centrálne jadro, ktoré „vidí" celý systém.
+Rozhodnutie: [ADR-0014](decisions/0014-mcp-master-control-program.md).
+
+!!! warning "Stav — zámer / fázová implementácia"
+    Doktrína a rozhrania sú navrhnuté; kód vzniká postupne (fázy nižšie). MCP v `Off`/`Passive`
+    režime **nemá vplyv na beh** systému.
+
+## Prečo „v jadre" a nie modul
+
+MCP **nie je** `AddSentinel()`, ktorý sa dá vynechať. **Vlastní seamy, cez ktoré aj tak prechádza
+všetko** — preto pôsobí „nad celým systémom" bez toho, aby bol externý pozorovateľ:
+
+| Vrstva | Seam | Čo vidí |
+| --- | --- | --- |
+| HTTP edge | middleware v `Kyberware.Hosting` | každý request/response |
+| Application | pipeline behavior okolo use-case | každý príkaz / dotaz (nedá sa obísť) |
+| Dáta | EF Core + MongoDB interceptory | každé čítanie / zápis |
+| Kontext | `KyberwareExecutionContext` (AsyncLocal) | *kto / čo / odkiaľ* v celom volaní |
+
+MCP je **vždy zapojené v kompozičnom koreni** — prepína sa **len configom**, nie skladaním projektu.
+**Domain ostáva čistá** (žiadna závislosť na MCP) — MCP ju obchádza cez application a dátové seamy.
+
+## Vrstvy obrany (čo robí, keď je `Active`)
+
+1. **Senzory** — telemetria z edge/app/dát, auth eventy, rate-limit, EventLog → append-only audit
+   v MongoDB.
+2. **Detekčné jadro** — *pravidlá* (known-bad signatúry, brute-force, masívny export = exfiltrácia),
+   *štatistické baseliny* (z-score, EWMA per user/IP/endpoint), *ML.NET* behaviorálne anomálie
+   (pure-managed → beží aj na Windows Serveri 2019).
+3. **Rozhodovací engine** — risk scoring + stavová eskalácia: `observe → warn → throttle → block → lockdown`.
+4. **Aktívna odpoveď** — *mäkká*: throttle, step-up auth (re-login/MFA); *tvrdá*: IP/účet block,
+   read-only / kill-switch.
+5. **Proaktívne** — honeypot endpointy, canary tokens, integrity self-check (hashe binárok/configu).
+
+## Prepínač — režimy a prvotná inštalácia
+
+| Režim | Správanie |
+| --- | --- |
+| `Off` | no-op pass-through — **nulová réžia** |
+| `Passive` | len pozoruje a loguje (dry-run) — **odporúčaný default pri inštalácii** |
+| `Active` | enforce — blokuje |
+
+Režim žije v **DB `Settings`** (DB-driven, runtime prepnuteľné; ADR-0013) **aj** v `kyberware.json`
+(seed/fallback) a **ponúka sa pri prvotnej inštalácii**.
+
+```json title="kyberware.json (seed/fallback)"
+{
+  "Mcp": {
+    "Mode": "Passive",
+    "FailMode": "Open"
+  }
+}
+```
+
+## Ovládanie MCP — mimo SSO, jedno master heslo
+
+Control plane MCP je **zámerne mimo Entra SSO** ([ADR-0006](decisions/0006-microsoft-entra-sso.md)):
+strážca nesmie závisieť od stráženého a musí fungovať aj keď je IdP dole či kompromitovaný. Prístup
+riadi **jedno fixné master heslo** (break-glass / root) — žiadne SSO, žiadne user účty.
+
+!!! danger "Heslo sa nikdy neukladá v plaintexte ani v zdrojáku"
+    Ukladá sa len **sealed verifier** (memory-hard KDF, napr. **Argon2id**, cez `Kyberware.Security`
+    — crypto-agilné, [ADR-0009](decisions/0009-post-quantum-readiness.md)). Samotná hodnota sa zadá
+    **pri inštalácii** do `kyberware.Local.json` (git-ignored) / ENV. „Hardkódovo jedno heslo" =
+    jeden fixný master credential, **nie** plaintext literál v kóde
+    ([secure-by-default](decisions/0008-security-and-scalability-baseline.md)).
+
+## Poistky — lekcia z Red Queen
+
+Red Queen (Umbrella) zlyhala filozoficky: uprednostnila *containment* nad ľuďmi. Náš ekvivalent
+katastrofy je **self-DoS** — falošný poplach zamkne legitímnych userov alebo celý systém. Preto:
+
+- **Dry-run najprv** (default `Passive`).
+- **Human-in-the-loop pre nezvratné akcie** — MCP *navrhne* lockdown, človek potvrdí.
+- **Fail-open + hlučný alert** ako default (konfigurovateľne `fail-closed` pre paranoidný režim).
+- **Allow-list + circuit breaker** proti kaskáde blokov.
+- **Žiadne PII v logoch MCP** (GDPR, ADR-0011); integrita auditu cez hash-chain + ML-DSA podpis.
+
+## Persona
+
+MCP má jednotný **systémový hlas** v logoch a alertoch (úsečný: *„MCP: anomália A-417, relácia
+derez."*), **stavy** (`bdie / pozoruje / zasahuje / spí`) a podpis v audite. Je to kozmetická vrstva
+oddelená od bezpečnostnej podstaty — dáva tomu auru riadiaceho jadra.
+
+## Fázovanie
+
+| Fáza | Obsah |
+| --- | --- |
+| **F1** | seamy + audit event model + MongoDB append-only (Passive, nula vplyvu) |
+| **F2** | rule engine (known-bad) + thresholdy + alerting |
+| **F3** | štatistické baseliny + soft odpovede (throttle, step-up) |
+| **F4** | ML.NET behaviorálne + hard block s human-in-the-loop |
+| **F5** | honeypots, canary tokens, integrity check, dashboard |
+
+Prvý reálny krok bude `Kyberware.Core` seam skeleton v `Passive` režime.

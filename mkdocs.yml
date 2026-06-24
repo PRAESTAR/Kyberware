@@ -139,6 +139,7 @@ nav:
       - architecture/overview.md
       - Projekty: architecture/projects.md
       - Tok dát: architecture/data-flow.md
+      - MCP — riadiace jadro: architecture/mcp.md
       - Rozhodnutia (ADR):
           - architecture/decisions/index.md
           - architecture/decisions/0001-net-10-platform.md
@@ -151,6 +152,10 @@ nav:
           - architecture/decisions/0008-security-and-scalability-baseline.md
           - architecture/decisions/0009-post-quantum-readiness.md
           - architecture/decisions/0010-web-sso-oidc.md
+          - architecture/decisions/0011-data-protection-gdpr.md
+          - architecture/decisions/0012-google-analytics-4.md
+          - architecture/decisions/0013-initial-database-schema.md
+          - architecture/decisions/0014-mcp-master-control-program.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md
@@ -169,6 +174,7 @@ nav:
       - integrations/overview.md
       - Pridanie integrácie: integrations/adding-integration.md
       - HTTP klient: integrations/http-client.md
+      - Google Analytics 4: integrations/google-analytics.md
   - Deployment:
       - deployment/overview.md
       - HW/SW požiadavky: deployment/requirements.md
@@ -182,6 +188,7 @@ nav:
       - Kryptografia: development/cryptography.md
       - Git workflow: development/git-workflow.md
       - Microsoft Entra SSO: development/sso-microsoft-entra.md
+      - Ochrana osobných údajov (GDPR): development/data-protection.md
   - Referencia:
       - reference/configuration.md
       - reference/nuget-packages.md
