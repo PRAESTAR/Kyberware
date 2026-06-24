@@ -4,14 +4,14 @@ using Microsoft.Extensions.Options;
 namespace Kyberware.Web.Endpoints;
 
 /// <summary>
-/// Admin endpoint s verziou, buildom a základným runtime info o aplikácii.
-/// Ľahšia alternatíva k plnému dumpu cez <c>/api/admin/configuration</c>.
+/// Admin endpoint s verziou, buildom a základným runtime info o aplikácii. Odhaľuje commit,
+/// prostredie a stav auth → **vyžaduje prihlásenie** a mapuje sa iba keď je zapnutá auth alebo
+/// v Development (viď <c>Program.cs</c>). Pre verejnú liveness slúži <c>/api/admin/health</c>.
 /// </summary>
 public static class AdminInfoEndpoints
 {
     public static IEndpointRouteBuilder MapAdminInfoEndpoints(this IEndpointRouteBuilder app)
     {
-        // Info je anonymné (ako health) — slúži aj na diagnostiku verzie nasadenia.
         app.MapGet("/info", (
             IOptions<KyberwareOptions> options,
             IConfiguration configuration,
@@ -28,10 +28,10 @@ public static class AdminInfoEndpoints
                 AuthenticationEnabled: configuration.GetValue<bool>("Authentication:Enabled"),
                 ServerTimeUtc: DateTimeOffset.UtcNow));
         })
-        .AllowAnonymous()
+        .RequireAuthorization()
         .WithTags("admin", "info")
         .WithName("GetApplicationInfo")
-        .WithDescription("Vráti verziu, build a základné info o aplikácii.");
+        .WithDescription("Vráti verziu, build a základné info o aplikácii. Vyžaduje prihlásenie.");
 
         return app;
     }
