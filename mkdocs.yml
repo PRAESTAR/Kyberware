@@ -149,6 +149,7 @@ nav:
           - architecture/decisions/0006-microsoft-entra-sso.md
           - architecture/decisions/0007-no-css-framework.md
           - architecture/decisions/0008-security-and-scalability-baseline.md
+          - architecture/decisions/0009-post-quantum-readiness.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md
@@ -176,9 +177,11 @@ nav:
       - development/getting-started.md
       - Konvencie: development/conventions.md
       - Testovanie: development/testing.md
+      - Kryptografia: development/cryptography.md
       - Git workflow: development/git-workflow.md
       - Microsoft Entra SSO: development/sso-microsoft-entra.md
   - Referencia:
       - reference/configuration.md
       - reference/nuget-packages.md
       - reference/glossary.md
+      - Crypto Bill of Materials: reference/cbom.md

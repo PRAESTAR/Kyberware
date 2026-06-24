@@ -38,7 +38,15 @@ Verzie sú spravované **centrálne** v [`Directory.Packages.props`](https://git
 
 | Balíček | Verzia | Použitie |
 | --- | --- | --- |
-| `MongoDB.Driver` | 3.2.0 | MongoDB klient |
+| `MongoDB.Driver` | 3.9.0 | MongoDB klient |
+
+## Kryptografia (post-quantum ready)
+
+| Balíček | Verzia | Použitie |
+| --- | --- | --- |
+| `BouncyCastle.Cryptography` | 2.6.2 | pure-managed PQC (ML-KEM-768, ML-DSA-65) v `Kyberware.Security` — beží aj na Windows Serveri 2019 |
+
+Viď [ADR-0009](../architecture/decisions/0009-post-quantum-readiness.md) a [Vývoj → Kryptografia](../development/cryptography.md).
 
 ## Logovanie
 
