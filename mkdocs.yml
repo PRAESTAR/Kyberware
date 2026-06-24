@@ -153,6 +153,7 @@ nav:
           - architecture/decisions/0010-web-sso-oidc.md
           - architecture/decisions/0011-data-protection-gdpr.md
           - architecture/decisions/0012-google-analytics-4.md
+          - architecture/decisions/0013-initial-database-schema.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md
