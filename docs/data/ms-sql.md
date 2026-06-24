@@ -141,8 +141,26 @@ public class EfRepository<T> : IRepository<T> where T : Entity, IAggregateRoot
 
 `SaveChangesAsync` voláme v **Unit of Work** úrovni — buď v middleware, alebo v Application handlerovi.
 
+## Výkonový základ (ADR-0015)
+
+DbContext sa registruje cez **`AddDbContextPool`** (znovupoužitie inštancií) s
+**`QueryTrackingBehavior.NoTracking` ako default** — čítania nedržia change-tracker stav. Pri
+**load-modify-save** si vyžiadaj sledovanie explicitne:
+
+```csharp
+// čítanie (default, lacné):
+var lang = await db.Languages.FirstOrDefaultAsync(x => x.Code == "sk", ct);
+
+// úprava existujúcej entity:
+var setting = await db.Settings.AsTracking().FirstAsync(x => x.Key == key, ct);
+setting.Value = newValue;
+await db.SaveChangesAsync(ct);
+```
+
+`Add` / `Update` / `Remove` sledujú konkrétnu entitu bez ohľadu na default.
+
 ## Tipy
 
 - **Žiadne lazy loading** — vypnuté default. Používame explicit `Include`.
-- **No-tracking pre čítania** — `AsNoTracking()` v Query handleroch.
+- **NoTracking je default** (ADR-0015) — pre zápis (load-modify-save) použi `.AsTracking()`.
 - **Sériové migrácie cez release pipeline** — nikdy `EnsureCreated` v produkcii.

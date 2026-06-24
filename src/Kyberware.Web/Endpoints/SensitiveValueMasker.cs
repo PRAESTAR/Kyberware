@@ -30,8 +30,7 @@ public static partial class SensitiveValueMasker
             return value;
         }
 
-        var loweredKey = key.ToLowerInvariant();
-        if (SensitiveKeyHints.Any(hint => loweredKey.Contains(hint, StringComparison.Ordinal)))
+        if (SensitiveKeyHints.Any(hint => key.Contains(hint, StringComparison.OrdinalIgnoreCase)))
         {
             return Redacted;
         }
