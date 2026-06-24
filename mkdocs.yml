@@ -156,6 +156,7 @@ nav:
           - architecture/decisions/0012-google-analytics-4.md
           - architecture/decisions/0013-initial-database-schema.md
           - architecture/decisions/0014-mcp-master-control-program.md
+          - architecture/decisions/0015-ef-core-performance-baseline.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md

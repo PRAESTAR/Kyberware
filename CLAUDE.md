@@ -75,7 +75,9 @@ Systém **nesmie byť ľahko zraniteľný**. Pri každej zmene s bezpečnostným
 
 - **async all-the-way** (žiadne `.Result`/`.Wait()`).
 - **Stránkovanie povinné** pre kolekcie (žiadne neohraničené `ToList`).
-- **Indexy** pre každý dotazovaný stĺpec/pole; **žiadne N+1** (projekcie, `AsNoTracking` pre read).
+- **Indexy** pre každý dotazovaný stĺpec/pole; **žiadne N+1** (projekcie pre read).
+- **EF Core výkonový základ** (ADR-0015): **DbContext pooling** + **NoTracking ako default**
+  (čítania nealokujú change-tracker); pri load-modify-save použi **`.AsTracking()`**.
 - Krátke transakcie, connection pooling, caching pre čítania kde dáva zmysel.
 - Performance/load testy zavedieme **až s prvými reálnymi endpointmi** (princípy platia už teraz).
 

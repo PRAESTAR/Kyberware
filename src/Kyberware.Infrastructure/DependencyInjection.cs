@@ -20,15 +20,17 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        // MS SQL prostredníctvom EF Core (centrálny config: Database:SqlServer:ConnectionString)
+        // MS SQL prostredníctvom EF Core (centrálny config: Database:SqlServer:ConnectionString).
+        // Pooling DbContextov (znovupoužitie inštancií) + NoTracking ako default — výkonový základ
+        // pre cieľovú záťaž (1000 súčasných / 1M registrovaných), viď ADR-0015. Zápisy si vyžiadajú
+        // sledovanie explicitne cez `.AsTracking()` (alebo Add/Update/Remove).
         var sqlConnection = configuration["Database:SqlServer:ConnectionString"]
             ?? throw new InvalidOperationException("Database:SqlServer:ConnectionString nie je nastavený.");
 
-        services.AddDbContext<KyberwareDbContext>(options =>
-            options.UseSqlServer(sqlConnection, sql =>
-            {
-                sql.EnableRetryOnFailure(maxRetryCount: 5);
-            }));
+        services.AddDbContextPool<KyberwareDbContext>(options =>
+            options
+                .UseSqlServer(sqlConnection, sql => sql.EnableRetryOnFailure(maxRetryCount: 5))
+                .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
 
         // MongoDB
         services.Configure<MongoOptions>(configuration.GetSection(MongoOptions.SectionName));

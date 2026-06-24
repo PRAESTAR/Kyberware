@@ -18,10 +18,12 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 // ENV premenné a command-line sa znovu pridávajú na koniec, aby si držali prednosť
 // (override secretov / produkčných hodnôt).
 var configDir = AppContext.BaseDirectory;
+// reloadOnChange len v Develop — v produkcii nepotrebujeme FileSystemWatcher vlákna (config sa mení reštartom).
+var reloadConfig = builder.Environment.IsDevelopment();
 builder.Configuration
-    .AddJsonFile(Path.Combine(configDir, "kyberware.json"), optional: false, reloadOnChange: true)
-    .AddJsonFile(Path.Combine(configDir, $"kyberware.{builder.Environment.EnvironmentName}.json"), optional: true, reloadOnChange: true)
-    .AddJsonFile(Path.Combine(configDir, "kyberware.Local.json"), optional: true, reloadOnChange: true)
+    .AddJsonFile(Path.Combine(configDir, "kyberware.json"), optional: false, reloadOnChange: reloadConfig)
+    .AddJsonFile(Path.Combine(configDir, $"kyberware.{builder.Environment.EnvironmentName}.json"), optional: true, reloadOnChange: reloadConfig)
+    .AddJsonFile(Path.Combine(configDir, "kyberware.Local.json"), optional: true, reloadOnChange: reloadConfig)
     .AddEnvironmentVariables()
     .AddCommandLine(args);
 
