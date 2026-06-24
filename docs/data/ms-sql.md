@@ -38,6 +38,33 @@ public sealed class IntegrationConfiguration : IEntityTypeConfiguration<Integrat
 }
 ```
 
+## Úvodná schéma (init databázy)
+
+Prvotná inštalácia vytvorí migrácia **`InitialSchema`** (`dotnet ef database update`). Schéma drží
+**verziu systému**, DB-driven nastavenia a základ multi-jazyčnosti. Seed je **1:1** s defaultmi z
+`kyberware.json` (názov `Kyberware`, default jazyk `sk`, GA4 vypnuté).
+
+| Tabuľka | Účel | Seed |
+| --- | --- | --- |
+| `SystemInfo` | **verzia systému** + schémy (singleton, `Id = 1`) | `AppVersion = 1.0.0-alpha`, `SchemaVersion = 1` |
+| `Settings` | **DB-driven** konfigurácia (key/value) | `Application:Name=Kyberware`, `Localization:DefaultLanguage=sk`, `Analytics:Ga4:Enabled=false`, `Analytics:Ga4:MeasurementId=` |
+| `Languages` | podporované jazyky (PK = BCP-47 kód) | `sk` (default), `en` |
+| `LocalizedTexts` | generické preklady UI textov | `App.Title` → `sk`/`en` |
+
+- **Verzia systému** žije v `SystemInfo` (čitateľná aplikáciou), nezávisle od interného
+  `__EFMigrationsHistory`.
+- **GA kód** je v `Settings` (`Analytics:Ga4:*`) **aj** v JSON configu — DB je riadiaca, JSON
+  seed/fallback (ADR-0012). Pri inicializácii sú 1:1.
+- Práve jeden default jazyk vynucuje **filtrovaný unikátny index** (`[IsDefault] = 1`).
+
+### Multi-jazyčnosť — hybrid
+
+- **UI stringy / systémové texty** → generická `LocalizedText` (`ResourceKey` × `LanguageCode`,
+  unikátne). Použiteľné hneď.
+- **Obsahové entity** (článok, produkt…) → vzor **entita + `*Translation`**
+  (napr. `ArticleTranslation(ArticleId, LanguageCode, Title, Body)`, PK `(ArticleId, LanguageCode)`,
+  FK na `Languages`) — silnejšia integrita a typovosť. Pridáva sa s prvou obsahovou entitou.
+
 ## Connection string
 
 V `appsettings.json`:
@@ -58,20 +85,22 @@ V produkcii citlivé hodnoty cez **dotnet user-secrets** alebo **appsettings.Loc
 
 ## Migrácie
 
-Migrácie generujeme z hostiteľa (Web alebo Api), ktorý referencuje Infrastructure:
+`dotnet ef` je **lokálny tool** (`dotnet-tools.json`) a Infrastructure má **design-time factory**
+(`KyberwareDbContextFactory`), takže migrácie sa generujú priamo nad Infrastructure (netreba bootovať
+hostiteľa). Úvodná migrácia **`InitialSchema`** už existuje.
 
 ```powershell
-# inicializácia (jednorazovo)
-dotnet ef migrations add Initial --project src/Kyberware.Infrastructure --startup-project src/Kyberware.Web
+# obnova nastrojov (po klone)
+dotnet tool restore
 
-# nová migrácia
-dotnet ef migrations add AddIntegrations --project src/Kyberware.Infrastructure --startup-project src/Kyberware.Web
+# nova migracia
+dotnet ef migrations add AddIntegrations --project src/Kyberware.Infrastructure --output-dir Persistence/Sql/Migrations
 
-# aplikovanie do DB
-dotnet ef database update --project src/Kyberware.Infrastructure --startup-project src/Kyberware.Web
+# aplikovanie do DB (prvotna instalacia / update)
+dotnet ef database update --project src/Kyberware.Infrastructure
 ```
 
-Migrácie končia v `src/Kyberware.Infrastructure/Migrations/`.
+Migrácie končia v `src/Kyberware.Infrastructure/Persistence/Sql/Migrations/`.
 
 ## Retry policy
 

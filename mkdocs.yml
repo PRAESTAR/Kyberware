@@ -150,6 +150,7 @@ nav:
           - architecture/decisions/0007-no-css-framework.md
           - architecture/decisions/0008-security-and-scalability-baseline.md
           - architecture/decisions/0009-post-quantum-readiness.md
+          - architecture/decisions/0013-initial-database-schema.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md

@@ -39,3 +39,4 @@ Aký problém / situáciu riešime?
 | [ADR-0007](0007-no-css-framework.md) | Bez CSS frameworku — vlastné CSS | prijaté |
 | [ADR-0008](0008-security-and-scalability-baseline.md) | Bezpečnostný a škálovací základ od pre-alpha | prijaté |
 | [ADR-0009](0009-post-quantum-readiness.md) | Post-quantum readiness (crypto-agilita) | prijaté |
+| [ADR-0013](0013-initial-database-schema.md) | Úvodná DB schéma — verzia systému, settings, i18n | prijaté |

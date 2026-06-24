@@ -1,3 +1,5 @@
+using Kyberware.Domain.Localization;
+using Kyberware.Domain.System;
 using Microsoft.EntityFrameworkCore;
 
 namespace Kyberware.Infrastructure.Persistence.Sql;
@@ -12,6 +14,18 @@ public class KyberwareDbContext : DbContext
         : base(options)
     {
     }
+
+    /// <summary>Metadáta inštalácie / verzia systému (singleton).</summary>
+    public DbSet<SystemInfo> SystemInfo => Set<SystemInfo>();
+
+    /// <summary>DB-driven konfigurácia (key/value).</summary>
+    public DbSet<Setting> Settings => Set<Setting>();
+
+    /// <summary>Podporované jazyky.</summary>
+    public DbSet<Language> Languages => Set<Language>();
+
+    /// <summary>Generické preklady UI textov.</summary>
+    public DbSet<LocalizedText> LocalizedTexts => Set<LocalizedText>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
