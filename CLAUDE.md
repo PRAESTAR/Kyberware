@@ -55,6 +55,9 @@ Systém **nesmie byť ľahko zraniteľný**. Pri každej zmene s bezpečnostným
 - Nové bezpečnostné invarianty **kry audit testom** (TestServer, bez Dockeru).
 - **Žiadne tajomstvá v zdrojákoch** (connection stringy, Entra secrety) — `kyberware.Local.json`
   (git-ignored) / ENV.
+- **Kryptografiu rob cez `Kyberware.Security`** (crypto-agilné, ADR-0009) — nehardcoduj algoritmy;
+  default klasické, PQC (ML-KEM-768 / ML-DSA-65 / hybrid) sa zapína cez config. PQC je
+  pure-managed (BouncyCastle) → funguje aj na Windows Serveri 2019.
 - Bezpečnostné brány **musia byť čisté**: `NuGetAudit`, `AnalysisModeSecurity=All`,
   `dotnet list package --vulnerable`. Advisory **neumlčuj** cez `NuGetAuditSuppress`, pokiaľ
   neexistuje opravená verzia — radšej bumpni balík (verzie len v `Directory.Packages.props`).
@@ -77,7 +80,7 @@ Systém **nesmie byť ľahko zraniteľný**. Pri každej zmene s bezpečnostným
 
 - Verzia je **čisté SemVer** (`Directory.Build.props` → `<Version>` aj `version.json`).
   Stabilné releasy sú čisté SemVer (`1.0.0`); **pred-vydania majú SemVer suffix**
-  (`-pre-alpha`, `-beta`, `-rc`) — **žiadne samostatné pole „channel"**. Aktuálne `1.0.0-pre-alpha`.
+  (`-pre-alpha`, `-beta`, `-rc`) — **žiadne samostatné pole „channel"**. Aktuálne `1.0.0-alpha`.
 - Verzia sa **bumpuje iba v `release/` alebo `hotfix/` vetve** (Git-flow, viď nižšie) —
   inde ju **nemeň** bez výslovného pokynu.
 - `version.json` drží aj `sourceCommit` (pôvod snapshotu) — prepisuje sa pri každej verzii.

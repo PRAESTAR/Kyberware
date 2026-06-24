@@ -1,6 +1,6 @@
 # Projekty v solution
 
-Solution `Kyberware.slnx` obsahuje 8 projektov organizovaných do `src/` a `tests/`.
+Solution `Kyberware.slnx` obsahuje 11 projektov organizovaných do `src/` a `tests/`.
 
 ## Mapa adresárov
 
@@ -9,7 +9,9 @@ src/
 ├── Kyberware.Domain/          # doménové entity, IAggregateRoot, IRepository<T>
 ├── Kyberware.Application/     # use-cases, IDateTimeProvider, validácie
 ├── Kyberware.Infrastructure/  # EF Core, MongoDB, čas, integrácie
+├── Kyberware.Security/        # crypto-agilita (KEM/podpis), post-quantum ready
 ├── Kyberware.Shared/          # Result<T>, AppError, DTO pre WASM ↔ API
+├── Kyberware.Hosting/         # zdieľaný hardening (security headers, rate limiting)
 ├── Kyberware.Web/             # ASP.NET Core hostiteľ Blazor WASM + admin API
 ├── Kyberware.Web.Client/      # Blazor WebAssembly SPA
 └── Kyberware.Api/             # REST API pre externé integrácie
@@ -66,6 +68,33 @@ tests/
     - `Results/Result.cs`, `Result<T>` — Result pattern.
     - `Results/AppError.cs`, `AppErrorKind` — štandardizované chyby.
     - `Configuration/ConfigurationEntryDto.cs`, `ConfigurationViewDto.cs` — DTO pre admin endpoint.
+
+=== "Kyberware.Security"
+
+    **SDK:** `Microsoft.NET.Sdk` (class library)
+    **Referuje:** žiadne projekty (samostatná krypto vrstva).
+    **NuGet:** BouncyCastle.Cryptography (pure-managed PQC), Microsoft.Extensions.DependencyInjection.Abstractions, Options.
+
+    Crypto-agilná vrstva (viď [ADR-0009](decisions/0009-post-quantum-readiness.md)) — algoritmus
+    sa vyberá cez config, default klasické. Obsahuje:
+
+    - `Abstractions/IKeyEncapsulationProvider.cs`, `ISignatureProvider.cs` — rozhrania.
+    - `Classical/` — RSA-OAEP-3072 KEM, ECDSA P-256 podpis (.NET BCL).
+    - `PostQuantum/` — ML-KEM-768 (FIPS 203), ML-DSA-65 (FIPS 204) cez BouncyCastle.
+    - `Hybrid/HybridKemProvider.cs` — RSA + ML-KEM cez HKDF-SHA256.
+    - `CryptoOptions.cs`, `CryptoServiceCollectionExtensions.cs` — `AddKyberwareCryptography()`.
+
+    Detailný návod: [Vývoj → Kryptografia](../development/cryptography.md).
+
+=== "Kyberware.Hosting"
+
+    **SDK:** `Microsoft.NET.Sdk` (class library, `FrameworkReference Microsoft.AspNetCore.App`)
+    **Referuje:** žiadne projekty.
+
+    Zdieľaný HTTP hardening pre oboch hostiteľov (viď [ADR-0008](decisions/0008-security-and-scalability-baseline.md)):
+
+    - `SecurityHeadersExtensions.cs` — `UseKyberwareSecurityHeaders()` (CSP, X-Frame-Options, …).
+    - `RateLimitingExtensions.cs` — `AddKyberwareRateLimiting()` (globálny per-IP limiter → 429).
 
 === "Kyberware.Web"
 
