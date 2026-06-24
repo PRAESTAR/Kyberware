@@ -4,7 +4,7 @@ Všetky podstatné zmeny v tomto projekte sú v tomto súbore.
 Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/),
 projekt používa [SemVer](https://semver.org/lang/sk/).
 
-## [1.0.0-alpha] - 2026-06-22
+## [1.0.0-alpha] - 2026-06-23
 
 > ⚠️ **Alpha** — pridáva crypto-agilitu (post-quantum ready) ku kostre z pre-alpha.
 
