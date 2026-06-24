@@ -170,6 +170,7 @@ nav:
       - HTTP klient: integrations/http-client.md
   - Deployment:
       - deployment/overview.md
+      - HW/SW požiadavky: deployment/requirements.md
       - Windows Server (od nuly): deployment/windows-server-build-run.md
       - IIS: deployment/iis.md
       - Publish: deployment/publish.md
