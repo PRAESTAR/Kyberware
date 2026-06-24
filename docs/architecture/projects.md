@@ -1,0 +1,127 @@
+# Projekty v solution
+
+Solution `Kyberware.slnx` obsahuje 8 projektov organizovaných do `src/` a `tests/`.
+
+## Mapa adresárov
+
+```text
+src/
+├── Kyberware.Domain/          # doménové entity, IAggregateRoot, IRepository<T>
+├── Kyberware.Application/     # use-cases, IDateTimeProvider, validácie
+├── Kyberware.Infrastructure/  # EF Core, MongoDB, čas, integrácie
+├── Kyberware.Shared/          # Result<T>, AppError, DTO pre WASM ↔ API
+├── Kyberware.Web/             # ASP.NET Core hostiteľ Blazor WASM + admin API
+├── Kyberware.Web.Client/      # Blazor WebAssembly SPA
+└── Kyberware.Api/             # REST API pre externé integrácie
+
+tests/
+├── Kyberware.UnitTests/
+└── Kyberware.IntegrationTests/
+```
+
+## Zhrnutie projektov
+
+=== "Kyberware.Domain"
+
+    **SDK:** `Microsoft.NET.Sdk` (class library)
+    **Závislosti:** žiadne externé NuGet balíčky.
+
+    Obsahuje:
+
+    - `Common/Entity.cs` — bázová entita s `Id`, `CreatedAt`, `UpdatedAt`.
+    - `Common/IAggregateRoot.cs` — marker pre agregátne korene.
+    - `Abstractions/IRepository<T>` — generická abstrakcia repozitára.
+
+=== "Kyberware.Application"
+
+    **SDK:** `Microsoft.NET.Sdk` (class library)
+    **Referuje:** Domain, Shared.
+    **NuGet:** FluentValidation, Mapster, Microsoft.Extensions.* (DI/Logging/Options).
+
+    Obsahuje:
+
+    - `Abstractions/IDateTimeProvider.cs` — testovateľný čas.
+    - `DependencyInjection.cs` — registrácia služieb cez `AddKyberwareApplication()`.
+
+=== "Kyberware.Infrastructure"
+
+    **SDK:** `Microsoft.NET.Sdk` (class library)
+    **Referuje:** Application, Domain, Shared.
+    **NuGet:** EF Core 10 (SqlServer), MongoDB.Driver 3, Polly, Microsoft.Extensions.Http.
+
+    Obsahuje:
+
+    - `Persistence/Sql/KyberwareDbContext.cs` — EF Core kontext nad MS SQL.
+    - `Persistence/Mongo/MongoContext.cs` + `MongoOptions.cs` — wrapper nad `IMongoDatabase`.
+    - `Time/SystemDateTimeProvider.cs` — predvolený čas.
+    - `DependencyInjection.cs` — `AddKyberwareInfrastructure(IConfiguration)`.
+
+=== "Kyberware.Shared"
+
+    **SDK:** `Microsoft.NET.Sdk` (class library)
+    **Závislosti:** žiadne (zámerne minimálne — pribalí sa do WASM bundle).
+
+    Obsahuje:
+
+    - `Results/Result.cs`, `Result<T>` — Result pattern.
+    - `Results/AppError.cs`, `AppErrorKind` — štandardizované chyby.
+    - `Configuration/ConfigurationEntryDto.cs`, `ConfigurationViewDto.cs` — DTO pre admin endpoint.
+
+=== "Kyberware.Web"
+
+    **SDK:** `Microsoft.NET.Sdk.Web`
+    **Referuje:** Application, Infrastructure, Shared, **Web.Client** (kvôli `UseBlazorFrameworkFiles`).
+    **NuGet:** Microsoft.AspNetCore.Components.WebAssembly.Server, Serilog, FluentValidation.AspNetCore.
+
+    Obsahuje:
+
+    - `Program.cs` — IIS-friendly konfigurácia, Serilog, mapovanie WASM frameworku, fallback na `index.html`.
+    - `Endpoints/AdminConfigurationEndpoints.cs` — `GET /api/admin/configuration`.
+    - `Endpoints/AdminHealthEndpoints.cs` — `GET /api/admin/health`.
+    - `appsettings.json` — connection stringy, Serilog konfigurácia.
+
+=== "Kyberware.Web.Client"
+
+    **SDK:** `Microsoft.NET.Sdk.BlazorWebAssembly`
+    **Referuje:** **iba Shared**.
+    **NuGet:** Microsoft.AspNetCore.Components.WebAssembly + DevServer.
+
+    Obsahuje:
+
+    - `Program.cs` — registrácia `HttpClient` (default) a pomenovaného klienta `Kyberware.Api`.
+    - `App.razor` — `<Router>` so smerovaním.
+    - `Layout/MainLayout.razor`, `Layout/NavMenu.razor` — shell s vlastnými `kw-` triedami.
+    - `Pages/Home.razor`, `Pages/Configuration.razor`, `Pages/NotFound.razor`.
+    - `Services/IConfigurationClient.cs`, `ConfigurationClient.cs` — typovaný klient pre admin endpoint.
+    - `wwwroot/css/app.css` — vlastný štýlový systém (bez CSS frameworku).
+
+=== "Kyberware.Api"
+
+    **SDK:** `Microsoft.NET.Sdk.Web`
+    **Referuje:** Application, Infrastructure, Shared.
+    **NuGet:** Microsoft.AspNetCore.OpenApi (natívny v .NET 10), Serilog.
+
+    Obsahuje:
+
+    - `Program.cs` — controllers + OpenAPI dokument cez `AddOpenApi`.
+    - `Controllers/HealthController.cs` — `GET /api/health`.
+
+=== "tests/Kyberware.UnitTests"
+
+    **NuGet:** xunit, FluentAssertions, NSubstitute.
+    **Referuje:** Application, Domain, Shared.
+
+    Smoke testy pre `Result`/`AppError`. Pribudnú testy use-case-ov ako vznikajú.
+
+=== "tests/Kyberware.IntegrationTests"
+
+    **NuGet:** xunit, Microsoft.AspNetCore.Mvc.Testing, Testcontainers.MsSql, Testcontainers.MongoDb.
+    **Referuje:** Api, Web, Infrastructure.
+
+    Pripravené pre `WebApplicationFactory<Program>` a Testcontainers (Docker desktop required).
+
+## Centrálna správa balíčkov
+
+Verzie všetkých NuGet balíčkov sú pinnuté v `Directory.Packages.props` (Central Package Management). Csproj-y odkazujú balíčky bez `Version` atribútu.
+
+Detailný zoznam: [Referencia → NuGet balíčky](../reference/nuget-packages.md).

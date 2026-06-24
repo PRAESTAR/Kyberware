@@ -1,0 +1,197 @@
+# Konfigurácia — referenčný prehľad
+
+Kyberware má **jeden centrálny konfiguračný súbor** `config/kyberware.json`, ktorý je
+zdieľaný oboma hostiteľmi (`Kyberware.Web`, `Kyberware.Api`) — fyzicky jeden súbor,
+do projektov nalinkovaný cez MSBuild. Je to **jediný zdroj pravdy** pre nastavenia,
+ktoré určujú správanie aplikácie.
+
+!!! info "Pozri aj"
+    Typovaný kontrakt `KyberwareOptions` a validátor sú v
+    `src/Kyberware.Shared/Configuration/`.
+
+## Vrstvy a poradie
+
+Efektívna konfigurácia vzniká vrstvením (neskoršia vyhráva):
+
+1. **`config/kyberware.json`** — základ, commitnutý. Určuje všetko.
+2. **`config/kyberware.<Environment>.json`** — override pre `ASPNETCORE_ENVIRONMENT` (`Development`, `Production`, …).
+3. **`config/kyberware.Local.json`** — lokálne dev/secret overrides (gitignored, **neexistuje v repu**).
+4. **Environment variables** — najvyššia priorita (re-aplikované za JSON vrstvami).
+5. **Command-line** — `--Kľúč=Hodnota` pri spustení.
+
+Súbory sa načítavajú z output adresára (kam ich kopíruje build), takže fungujú pri
+`dotnet run` aj po `dotnet publish`.
+
+!!! tip "Kam dávať secrets"
+    Heslá, API kľúče a reálne connection stringy → **environment variables** alebo
+    **`config/kyberware.Local.json`** (ignorované gitom). Commitnutý `kyberware.json`
+    drží len ne-citlivé defaulty a štruktúru.
+
+## Typovaný kontrakt + validácia
+
+Celý config sa viaže na `KyberwareOptions` a **validuje pri štarte** (`ValidateOnStart`).
+Ak chýba povinná hodnota (napr. connection string), aplikácia sa **nespustí** a chyba
+sa prejaví okamžite — nie až za behu.
+
+```csharp
+builder.Services.AddOptions<KyberwareOptions>()
+    .Bind(builder.Configuration)
+    .ValidateOnStart();   // KyberwareOptionsValidator
+```
+
+## Sekcie
+
+### `Application`
+
+```json
+{ "Application": { "Name": "Kyberware" } }
+```
+
+### `Database`
+
+```json
+{
+  "Database": {
+    "SqlServer": { "ConnectionString": "Server=.;Database=Kyberware;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=True" },
+    "Mongo": { "ConnectionString": "mongodb://localhost:27017", "Database": "Kyberware" }
+  }
+}
+```
+
+| Kľúč | Popis |
+| --- | --- |
+| `Database:SqlServer:ConnectionString` | MS SQL connection string pre EF Core |
+| `Database:Mongo:ConnectionString` | URI MongoDB clusteru |
+| `Database:Mongo:Database` | Názov databázy v rámci clusteru |
+
+### `Authentication`
+
+Microsoft Entra SSO. Detail: [ADR-0006](../architecture/decisions/0006-microsoft-entra-sso.md), [Vývoj → Microsoft Entra SSO](../development/sso-microsoft-entra.md).
+
+```json
+{
+  "Authentication": {
+    "Enabled": false,
+    "MicrosoftEntra": {
+      "Instance": "https://login.microsoftonline.com/",
+      "TenantId": "",
+      "ClientId": "",
+      "Domain": "",
+      "Audience": "",
+      "DefaultScope": "access_as_user"
+    }
+  }
+}
+```
+
+| Kľúč | Popis |
+| --- | --- |
+| `Authentication:Enabled` | Hlavný feature flag — keď `false`, hostiteľ beží anonymne |
+| `Authentication:MicrosoftEntra:Instance` | Authority URL (verejný cloud `https://login.microsoftonline.com/`) |
+| `Authentication:MicrosoftEntra:TenantId` | GUID Entra tenantu |
+| `Authentication:MicrosoftEntra:ClientId` | App registration client ID hostiteľa |
+| `Authentication:MicrosoftEntra:Audience` | Očakávaná audience v JWT (typicky `api://<clientId>`) |
+| `Authentication:MicrosoftEntra:DefaultScope` | Required scope (typicky `access_as_user`) |
+
+WASM klient má vlastnú konfiguráciu v `Kyberware.Web.Client/wwwroot/appsettings.json`
+(beží v prehliadači, nedá sa zdieľať serverový súbor) — pozri [SSO sprievodcu](../development/sso-microsoft-entra.md).
+
+### `Api`
+
+```json
+{
+  "Api": {
+    "BaseUrl": "",
+    "Cors": { "AllowedOrigins": [] }
+  }
+}
+```
+
+| Kľúč | Popis |
+| --- | --- |
+| `Api:BaseUrl` | Voliteľná base URL verejného API (pre WASM klienta z iného hostu) |
+| `Api:Cors:AllowedOrigins` | Povolené originy pre CORS (verejné API) |
+
+### `Features`
+
+Feature flagy (kľúč → zapnuté/vypnuté):
+
+```json
+{ "Features": { "NejakaFunkcia": false } }
+```
+
+### `Serilog`
+
+Logovanie (Console + File + EventLog). Meno aplikácie (`Application`) sa nastavuje
+**programovo** per hostiteľ (`Kyberware.Web` / `Kyberware.Api`), zvyšok je v configu.
+
+```json
+{
+  "Serilog": {
+    "Using": [ "Serilog.Sinks.Console", "Serilog.Sinks.File", "Serilog.Sinks.EventLog" ],
+    "MinimumLevel": { "Default": "Information", "Override": { "Microsoft.AspNetCore": "Warning", "Microsoft.EntityFrameworkCore": "Warning" } },
+    "WriteTo": [ { "Name": "Console" }, { "Name": "File", "Args": { "path": "logs/kyberware-.log", "rollingInterval": "Day", "retainedFileCountLimit": 14 } } ],
+    "Enrich": [ "FromLogContext", "WithMachineName", "WithThreadId" ]
+  }
+}
+```
+
+### `AllowedHosts`
+
+```json
+{ "AllowedHosts": "*" }
+```
+
+V produkcii nahradiť konkrétnym DNS: `"kyberware.example.com;api.kyberware.example.com"`.
+
+## Verzia a build
+
+Verzia a build **nie sú v editovateľnom configu** — generujú sa pri builde do
+`build-info.json` (commit + čas) z `Directory.Build.props` (`<Version>`). Za behu ich
+číta `BuildInfo` (`Kyberware.Shared`); ak `build-info.json` chýba, použije sa
+`AssemblyInformationalVersion`.
+
+Sprístupnené cez **`GET /api/admin/info`**:
+
+```json
+{
+  "application": "Kyberware",
+  "environment": "Production",
+  "version": "0.1.0",
+  "commit": "c7f2fd6",
+  "builtUtc": "2026-06-21T18:51:54Z",
+  "authenticationEnabled": false,
+  "serverTimeUtc": "..."
+}
+```
+
+## Environment variables
+
+| Premenná | Príklad | Účel |
+| --- | --- | --- |
+| `ASPNETCORE_ENVIRONMENT` | `Production` | Aktívny `kyberware.<Env>.json` |
+| `ASPNETCORE_URLS` | `https://+:443;http://+:80` | URL bindings |
+| `Database__SqlServer__ConnectionString` | `Server=...` | Override SQL connection |
+| `Database__Mongo__ConnectionString` | `mongodb://...` | Override Mongo |
+| `Authentication__Enabled` | `true` | Zapnutie SSO |
+
+Nested kľúče v env premenných sa oddeľujú **dvoma podčiarknikmi** (`__`).
+
+## Ako si pozrieť efektívnu konfiguráciu
+
+- **`GET /api/admin/info`** — verzia, build, prostredie, stav SSO.
+- **`GET /api/admin/configuration`** — celý dump efektívnej konfigurácie (citlivé hodnoty maskované).
+- Web SPA má stránku **`/configuration`**, ktorá volá druhý endpoint.
+
+## Maskovanie citlivých hodnôt
+
+`/api/admin/configuration` maskuje hodnoty kľúčov obsahujúcich `password`, `pwd`,
+`secret`, `apikey`, `api_key`, `token`, `connectionstring` a `password=...` segmenty.
+Logika: `src/Kyberware.Web/Endpoints/AdminConfigurationEndpoints.cs`.
+
+## Pravidlá
+
+1. **Nikdy** necommituj `config/kyberware.Local.json` (je v `.gitignore`).
+2. **Nikdy** necommituj API kľúče, heslá, tokeny — do env vars / Local / user-secrets.
+3. Citlivé hodnoty v produkcii — environment variables alebo Windows DPAPI.
+4. Pri pridaní novej sekcie pridaj property do `KyberwareOptions` a **aktualizuj tento dokument**.

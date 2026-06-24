@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0-pre-alpha",
+  "sourceCommit": "b81cde5a058c471bd138a7970cd3a49dceca50fb",
+  "sourceCommitShort": "b81cde5",
+  "note": "Verzia je ciste SemVer: pred-vydania maju suffix (-pre-alpha, -beta, -rc), stabilne releasy su ciste SemVer (1.0.0). Pri kazdej novej verzii prepiseme verziu + sourceCommit."
+}

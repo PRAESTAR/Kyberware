@@ -1,0 +1,30 @@
+@page "/authentication/{action}"
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+
+<RemoteAuthenticatorView Action="@Action">
+    <LoggingIn>
+        <p class="kw-muted">Presmerujem na Microsoft Entra…</p>
+    </LoggingIn>
+    <CompletingLoggingIn>
+        <p class="kw-muted">Dokončujem prihlásenie…</p>
+    </CompletingLoggingIn>
+    <LogOut>
+        <p class="kw-muted">Odhlasujem…</p>
+    </LogOut>
+    <CompletingLogOut>
+        <p class="kw-muted">Dokončujem odhlásenie…</p>
+    </CompletingLogOut>
+    <LogInFailed>
+        <div class="kw-alert kw-alert--danger">Prihlásenie zlyhalo.</div>
+    </LogInFailed>
+    <LogOutFailed>
+        <div class="kw-alert kw-alert--warning">Odhlásenie zlyhalo.</div>
+    </LogOutFailed>
+    <LogOutSucceeded>
+        <div class="kw-alert kw-alert--success">Boli ste odhlásený.</div>
+    </LogOutSucceeded>
+</RemoteAuthenticatorView>
+
+@code {
+    [Parameter] public string? Action { get; set; }
+}

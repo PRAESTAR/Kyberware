@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kyberware.Api/Kyberware.Api.csproj" />
+    <Project Path="src/Kyberware.Application/Kyberware.Application.csproj" />
+    <Project Path="src/Kyberware.Domain/Kyberware.Domain.csproj" />
+    <Project Path="src/Kyberware.Hosting/Kyberware.Hosting.csproj" />
+    <Project Path="src/Kyberware.Infrastructure/Kyberware.Infrastructure.csproj" />
+    <Project Path="src/Kyberware.Shared/Kyberware.Shared.csproj" />
+    <Project Path="src/Kyberware.Web.Client/Kyberware.Web.Client.csproj" />
+    <Project Path="src/Kyberware.Web/Kyberware.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kyberware.IntegrationTests/Kyberware.IntegrationTests.csproj" />
+    <Project Path="tests/Kyberware.UnitTests/Kyberware.UnitTests.csproj" />
+  </Folder>
+</Solution>

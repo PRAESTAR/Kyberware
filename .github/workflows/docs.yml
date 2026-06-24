@@ -1,0 +1,56 @@
+name: docs
+
+# GitHub Pages je premium feature pre privátne org repozitáre — preto tu robíme
+# iba build/validate (overí, že MkDocs prejde --strict). Deploy si organizujeme
+# manuálne (`mkdocs build` lokálne alebo cez interný hosting).
+
+on:
+  push:
+    branches: [main, devel]
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'requirements-docs.txt'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    branches: [main, devel]
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'requirements-docs.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # potrebné pre git-revision-date-localized
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-docs.txt
+
+      - name: Build site
+        run: mkdocs build --strict
+
+      - name: Upload artifact (manuálne stiahnutie)
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyberware-docs-${{ github.sha }}
+          path: site
+          retention-days: 14

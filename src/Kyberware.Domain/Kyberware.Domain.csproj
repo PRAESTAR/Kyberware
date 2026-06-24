@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Kyberware.Domain</RootNamespace>
+    <AssemblyName>Kyberware.Domain</AssemblyName>
+    <Description>Doménové entity, hodnotové objekty a doménové služby.</Description>
+  </PropertyGroup>
+
+</Project>

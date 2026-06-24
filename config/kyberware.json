@@ -1,0 +1,55 @@
+{
+  "Application": {
+    "Name": "Kyberware"
+  },
+  "Database": {
+    "SqlServer": {
+      "ConnectionString": "Server=.;Database=Kyberware;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=True"
+    },
+    "Mongo": {
+      "ConnectionString": "mongodb://localhost:27017",
+      "Database": "Kyberware"
+    }
+  },
+  "Authentication": {
+    "Enabled": false,
+    "MicrosoftEntra": {
+      "Instance": "https://login.microsoftonline.com/",
+      "TenantId": "",
+      "ClientId": "",
+      "Domain": "",
+      "Audience": "",
+      "DefaultScope": "access_as_user"
+    }
+  },
+  "Api": {
+    "BaseUrl": "",
+    "Cors": {
+      "AllowedOrigins": []
+    }
+  },
+  "Features": {},
+  "Serilog": {
+    "Using": [ "Serilog.Sinks.Console", "Serilog.Sinks.File", "Serilog.Sinks.EventLog" ],
+    "MinimumLevel": {
+      "Default": "Information",
+      "Override": {
+        "Microsoft.AspNetCore": "Warning",
+        "Microsoft.EntityFrameworkCore": "Warning"
+      }
+    },
+    "WriteTo": [
+      { "Name": "Console" },
+      {
+        "Name": "File",
+        "Args": {
+          "path": "logs/kyberware-.log",
+          "rollingInterval": "Day",
+          "retainedFileCountLimit": 14
+        }
+      }
+    ],
+    "Enrich": [ "FromLogContext", "WithMachineName", "WithThreadId" ]
+  },
+  "AllowedHosts": "*"
+}

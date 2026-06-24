@@ -1,0 +1,350 @@
+/* ==========================================================================
+   Kyberware — vlastný odľahčený štýlový systém (pre-alpha, bez CSS frameworku)
+   Žiadna externá závislosť. Všetky triedy majú prefix `kw-`.
+   ========================================================================== */
+
+:root {
+    --kw-bg: #f6f7f9;
+    --kw-surface: #ffffff;
+    --kw-text: #1f2933;
+    --kw-muted: #6b7280;
+    --kw-border: #e3e7ec;
+
+    --kw-primary: #1f6feb;
+    --kw-primary-ink: #ffffff;
+    --kw-dark: #1b2330;
+    --kw-dark-ink: #e8edf4;
+
+    --kw-info-fg: #1b4f8a;     --kw-info-bg: #e8f1fb;
+    --kw-warning-fg: #8a5a00;  --kw-warning-bg: #fdf3e0;
+    --kw-danger-fg: #9b2c2c;   --kw-danger-bg: #fdecea;
+    --kw-success-fg: #276749;  --kw-success-bg: #e9f7ef;
+
+    --kw-radius: 8px;
+    --kw-radius-sm: 5px;
+    --kw-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+    --kw-gap: 1.5rem;
+    --kw-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --kw-mono: "Cascadia Code", "Consolas", "SFMono-Regular", Menlo, monospace;
+}
+
+/* --- Reset / základ ------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--kw-bg);
+    color: var(--kw-text);
+    font-family: var(--kw-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+#app { display: contents; }
+
+a { color: var(--kw-primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, p { margin: 0 0 0.75rem; }
+
+code {
+    font-family: var(--kw-mono);
+    font-size: 0.875em;
+    background: #eef1f5;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    word-break: break-all;
+}
+
+/* --- Layout -------------------------------------------------------------- */
+.kw-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+.kw-main { flex: 1 0 auto; padding: 2rem 0; }
+
+.kw-footer {
+    flex-shrink: 0;
+    background: var(--kw-surface);
+    border-top: 1px solid var(--kw-border);
+    padding: 1.25rem;
+    text-align: center;
+    color: var(--kw-muted);
+    font-size: 0.9rem;
+}
+.kw-footer p { margin: 0; }
+
+/* --- Navbar -------------------------------------------------------------- */
+.kw-nav {
+    background: var(--kw-dark);
+    color: var(--kw-dark-ink);
+}
+.kw-nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.25rem;
+    flex-wrap: wrap;
+}
+.kw-nav__brand { display: flex; align-items: center; gap: 0.5rem; }
+.kw-nav__logo {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 0.5rem 0;
+}
+.kw-nav__logo:hover { text-decoration: none; color: #fff; }
+
+.kw-nav__burger {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 0.5rem;
+}
+.kw-nav__burger span {
+    width: 20px; height: 2px;
+    background: var(--kw-dark-ink);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.kw-nav__menu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    gap: 0.5rem;
+}
+.kw-nav__start, .kw-nav__end { display: flex; align-items: center; gap: 0.25rem; }
+.kw-nav__end { gap: 0.75rem; }
+
+.kw-nav__link {
+    color: var(--kw-dark-ink);
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--kw-radius-sm);
+    font-size: 0.95rem;
+}
+.kw-nav__link:hover { background: rgba(255, 255, 255, 0.08); text-decoration: none; }
+.kw-nav__link.is-active { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+.kw-nav__user { color: var(--kw-dark-ink); font-size: 0.95rem; }
+
+@media (max-width: 768px) {
+    .kw-nav__burger { display: flex; }
+    .kw-nav__menu { flex-basis: 100%; flex-direction: column; align-items: stretch; display: none; padding-bottom: 0.75rem; }
+    .kw-nav__menu.is-open { display: flex; }
+    .kw-nav__start, .kw-nav__end { flex-direction: column; align-items: stretch; }
+}
+
+/* --- Hero / banner ------------------------------------------------------- */
+.kw-hero {
+    background: var(--kw-surface);
+    border: 1px solid var(--kw-border);
+    border-radius: var(--kw-radius);
+    padding: 2rem;
+    margin-bottom: 1.75rem;
+}
+.kw-hero--primary { background: var(--kw-primary); border-color: var(--kw-primary); color: var(--kw-primary-ink); }
+.kw-hero--warning { background: var(--kw-warning-bg); border-color: var(--kw-warning-fg); color: var(--kw-warning-fg); }
+.kw-hero__title { font-size: 1.9rem; font-weight: 700; margin: 0 0 0.4rem; }
+.kw-hero__subtitle { font-size: 1.05rem; margin: 0; opacity: 0.92; }
+
+/* --- Grid / karty -------------------------------------------------------- */
+.kw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--kw-gap);
+}
+.kw-card {
+    background: var(--kw-surface);
+    border: 1px solid var(--kw-border);
+    border-radius: var(--kw-radius);
+    box-shadow: var(--kw-shadow);
+    padding: 1.5rem;
+}
+.kw-card__title { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.25rem; }
+.kw-card__subtitle { color: var(--kw-muted); font-size: 0.9rem; margin: 0 0 0.75rem; }
+
+/* --- Tabuľka ------------------------------------------------------------- */
+.kw-table-wrap {
+    background: var(--kw-surface);
+    border: 1px solid var(--kw-border);
+    border-radius: var(--kw-radius);
+    box-shadow: var(--kw-shadow);
+    overflow-x: auto;
+}
+.kw-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.kw-table th, .kw-table td {
+    text-align: left;
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid var(--kw-border);
+    vertical-align: top;
+}
+.kw-table thead th {
+    background: #f0f2f5;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+}
+.kw-table tbody tr:nth-child(odd) { background: #fafbfc; }
+.kw-table tbody tr:hover { background: #eef4fd; }
+
+/* --- Alert / notifikácia ------------------------------------------------- */
+.kw-alert {
+    position: relative;
+    border: 1px solid transparent;
+    border-radius: var(--kw-radius);
+    padding: 0.85rem 2.25rem 0.85rem 1rem;
+    margin-bottom: 1rem;
+}
+.kw-alert--info    { background: var(--kw-info-bg);    border-color: #cfe0f5; color: var(--kw-info-fg); }
+.kw-alert--warning { background: var(--kw-warning-bg); border-color: #f0dcb4; color: var(--kw-warning-fg); }
+.kw-alert--danger  { background: var(--kw-danger-bg);  border-color: #f3c5c1; color: var(--kw-danger-fg); }
+.kw-alert--success { background: var(--kw-success-bg); border-color: #c0e6d2; color: var(--kw-success-fg); }
+.kw-alert__close {
+    position: absolute;
+    top: 0.5rem; right: 0.6rem;
+    background: none; border: 0;
+    font-size: 1.2rem; line-height: 1;
+    cursor: pointer; color: inherit; opacity: 0.65;
+}
+.kw-alert__close:hover { opacity: 1; }
+
+/* --- Tlačidlá ------------------------------------------------------------ */
+.kw-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--kw-border);
+    background: var(--kw-surface);
+    color: var(--kw-text);
+    border-radius: var(--kw-radius-sm);
+    padding: 0.45rem 0.9rem;
+    font-size: 0.95rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.kw-btn:hover { text-decoration: none; border-color: #c7cdd6; }
+.kw-btn--primary { background: var(--kw-primary); border-color: var(--kw-primary); color: var(--kw-primary-ink); }
+.kw-btn--primary:hover { background: #1a5fcc; border-color: #1a5fcc; }
+.kw-btn--link { background: transparent; border-color: var(--kw-primary); color: var(--kw-primary); }
+.kw-btn--light { background: #eef1f5; border-color: #e1e6ec; color: var(--kw-text); }
+.kw-btn--small { padding: 0.3rem 0.65rem; font-size: 0.82rem; }
+
+/* --- Štítky (tags) ------------------------------------------------------- */
+.kw-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: #eceff3;
+    color: var(--kw-text);
+    white-space: nowrap;
+}
+.kw-tag--info    { background: var(--kw-info-bg);    color: var(--kw-info-fg); }
+.kw-tag--warning { background: var(--kw-warning-bg); color: var(--kw-warning-fg); }
+.kw-tag--light   { background: #eceff3; color: var(--kw-muted); }
+
+/* --- Formulár ------------------------------------------------------------ */
+.kw-field { margin-bottom: 1rem; }
+.kw-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--kw-border);
+    border-radius: var(--kw-radius-sm);
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: var(--kw-surface);
+    color: var(--kw-text);
+}
+.kw-input:focus { outline: none; border-color: var(--kw-primary); box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15); }
+
+/* --- Progress ------------------------------------------------------------ */
+.kw-progress {
+    width: 100%;
+    height: 0.6rem;
+    border: 0;
+    border-radius: 999px;
+    background: #e3e7ec;
+    overflow: hidden;
+}
+.kw-progress::-webkit-progress-bar { background: #e3e7ec; }
+.kw-progress::-webkit-progress-value { background: var(--kw-primary); }
+.kw-progress::-moz-progress-bar { background: var(--kw-primary); }
+
+/* --- Pomocné triedy ------------------------------------------------------ */
+.kw-muted { color: var(--kw-muted); }
+.kw-text-center { text-align: center; }
+.kw-small { font-size: 0.82rem; }
+.kw-mt { margin-top: 1.5rem; }
+.kw-mb { margin-bottom: 1.25rem; }
+
+/* --- Pred-Blazor bootstrap loader --------------------------------------- */
+.kw-bootstrap {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--kw-bg);
+    color: var(--kw-text);
+    font-family: var(--kw-sans);
+}
+.kw-bootstrap__spinner {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 0.3rem solid #d7dce3;
+    border-top-color: var(--kw-primary);
+    animation: kw-spin 0.8s linear infinite;
+    margin-bottom: 1rem;
+}
+@keyframes kw-spin { to { transform: rotate(360deg); } }
+.kw-bootstrap__text { color: var(--kw-muted); font-size: 0.95rem; }
+
+/* --- Blazor validation / error UI --------------------------------------- */
+.valid.modified:not([type=checkbox]) { outline: 1px solid #38a169; }
+.invalid { outline: 1px solid #e53e3e; }
+.validation-message { color: #e53e3e; font-size: 0.875rem; }
+
+#blazor-error-ui {
+    color-scheme: light only;
+    position: fixed;
+    bottom: 0; left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem 1.25rem;
+    margin: 0;
+    z-index: 1000;
+    background: var(--kw-danger-bg);
+    color: var(--kw-danger-fg);
+    border-top: 1px solid #f3c5c1;
+}
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 1rem;
+    top: 0.6rem;
+}
+.blazor-error-boundary {
+    background: #e53e3e;
+    color: white;
+    padding: 1rem;
+    border-radius: 4px;
+}
+.blazor-error-boundary::after { content: "Vyskytla sa chyba."; }
