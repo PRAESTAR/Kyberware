@@ -58,6 +58,10 @@ Systém **nesmie byť ľahko zraniteľný**. Pri každej zmene s bezpečnostným
 - **Kryptografiu rob cez `Kyberware.Security`** (crypto-agilné, ADR-0009) — nehardcoduj algoritmy;
   default klasické, PQC (ML-KEM-768 / ML-DSA-65 / hybrid) sa zapína cez config. PQC je
   pure-managed (BouncyCastle) → funguje aj na Windows Serveri 2019.
+- **Osobné údaje / GDPR** (ADR-0011): privacy by design — minimalizácia, šifrovanie PII cez
+  `Kyberware.Security`, **žiadne PII v logoch**, retencia + výmaz, consent (analytika).
+  Pri prvej PII entite povinný RoPA + retention + výmaz + audit test. Viď
+  [`docs/development/data-protection.md`](docs/development/data-protection.md).
 - **MCP — riadiace bezpečnostné jadro** (ADR-0014): votkané do seamov (edge/app/dáta interceptory),
   **nie samostatný modul**; režim `Off/Passive/Active` cez config + DB `Settings`. Ovládanie MCP je
   **mimo SSO** (jedno master heslo) — heslo **nikdy v plaintexte/zdrojáku**, len sealed verifier

@@ -17,7 +17,9 @@
       "Instance": "https://login.microsoftonline.com/",
       "TenantId": "",
       "ClientId": "",
+      "ClientSecret": "",
       "Domain": "",
+      "CallbackPath": "/signin-oidc",
       "Audience": "",
       "DefaultScope": "access_as_user"
     }
@@ -26,6 +28,12 @@
     "BaseUrl": "",
     "Cors": {
       "AllowedOrigins": []
+    }
+  },
+  "Analytics": {
+    "Ga4": {
+      "Enabled": false,
+      "MeasurementId": ""
     }
   },
   "Features": {},

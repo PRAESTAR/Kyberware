@@ -99,6 +99,15 @@ Citlivé hodnoty v lokálnom prostredí dávame do `config/kyberware.Local.json`
 
 `Kyberware.Web.Client/wwwroot/appsettings.json` (voliteľné) môže obsahovať `ApiBaseUrl` na nasmerovanie WASM-a na verejné API z iného hostu.
 
+## Prihlásenie (Microsoft SSO)
+
+`Kyberware.Web` má **interaktívny Microsoft Entra SSO login** cez server-side OpenID Connect ([ADR-0010](docs/architecture/decisions/0010-web-sso-oidc.md)). Riadi ho flag `Authentication:Enabled`:
+
+- `false` (default) — web beží anonymne (prázdne 200).
+- `true` — pri otvorení webu presmeruje na **Microsoft login**, po prihlásení vráti prázdne 200. „Všetci môžu všetko" (žiadne roly), `/api/admin/health` ostáva anonymné.
+
+Zapnutie: zaregistruj Entra **web app** (redirect URI `…/signin-oidc`), daj `TenantId`/`ClientId` do configu a **`ClientSecret` do `config/kyberware.Local.json`** (nie do gitu), nastav `Authentication:Enabled = true`. Postup: [SSO návod](docs/development/sso-microsoft-entra.md).
+
 ## Admin endpointy
 
 Hostiteľ `Kyberware.Web` vystavuje minimal-API:
