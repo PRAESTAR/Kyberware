@@ -77,9 +77,10 @@ adminGroup.MapAdminConfigurationEndpoints();
 adminGroup.MapAdminHealthEndpoints();
 adminGroup.MapAdminInfoEndpoints();
 
-// Pre-alpha: web (okrem /api) zatiaľ nič nezobrazuje — každá iná cesta vráti
-// prázdne HTTP 200 (žiadny obsah, prázdna stránka). SPA sa zapne neskôr vrátením
-// UseBlazorFrameworkFiles() + UseStaticFiles() vyššie a MapFallbackToFile("index.html").
+// Pre-alpha: web (okrem /api) zatiaľ nič nezobrazuje — každá iná cesta vráti prázdne HTTP 200.
+// Keď je Authentication:Enabled = true, tento fallback spadá pod FallbackPolicy (vyžaduje login),
+// takže root najprv presmeruje na Microsoft SSO a až po prihlásení vráti prázdne 200.
+// SPA sa zapne neskôr vrátením UseBlazorFrameworkFiles() + UseStaticFiles() a MapFallbackToFile("index.html").
 app.MapFallback(() => Results.Ok());
 
 app.Run();
