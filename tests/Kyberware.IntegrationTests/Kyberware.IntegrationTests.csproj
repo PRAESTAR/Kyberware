@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Kyberware.Api\Kyberware.Api.csproj" />
+    <ProjectReference Include="..\..\src\Kyberware.Core\Kyberware.Core.csproj" />
     <ProjectReference Include="..\..\src\Kyberware.Web\Kyberware.Web.csproj" />
     <ProjectReference Include="..\..\src\Kyberware.Hosting\Kyberware.Hosting.csproj" />
     <ProjectReference Include="..\..\src\Kyberware.Infrastructure\Kyberware.Infrastructure.csproj" />
