@@ -118,21 +118,24 @@ oddelená od bezpečnostnej podstaty — dáva tomu auru riadiaceho jadra.
 | Fáza | Obsah | Stav |
 | --- | --- | --- |
 | **F1** | jadro + edge seam + audit event model + logger sink (Passive, nula vplyvu) | ✅ **hotové** |
-| **F2** | rule engine (known-bad) + thresholdy + alerting | plán |
+| **F2** | rule engine (known-bad signatúry) + risk scoring + alerting (alert prah) | ✅ **hotové** |
 | **F3** | štatistické baseliny + soft odpovede (throttle, step-up) | plán |
 | **F4** | ML.NET behaviorálne + hard block s human-in-the-loop | plán |
 | **F5** | honeypots, canary tokens, integrity check, dashboard | plán |
 
-## Čo je hotové (F1)
+## Čo je hotové (F1–F2)
 
 Projekt **`Kyberware.Core`** (jadro, **nie modul**) obsahuje:
 
-- **`McpMode`** (`Off / Passive / Active`) + **`McpOptions`** (sekcia `Mcp`, default `Off`, seed `Passive`).
-- **`IMcpGovernor`** + **`PassiveMcpGovernor`** — F1 pozoruje a zaznamenáva, **nikdy neblokuje** (vždy `Allow`); `Off` = no-op.
-- **`McpSignal`** (bez PII) + **`IMcpAuditSink`** / **`LoggerMcpAuditSink`** (Serilog; MongoDB append-only sink pribudne).
+- **`McpMode`** (`Off / Passive / Active`) + **`McpOptions`** (sekcia `Mcp`, default `Off`, seed `Passive`, `AlertThreshold`).
+- **`IMcpGovernor`** + **`PassiveMcpGovernor`** — pozoruje, vyhodnotí pravidlá a zaznamená, **nikdy neblokuje** (vždy `Allow`); `Off` = no-op.
+- **`McpSignal`** (bez PII) + **`IMcpAuditSink`** / **`LoggerMcpAuditSink`** (Serilog; pri riziku ≥ `AlertThreshold` loguje **alert**/Warning).
 - **`McpExecutionContext`** (AsyncLocal korelácia).
+- **F2 rule engine** — `IMcpRule` + `McpRuleEngine` (agregácia rizika, strop 100) a known-bad pravidlá:
+  `SuspiciousPathRule` (path traversal / scanner / secrets / SQLi / XSS), `ServerErrorRule` (5xx), `AuthProbeRule` (401/403).
 
 **Edge seam** je middleware `UseKyberwareMcp` v `Kyberware.Hosting` — pri `Off` sa **vôbec nepridá**
-(nulová réžia), v `Passive` pozoruje každý request (metóda, cesta, status — bez PII). Zapojené v
-`Kyberware.Web` aj `Kyberware.Api` cez `AddKyberwareMcpCore`. Pokryté unit testami (governor) a
-audit testami (Passive nemení odpoveď, `Off` no-op).
+(nulová réžia), inak pozoruje každý request (metóda, cesta, status — bez PII), vyhodnotí pravidlá a
+pri prekročení prahu **alertuje** (Warning). Zapojené v `Kyberware.Web` aj `Kyberware.Api` cez
+`AddKyberwareMcpCore`. Pokryté unit testami (pravidlá, engine, governor) a audit testami
+(Passive nemení odpoveď, `Off` no-op).
