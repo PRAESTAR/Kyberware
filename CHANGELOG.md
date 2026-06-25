@@ -4,6 +4,40 @@ Všetky podstatné zmeny v tomto projekte sú v tomto súbore.
 Formát vychádza z [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/),
 projekt používa [SemVer](https://semver.org/lang/sk/).
 
+## [Unreleased]
+
+> Pripravované zmeny po `1.0.0-alpha`; release notes sa finalizujú v `release/` vetve pri bumpe verzie.
+
+### Pridané
+- **Microsoft SSO login** ([ADR-0010](docs/architecture/decisions/0010-web-sso-oidc.md)) — interaktívny
+  server-side OIDC web-app login pre `Kyberware.Web` (default vypnuté; client secret mimo gitu).
+- **MCP — Master Control Program** ([ADR-0014](docs/architecture/decisions/0014-mcp-master-control-program.md))
+  — riadiace bezpečnostné jadro votkané do jadra (`Kyberware.Core`), **nie modul**:
+  - **F1** — edge seam v `Passive` (pozoruje + loguje, nula vplyvu; `Off` = no-op), config `Mcp:Mode`.
+  - **F2** — rule engine (known-bad signatúry: path traversal/scanner/secrets/SQLi/XSS, 5xx, 401/403)
+    + risk scoring + alerting (`Mcp:AlertThreshold`). Stále Passive (bez blokovania — enforce je F4).
+- **Úvodná MS SQL schéma** ([ADR-0013](docs/architecture/decisions/0013-initial-database-schema.md)) —
+  `SystemInfo` (verzia systému), `Settings` (DB-driven config), `Languages` + `LocalizedTexts`
+  (i18n hybrid); EF migrácia `InitialSchema` + seed.
+- **Príprava Google Analytics 4** ([ADR-0012](docs/architecture/decisions/0012-google-analytics-4.md))
+  — config/DB-driven, consent-gated, default vypnuté.
+- **Ochrana osobných údajov / GDPR** ([ADR-0011](docs/architecture/decisions/0011-data-protection-gdpr.md))
+  — privacy-by-design guidelines (retencia, výmaz, consent).
+- **Architektúrne diagramy** (Mermaid) — systémový kontext + MCP votkanie / tok obrany.
+
+### Zmenené
+- **EF Core výkonový základ** ([ADR-0015](docs/architecture/decisions/0015-ef-core-performance-baseline.md))
+  — `AddDbContextPool` + `NoTracking` default; rate limiter partituje na `IPAddress`;
+  `reloadOnChange` len v Develop; `SensitiveValueMasker` bez `ToLowerInvariant`.
+
+### Bezpečnosť
+- Admin `configuration`/`info` endpointy nie sú anonymné v produkcii (mapujú sa len za loginom alebo
+  v Develop); **úplná redakcia** tajomstiev v config dumpe.
+
+### Testy
+- Doplnené unit/audit testy: `KyberwareOptionsValidator`, EF NoTracking default,
+  MCP (governor, edge seam, pravidlá, rule engine).
+
 ## [1.0.0-alpha] - 2026-06-23
 
 > ⚠️ **Alpha** — pridáva crypto-agilitu (post-quantum ready) ku kostre z pre-alpha.

@@ -14,4 +14,9 @@ public sealed class McpOptions
 
     /// <summary>Správanie pri zlyhaní MCP. Default <see cref="McpFailMode.Open"/>.</summary>
     public McpFailMode FailMode { get; init; } = McpFailMode.Open;
+
+    /// <summary>
+    /// Prah rizikového skóre (0–100), od ktorého sa signál loguje ako **alert** (Warning). Default 70.
+    /// </summary>
+    public int AlertThreshold { get; init; } = 70;
 }

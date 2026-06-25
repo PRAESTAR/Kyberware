@@ -1,3 +1,4 @@
+using Kyberware.Core.Mcp.Rules;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -24,10 +25,18 @@ public static class McpServiceCollectionExtensions
         {
             Mode = Enum.TryParse<McpMode>(section["Mode"], ignoreCase: true, out var mode) ? mode : McpMode.Off,
             FailMode = Enum.TryParse<McpFailMode>(section["FailMode"], ignoreCase: true, out var failMode) ? failMode : McpFailMode.Open,
+            AlertThreshold = int.TryParse(section["AlertThreshold"], out var threshold) ? threshold : 70,
         };
 
         services.AddSingleton(Options.Create(options));
         services.AddSingleton<IMcpAuditSink, LoggerMcpAuditSink>();
+
+        // F2 — known-bad pravidlá + rule engine.
+        services.AddSingleton<IMcpRule, SuspiciousPathRule>();
+        services.AddSingleton<IMcpRule, ServerErrorRule>();
+        services.AddSingleton<IMcpRule, AuthProbeRule>();
+        services.AddSingleton<McpRuleEngine>();
+
         services.AddSingleton<IMcpGovernor, PassiveMcpGovernor>();
 
         return services;

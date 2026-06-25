@@ -128,7 +128,8 @@ Riadiace bezpečnostné jadro **MCP** (ADR-0014). Detail: [MCP](../architecture/
 {
   "Mcp": {
     "Mode": "Passive",
-    "FailMode": "Open"
+    "FailMode": "Open",
+    "AlertThreshold": 70
   }
 }
 ```
@@ -137,6 +138,7 @@ Riadiace bezpečnostné jadro **MCP** (ADR-0014). Detail: [MCP](../architecture/
 | --- | --- |
 | `Mcp:Mode` | `Off` (no-op, nulová réžia) / `Passive` (pozoruje a loguje) / `Active` (enforce — fáza F4). Typový default `Off`, seed `Passive` |
 | `Mcp:FailMode` | správanie pri zlyhaní MCP: `Open` (beží ďalej — default) / `Closed` (request neprejde) |
+| `Mcp:AlertThreshold` | rizikové skóre (0–100), od ktorého sa signál loguje ako **alert** (Warning). Default `70` |
 
 ### `Serilog`
 
