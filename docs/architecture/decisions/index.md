@@ -44,3 +44,4 @@ Aký problém / situáciu riešime?
 | [ADR-0012](0012-google-analytics-4.md) | Google Analytics 4 — config/DB-driven, consent-gated | prijaté |
 | [ADR-0013](0013-initial-database-schema.md) | Úvodná DB schéma — verzia systému, settings, i18n | prijaté |
 | [ADR-0014](0014-mcp-master-control-program.md) | MCP — riadiace bezpečnostné jadro | prijaté (zámer) |
+| [ADR-0015](0015-ef-core-performance-baseline.md) | EF Core výkonový základ — pooling + NoTracking | prijaté |
