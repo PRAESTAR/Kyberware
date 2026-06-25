@@ -6,9 +6,10 @@
 **zablokovať priame zásahy**. Inšpirácia je MCP z Tronu: centrálne jadro, ktoré „vidí" celý systém.
 Rozhodnutie: [ADR-0014](decisions/0014-mcp-master-control-program.md).
 
-!!! warning "Stav — zámer / fázová implementácia"
-    Doktrína a rozhrania sú navrhnuté; kód vzniká postupne (fázy nižšie). MCP v `Off`/`Passive`
-    režime **nemá vplyv na beh** systému.
+!!! success "Stav — F1 implementované (Passive)"
+    Jadro `Kyberware.Core` + edge seam je hotové a votkané v oboch hostiteľoch; default beží v
+    `Passive` (pozoruje a loguje, **žiadny vplyv na beh**). Ďalšie fázy (detekcia, enforce) podľa
+    tabuľky nižšie.
 
 ## Prečo „v jadre" a nie modul
 
@@ -114,12 +115,24 @@ oddelená od bezpečnostnej podstaty — dáva tomu auru riadiaceho jadra.
 
 ## Fázovanie
 
-| Fáza | Obsah |
-| --- | --- |
-| **F1** | seamy + audit event model + MongoDB append-only (Passive, nula vplyvu) |
-| **F2** | rule engine (known-bad) + thresholdy + alerting |
-| **F3** | štatistické baseliny + soft odpovede (throttle, step-up) |
-| **F4** | ML.NET behaviorálne + hard block s human-in-the-loop |
-| **F5** | honeypots, canary tokens, integrity check, dashboard |
+| Fáza | Obsah | Stav |
+| --- | --- | --- |
+| **F1** | jadro + edge seam + audit event model + logger sink (Passive, nula vplyvu) | ✅ **hotové** |
+| **F2** | rule engine (known-bad) + thresholdy + alerting | plán |
+| **F3** | štatistické baseliny + soft odpovede (throttle, step-up) | plán |
+| **F4** | ML.NET behaviorálne + hard block s human-in-the-loop | plán |
+| **F5** | honeypots, canary tokens, integrity check, dashboard | plán |
 
-Prvý reálny krok bude `Kyberware.Core` seam skeleton v `Passive` režime.
+## Čo je hotové (F1)
+
+Projekt **`Kyberware.Core`** (jadro, **nie modul**) obsahuje:
+
+- **`McpMode`** (`Off / Passive / Active`) + **`McpOptions`** (sekcia `Mcp`, default `Off`, seed `Passive`).
+- **`IMcpGovernor`** + **`PassiveMcpGovernor`** — F1 pozoruje a zaznamenáva, **nikdy neblokuje** (vždy `Allow`); `Off` = no-op.
+- **`McpSignal`** (bez PII) + **`IMcpAuditSink`** / **`LoggerMcpAuditSink`** (Serilog; MongoDB append-only sink pribudne).
+- **`McpExecutionContext`** (AsyncLocal korelácia).
+
+**Edge seam** je middleware `UseKyberwareMcp` v `Kyberware.Hosting` — pri `Off` sa **vôbec nepridá**
+(nulová réžia), v `Passive` pozoruje každý request (metóda, cesta, status — bez PII). Zapojené v
+`Kyberware.Web` aj `Kyberware.Api` cez `AddKyberwareMcpCore`. Pokryté unit testami (governor) a
+audit testami (Passive nemení odpoveď, `Off` no-op).

@@ -1,0 +1,17 @@
+namespace Kyberware.Core.Mcp;
+
+/// <summary>
+/// Sekcia <c>Mcp</c> — konfigurácia riadiaceho jadra (ADR-0014). Typový default je
+/// <see cref="McpMode.Off"/> (nula vplyvu, ak chýba config); seed v <c>kyberware.json</c> je
+/// <c>Passive</c> a pri prvotnej inštalácii sa ponúka voľba.
+/// </summary>
+public sealed class McpOptions
+{
+    public const string SectionName = "Mcp";
+
+    /// <summary>Režim MCP. Default <see cref="McpMode.Off"/>.</summary>
+    public McpMode Mode { get; init; } = McpMode.Off;
+
+    /// <summary>Správanie pri zlyhaní MCP. Default <see cref="McpFailMode.Open"/>.</summary>
+    public McpFailMode FailMode { get; init; } = McpFailMode.Open;
+}
