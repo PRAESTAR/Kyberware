@@ -11,6 +11,7 @@ Kyberware.slnx
 ├── src/
 │   ├── Kyberware.Domain
 │   ├── Kyberware.Application
+│   ├── Kyberware.Core          # jadro — MCP (riadiace bezpečnostné jadro)
 │   ├── Kyberware.Infrastructure
 │   ├── Kyberware.Security
 │   ├── Kyberware.Shared

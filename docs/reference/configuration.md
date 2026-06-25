@@ -120,6 +120,24 @@ Feature flagy (kľúč → zapnuté/vypnuté):
 { "Features": { "NejakaFunkcia": false } }
 ```
 
+### `Mcp`
+
+Riadiace bezpečnostné jadro **MCP** (ADR-0014). Detail: [MCP](../architecture/mcp.md).
+
+```json
+{
+  "Mcp": {
+    "Mode": "Passive",
+    "FailMode": "Open"
+  }
+}
+```
+
+| Kľúč | Popis |
+| --- | --- |
+| `Mcp:Mode` | `Off` (no-op, nulová réžia) / `Passive` (pozoruje a loguje) / `Active` (enforce — fáza F4). Typový default `Off`, seed `Passive` |
+| `Mcp:FailMode` | správanie pri zlyhaní MCP: `Open` (beží ďalej — default) / `Closed` (request neprejde) |
+
 ### `Serilog`
 
 Logovanie (Console + File + EventLog). Meno aplikácie (`Application`) sa nastavuje

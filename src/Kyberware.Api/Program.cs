@@ -1,5 +1,6 @@
 using Kyberware.Api.Authentication;
 using Kyberware.Application;
+using Kyberware.Core.Mcp;
 using Kyberware.Hosting;
 using Kyberware.Infrastructure;
 using Kyberware.Shared.Configuration;
@@ -50,6 +51,10 @@ builder.Services.AddEndpointsApiExplorer();
 
 // Hardening (ADR-0008): globálny per-IP rate limiter.
 builder.Services.AddKyberwareRateLimiting();
+
+// MCP — riadiace bezpečnostné jadro (ADR-0014). Vždy zapojené; správanie riadi Mcp:Mode. F1: pozoruje.
+builder.Services.AddKyberwareMcpCore(builder.Configuration);
+
 builder.Services.AddOpenApi("v1", options =>
 {
     options.AddDocumentTransformer((document, _, _) =>
@@ -71,6 +76,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseSerilogRequestLogging();
 app.UseKyberwareSecurityHeaders();
+
+// MCP edge seam — pozoruje každý request (Off = nepridá sa). F1: žiadny vplyv na odpoveď.
+app.UseKyberwareMcp();
+
 app.UseHttpsRedirection();
 
 app.UseRouting();

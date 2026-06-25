@@ -36,6 +36,10 @@
       "MeasurementId": ""
     }
   },
+  "Mcp": {
+    "Mode": "Passive",
+    "FailMode": "Open"
+  },
   "Features": {},
   "Serilog": {
     "Using": [ "Serilog.Sinks.Console", "Serilog.Sinks.File", "Serilog.Sinks.EventLog" ],

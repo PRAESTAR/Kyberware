@@ -1,6 +1,6 @@
 # Projekty v solution
 
-Solution `Kyberware.slnx` obsahuje 11 projektov organizovaných do `src/` a `tests/`.
+Solution `Kyberware.slnx` obsahuje 12 projektov organizovaných do `src/` a `tests/`.
 
 ## Mapa adresárov
 
@@ -8,6 +8,7 @@ Solution `Kyberware.slnx` obsahuje 11 projektov organizovaných do `src/` a `tes
 src/
 ├── Kyberware.Domain/          # doménové entity, IAggregateRoot, IRepository<T>
 ├── Kyberware.Application/     # use-cases, IDateTimeProvider, validácie
+├── Kyberware.Core/            # jadro — MCP (riadiace bezpečnostné jadro), votkané do seamov
 ├── Kyberware.Infrastructure/  # EF Core, MongoDB, čas, integrácie
 ├── Kyberware.Security/        # crypto-agilita (KEM/podpis), post-quantum ready
 ├── Kyberware.Shared/          # Result<T>, AppError, DTO pre WASM ↔ API
@@ -86,20 +87,37 @@ tests/
 
     Detailný návod: [Vývoj → Kryptografia](../development/cryptography.md).
 
+=== "Kyberware.Core"
+
+    **SDK:** `Microsoft.NET.Sdk` (class library)
+    **Referuje:** žiadne projekty (jadro — server-side kernel).
+    **NuGet:** Microsoft.Extensions.* (Options + Configuration/DI/Logging Abstractions).
+
+    **Jadro Kyberware — MCP** (Master Control Program, [ADR-0014](decisions/0014-mcp-master-control-program.md)).
+    **Nie modul** — votkané do seamov, vždy zapojené, prepínané configom (`Mcp:Mode`). Obsahuje:
+
+    - `Mcp/McpMode.cs`, `McpOptions.cs` — režim `Off / Passive / Active`.
+    - `Mcp/IMcpGovernor.cs` + `PassiveMcpGovernor.cs` — F1: pozoruje, nikdy neblokuje.
+    - `Mcp/McpSignal.cs` (bez PII), `IMcpAuditSink.cs` + `LoggerMcpAuditSink.cs`.
+    - `Mcp/McpExecutionContext.cs` (AsyncLocal), `McpServiceCollectionExtensions.cs`.
+
+    Detail: [MCP](mcp.md).
+
 === "Kyberware.Hosting"
 
     **SDK:** `Microsoft.NET.Sdk` (class library, `FrameworkReference Microsoft.AspNetCore.App`)
-    **Referuje:** žiadne projekty.
+    **Referuje:** Core (MCP edge seam).
 
     Zdieľaný HTTP hardening pre oboch hostiteľov (viď [ADR-0008](decisions/0008-security-and-scalability-baseline.md)):
 
     - `SecurityHeadersExtensions.cs` — `UseKyberwareSecurityHeaders()` (CSP, X-Frame-Options, …).
     - `RateLimitingExtensions.cs` — `AddKyberwareRateLimiting()` (globálny per-IP limiter → 429).
+    - `Mcp/McpMiddlewareExtensions.cs` — `UseKyberwareMcp()` (MCP edge seam, ADR-0014).
 
 === "Kyberware.Web"
 
     **SDK:** `Microsoft.NET.Sdk.Web`
-    **Referuje:** Application, Infrastructure, Shared, **Web.Client** (kvôli `UseBlazorFrameworkFiles`).
+    **Referuje:** Application, Core, Infrastructure, Shared, **Web.Client** (kvôli `UseBlazorFrameworkFiles`).
     **NuGet:** Microsoft.AspNetCore.Components.WebAssembly.Server, Serilog, FluentValidation.AspNetCore.
 
     Obsahuje:
@@ -127,7 +145,7 @@ tests/
 === "Kyberware.Api"
 
     **SDK:** `Microsoft.NET.Sdk.Web`
-    **Referuje:** Application, Infrastructure, Shared.
+    **Referuje:** Application, Core, Infrastructure, Shared.
     **NuGet:** Microsoft.AspNetCore.OpenApi (natívny v .NET 10), Serilog.
 
     Obsahuje:
