@@ -1,6 +1,6 @@
 # ADR-0014: MCP — Master Control Program (riadiace bezpečnostné jadro)
 
-* **Status:** prijaté — **F1–F4 implementované** (jadro + edge seam + rule engine + baseline + behaviorálny detektor/hard-block, Passive; ML.NET model odložený); ďalšie kroky plánované
+* **Status:** prijaté — **F1–F5 implementované** (jadro + edge seam + rule engine + baseline + detektor/hard-block + honeypoty/canary/integrity/dashboard, Passive; ML.NET model odložený); ďalej control plane (master heslo)
 * **Dátum:** 2026-06-25
 * **Autor:** PRAESTAR
 

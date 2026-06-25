@@ -42,7 +42,8 @@
     "AlertThreshold": 70,
     "BaselineWindowSeconds": 60,
     "SoftActionThreshold": 150,
-    "BlockThreshold": 250
+    "BlockThreshold": 250,
+    "IntegrityEnabled": false
   },
   "Features": {},
   "Serilog": {

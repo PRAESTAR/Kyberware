@@ -132,7 +132,8 @@ Riadiace bezpečnostné jadro **MCP** (ADR-0014). Detail: [MCP](../architecture/
     "AlertThreshold": 70,
     "BaselineWindowSeconds": 60,
     "SoftActionThreshold": 150,
-    "BlockThreshold": 250
+    "BlockThreshold": 250,
+    "IntegrityEnabled": false
   }
 }
 ```
@@ -145,6 +146,9 @@ Riadiace bezpečnostné jadro **MCP** (ADR-0014). Detail: [MCP](../architecture/
 | `Mcp:BaselineWindowSeconds` | dĺžka rolling okna pre baseline subjektu (s). Default `60` (F3) |
 | `Mcp:SoftActionThreshold` | akumulované riziko subjektu v okne, od ktorého sa odporúča/aplikuje soft throttle. Default `150` (F3) |
 | `Mcp:BlockThreshold` | akumulované riziko subjektu, od ktorého sa odporúča/aplikuje **hard block** (403). Default `250` (F4) |
+| `Mcp:Honeypots` | decoy cesty — request na ne je definitívne škodlivý (riziko 100). Má rozumné defaulty (F5) |
+| `Mcp:CanaryTokens` | nastražené tokeny — výskyt v requeste = únik/zneužitie (riziko 100). Default prázdne (F5) |
+| `Mcp:IntegrityEnabled` | zapnúť periodický integrity self-check kritických súborov. Default `false` (F5) |
 
 ### `Serilog`
 

@@ -93,6 +93,7 @@ if (authEnabled || app.Environment.IsDevelopment())
 {
     adminGroup.MapAdminConfigurationEndpoints();
     adminGroup.MapAdminInfoEndpoints();
+    adminGroup.MapAdminMcpEndpoints();
 }
 
 // Pre-alpha: web (okrem /api) zatiaľ nič nezobrazuje — každá iná cesta vráti prázdne HTTP 200.

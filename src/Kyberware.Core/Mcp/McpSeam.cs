@@ -11,4 +11,7 @@ public enum McpSeam
 
     /// <summary>Dáta — EF Core / MongoDB interceptory (fáza neskôr).</summary>
     Data = 2,
+
+    /// <summary>Systém — interné kontroly (napr. integrity self-check). (Fáza F5.)</summary>
+    System = 3,
 }

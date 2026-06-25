@@ -118,6 +118,7 @@ Hostiteľ `Kyberware.Web` vystavuje minimal-API:
 | `GET` | `/api/admin/health` | Health check (verzia, prostredie, čas) |
 | `GET` | `/api/admin/info` | Verzia, build (commit + čas), prostredie, stav SSO |
 | `GET` | `/api/admin/configuration` | Efektívna konfigurácia s maskovanými citlivými hodnotami |
+| `GET` | `/api/admin/mcp` | Stav MCP — režim, počítadlá, posledné signály (bez PII) |
 
 WASM SPA ich konzumuje cez typovaný klient (`IConfigurationClient`).
 
