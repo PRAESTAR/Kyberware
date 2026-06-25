@@ -36,7 +36,10 @@ public static class McpMiddlewareExtensions
             var screen = await governor.ScreenAsync(subjectKey, context.RequestAborted).ConfigureAwait(false);
             if (!screen.Allowed)
             {
-                context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                // F4: Block → 403 (hard, per-subjekt, reverzibilné); inak Throttle → 429.
+                context.Response.StatusCode = screen.Action == McpAction.Block
+                    ? StatusCodes.Status403Forbidden
+                    : StatusCodes.Status429TooManyRequests;
                 return;
             }
 

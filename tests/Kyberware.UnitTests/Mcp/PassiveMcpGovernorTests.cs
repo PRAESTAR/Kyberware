@@ -7,16 +7,19 @@ using NSubstitute;
 namespace Kyberware.UnitTests.Mcp;
 
 /// <summary>
-/// Pasívne jadro (F1–F3): pozoruje, skóruje pravidlami (F2) a podľa baseline odporúča/aplikuje
-/// soft throttle (F3). Passive nikdy nevynucuje; Active aplikuje soft odpovede; Off = no-op.
+/// Jadro MCP (F1–F4): pozoruje, skóruje (F2), vedie baseline (F3) a eskaluje cez behaviorálny
+/// detektor (F4) na throttle/block. Passive nikdy nevynucuje; Active aplikuje reverzibilné akcie; Off = no-op.
 /// </summary>
 public sealed class PassiveMcpGovernorTests
 {
     private static McpSignal Signal(string action = "GET /api/admin/health", string outcome = "200", string? subjectKey = null) =>
         new(DateTimeOffset.UtcNow, McpSeam.Edge, action, outcome, 0, "corr-1", subjectKey);
 
-    private static PassiveMcpGovernor Governor(McpMode mode, IMcpAuditSink sink, IMcpBaselineStore store, params IMcpRule[] rules) =>
-        new(Options.Create(new McpOptions { Mode = mode }), sink, new McpRuleEngine(rules), store);
+    private static PassiveMcpGovernor Governor(McpMode mode, IMcpAuditSink sink, IMcpBaselineStore store, params IMcpRule[] rules)
+    {
+        var options = Options.Create(new McpOptions { Mode = mode });
+        return new PassiveMcpGovernor(options, sink, new McpRuleEngine(rules), store, new StatisticalBehavioralDetector(options));
+    }
 
     private static IMcpBaselineStore EmptyStore() => Substitute.For<IMcpBaselineStore>();
 
@@ -84,30 +87,56 @@ public sealed class PassiveMcpGovernorTests
     }
 
     [Fact]
-    public async Task F3_Screen_nad_prahom_Passive_odporuca_ale_nevynucuje()
+    public async Task F3_Screen_soft_pasmo_Active_throttle()
     {
         var store = EmptyStore();
-        store.GetAccumulatedRisk("subj").Returns(200); // >= 150
+        store.GetAccumulatedRisk("subj").Returns(200); // 150..250 → throttle
         var sink = Substitute.For<IMcpAuditSink>();
-        var governor = Governor(McpMode.Passive, sink, store);
-
-        var decision = await governor.ScreenAsync("subj");
-
-        decision.Action.Should().Be(McpAction.Throttle);
-        decision.Allowed.Should().BeTrue("Passive je dry-run — odporúča, nevynucuje");
-        await sink.Received(1).RecordAsync(Arg.Any<McpSignal>(), Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task F3_Screen_nad_prahom_Active_throttle_neumozni()
-    {
-        var store = EmptyStore();
-        store.GetAccumulatedRisk("subj").Returns(200);
-        var governor = Governor(McpMode.Active, Substitute.For<IMcpAuditSink>(), store);
+        var governor = Governor(McpMode.Active, sink, store);
 
         var decision = await governor.ScreenAsync("subj");
 
         decision.Action.Should().Be(McpAction.Throttle);
         decision.Allowed.Should().BeFalse("Active aplikuje soft throttle");
+        await sink.Received(1).RecordAsync(Arg.Any<McpSignal>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task F3_Screen_soft_pasmo_Passive_len_odporuca()
+    {
+        var store = EmptyStore();
+        store.GetAccumulatedRisk("subj").Returns(200);
+        var governor = Governor(McpMode.Passive, Substitute.For<IMcpAuditSink>(), store);
+
+        var decision = await governor.ScreenAsync("subj");
+
+        decision.Action.Should().Be(McpAction.Throttle);
+        decision.Allowed.Should().BeTrue("Passive je dry-run — odporúča, nevynucuje");
+    }
+
+    [Fact]
+    public async Task F4_Screen_kriticke_riziko_Active_blokne()
+    {
+        var store = EmptyStore();
+        store.GetAccumulatedRisk("subj").Returns(300); // >= 250 → block
+        var governor = Governor(McpMode.Active, Substitute.For<IMcpAuditSink>(), store);
+
+        var decision = await governor.ScreenAsync("subj");
+
+        decision.Action.Should().Be(McpAction.Block);
+        decision.Allowed.Should().BeFalse("Active aplikuje hard block (403)");
+    }
+
+    [Fact]
+    public async Task F4_Screen_kriticke_riziko_Passive_len_odporuca()
+    {
+        var store = EmptyStore();
+        store.GetAccumulatedRisk("subj").Returns(300);
+        var governor = Governor(McpMode.Passive, Substitute.For<IMcpAuditSink>(), store);
+
+        var decision = await governor.ScreenAsync("subj");
+
+        decision.Action.Should().Be(McpAction.Block);
+        decision.Allowed.Should().BeTrue("Passive nikdy nevynucuje");
     }
 }

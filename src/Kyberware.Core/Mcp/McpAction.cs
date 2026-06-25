@@ -15,6 +15,9 @@ public enum McpAction
     /// <summary>Soft (F3) — vyžiadať re-auth/MFA (aplikuje sa až s auth challenge flow).</summary>
     StepUp = 2,
 
-    /// <summary>Hard (F4) — zablokovať. Vyhradené.</summary>
+    /// <summary>Hard (F4) — zablokovať requesty subjektu (403, reverzibilné, per-subjekt).</summary>
     Block = 3,
+
+    /// <summary>Nezvratné — systémový lockdown (read-only/kill). Len cez human-in-the-loop.</summary>
+    Lockdown = 4,
 }

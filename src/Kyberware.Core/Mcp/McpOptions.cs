@@ -28,4 +28,10 @@ public sealed class McpOptions
     /// Default 150. (Fáza F3.)
     /// </summary>
     public int SoftActionThreshold { get; init; } = 150;
+
+    /// <summary>
+    /// Prah akumulovaného rizika subjektu, od ktorého sa odporúča/aplikuje **hard block** (403).
+    /// Default 250. (Fáza F4.)
+    /// </summary>
+    public int BlockThreshold { get; init; } = 250;
 }
