@@ -25,6 +25,22 @@ všetko** — preto pôsobí „nad celým systémom" bez toho, aby bol externý
 MCP je **vždy zapojené v kompozičnom koreni** — prepína sa **len configom**, nie skladaním projektu.
 **Domain ostáva čistá** (žiadna závislosť na MCP) — MCP ju obchádza cez application a dátové seamy.
 
+```mermaid
+flowchart TB
+    subgraph KW["Kyberware (hostiteľ)"]
+        direction TB
+        Edge["HTTP edge<br/>Kyberware.Hosting middleware"]
+        App["Application<br/>pipeline behavior"]
+        Dom["Domain<br/>čistá — bez závislosti"]
+        Data["Dáta<br/>EF Core / MongoDB interceptory"]
+        Edge --> App --> Dom --> Data
+    end
+    MCP{{"MCP — riadiace jadro<br/>Off · Passive · Active"}}
+    Edge -. seam .-> MCP
+    App -. seam .-> MCP
+    Data -. seam .-> MCP
+```
+
 ## Vrstvy obrany (čo robí, keď je `Active`)
 
 1. **Senzory** — telemetria z edge/app/dát, auth eventy, rate-limit, EventLog → append-only audit
@@ -36,6 +52,15 @@ MCP je **vždy zapojené v kompozičnom koreni** — prepína sa **len configom*
 4. **Aktívna odpoveď** — *mäkká*: throttle, step-up auth (re-login/MFA); *tvrdá*: IP/účet block,
    read-only / kill-switch.
 5. **Proaktívne** — honeypot endpointy, canary tokens, integrity self-check (hashe binárok/configu).
+
+```mermaid
+flowchart LR
+    S["Senzory<br/>edge · auth · dáta · rate-limit"] --> Z["Zbernica<br/>MongoDB append-only"]
+    Z --> D{"Detekčné jadro<br/>pravidlá · štatistika · ML.NET"}
+    D --> R["Rozhodovací engine<br/>risk scoring + eskalácia"]
+    R --> A["Aktívna odpoveď<br/>throttle → block → lockdown"]
+    R -. nezvratné akcie .-> H["Human-in-the-loop"]
+```
 
 ## Prepínač — režimy a prvotná inštalácia
 
