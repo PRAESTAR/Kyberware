@@ -128,15 +128,21 @@ Riadiace bezpečnostné jadro **MCP** (ADR-0014). Detail: [MCP](../architecture/
 {
   "Mcp": {
     "Mode": "Passive",
-    "FailMode": "Open"
+    "FailMode": "Open",
+    "AlertThreshold": 70,
+    "BaselineWindowSeconds": 60,
+    "SoftActionThreshold": 150
   }
 }
 ```
 
 | Kľúč | Popis |
 | --- | --- |
-| `Mcp:Mode` | `Off` (no-op, nulová réžia) / `Passive` (pozoruje a loguje) / `Active` (enforce — fáza F4). Typový default `Off`, seed `Passive` |
+| `Mcp:Mode` | `Off` (no-op, nulová réžia) / `Passive` (pozoruje + odporúča) / `Active` (aplikuje soft throttle — F3; hard block je F4). Typový default `Off`, seed `Passive` |
 | `Mcp:FailMode` | správanie pri zlyhaní MCP: `Open` (beží ďalej — default) / `Closed` (request neprejde) |
+| `Mcp:AlertThreshold` | rizikové skóre (0–100), od ktorého sa signál loguje ako **alert** (Warning). Default `70` |
+| `Mcp:BaselineWindowSeconds` | dĺžka rolling okna pre baseline subjektu (s). Default `60` (F3) |
+| `Mcp:SoftActionThreshold` | akumulované riziko subjektu v okne, od ktorého sa odporúča/aplikuje soft throttle. Default `150` (F3) |
 
 ### `Serilog`
 

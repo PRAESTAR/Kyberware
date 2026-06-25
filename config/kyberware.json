@@ -38,7 +38,10 @@
   },
   "Mcp": {
     "Mode": "Passive",
-    "FailMode": "Open"
+    "FailMode": "Open",
+    "AlertThreshold": 70,
+    "BaselineWindowSeconds": 60,
+    "SoftActionThreshold": 150
   },
   "Features": {},
   "Serilog": {
