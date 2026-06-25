@@ -13,6 +13,13 @@ public interface IMcpGovernor
     bool IsEnabled { get; }
 
     /// <summary>
+    /// **IN-fáza** (fáza F3) — pred spracovaním requestu skontroluje baseline subjektu. Ak subjekt
+    /// prekročil prah akumulovaného rizika, odporučí soft throttle; v <see cref="McpMode.Active"/>
+    /// ho aj **aplikuje** (<see cref="McpDecision.Allowed"/> = false), v Passive je to len odporúčanie.
+    /// </summary>
+    ValueTask<McpDecision> ScreenAsync(string? subjectKey, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Pozoruje a vyhodnotí signál. Vo fáze F1 (Passive) ho zaznamená a vždy povolí; pri
     /// <see cref="McpMode.Off"/> je no-op (povolí bez záznamu).
     /// </summary>
