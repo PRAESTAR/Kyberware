@@ -29,6 +29,7 @@ public static class McpServiceCollectionExtensions
             AlertThreshold = int.TryParse(section["AlertThreshold"], out var threshold) ? threshold : 70,
             BaselineWindowSeconds = int.TryParse(section["BaselineWindowSeconds"], out var window) ? window : 60,
             SoftActionThreshold = int.TryParse(section["SoftActionThreshold"], out var soft) ? soft : 150,
+            BlockThreshold = int.TryParse(section["BlockThreshold"], out var block) ? block : 250,
         };
 
         services.AddSingleton(Options.Create(options));
@@ -43,6 +44,9 @@ public static class McpServiceCollectionExtensions
         // F3 — štatistická baseline (per-subjekt akumulované riziko v rolling okne).
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IMcpBaselineStore, InMemoryMcpBaselineStore>();
+
+        // F4 — behaviorálny detektor (eskalácia Throttle/Block; seam pre budúci ML.NET model).
+        services.AddSingleton<IMcpBehavioralDetector, StatisticalBehavioralDetector>();
 
         services.AddSingleton<IMcpGovernor, PassiveMcpGovernor>();
 

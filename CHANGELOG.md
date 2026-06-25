@@ -17,7 +17,10 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   - **F2** — rule engine (known-bad signatúry: path traversal/scanner/secrets/SQLi/XSS, 5xx, 401/403)
     + risk scoring + alerting (`Mcp:AlertThreshold`).
   - **F3** — štatistická baseline per-subjekt (akumulované riziko v okne) + **soft throttle**: v `Active`
-    request prekročivšieho subjektu throttle-ne (429), v `Passive` len odporúča. Bez hard blokovania (F4).
+    request prekročivšieho subjektu throttle-ne (429), v `Passive` len odporúča.
+  - **F4** — behaviorálny detektor (`IMcpBehavioralDetector`, **seam pre ML.NET**) + **hard block** (403) +
+    **human-in-the-loop**: nezvratný lockdown sa nikdy neaplikuje automaticky (`McpActionPolicy`). ML.NET
+    model odložený (žiadne tréningové dáta + váha závislosti `Microsoft.ML`).
 - **Úvodná MS SQL schéma** ([ADR-0013](docs/architecture/decisions/0013-initial-database-schema.md)) —
   `SystemInfo` (verzia systému), `Settings` (DB-driven config), `Languages` + `LocalizedTexts`
   (i18n hybrid); EF migrácia `InitialSchema` + seed.
