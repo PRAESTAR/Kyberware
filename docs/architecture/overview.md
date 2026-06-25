@@ -2,6 +2,34 @@
 
 Kyberware používa **Clean Architecture** so štyrmi vrstvami a **tromi hostiteľmi**. Cieľ je oddeliť doménovú logiku od infraštruktúry a UI tak, aby sa dali nezávisle meniť, testovať a nasadzovať.
 
+## Systémový kontext
+
+Zatiaľ je to samotný systém **Kyberware** (s [MCP](mcp.md) jadrom vnútri), vedľa **dve databázy**
+(MS SQL + MongoDB) a **verejné API**. Keď pribudnú moduly, dokreslíme ich sem ako súčasti vnútri
+Kyberware.
+
+```mermaid
+flowchart LR
+    Admin["Admin / klient<br/>Blazor WASM"]
+    Partner["Externý partner<br/>integrácie"]
+    subgraph KW["Kyberware — Windows Server 2019 + IIS"]
+        direction TB
+        Web["Kyberware.Web<br/>admin host + SPA"]
+        Api["Kyberware.Api<br/>verejné REST API"]
+        MCP{{"MCP — riadiace<br/>bezpečnostné jadro"}}
+        Web -. cez MCP .- MCP
+        Api -. cez MCP .- MCP
+    end
+    SQL[("MS SQL<br/>transakčné dáta")]
+    Mongo[("MongoDB<br/>payloady · audit")]
+    Admin --> Web
+    Partner --> Api
+    Web --> SQL
+    Web --> Mongo
+    Api --> SQL
+    Api --> Mongo
+```
+
 ## Vrstvy
 
 ```mermaid
