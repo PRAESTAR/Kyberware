@@ -6,10 +6,10 @@
 **zablokovať priame zásahy**. Inšpirácia je MCP z Tronu: centrálne jadro, ktoré „vidí" celý systém.
 Rozhodnutie: [ADR-0014](decisions/0014-mcp-master-control-program.md).
 
-!!! success "Stav — F1 implementované (Passive)"
+!!! success "Stav — F1–F3 implementované (Passive)"
     Jadro `Kyberware.Core` + edge seam je hotové a votkané v oboch hostiteľoch; default beží v
-    `Passive` (pozoruje a loguje, **žiadny vplyv na beh**). Ďalšie fázy (detekcia, enforce) podľa
-    tabuľky nižšie.
+    `Passive` (pozoruje, deteguje known-bad, vedie baseline a **odporúča** soft throttle — žiadne
+    zasahovanie). Soft odpovede sa **aplikujú len v `Active`**. Ďalšie fázy podľa tabuľky nižšie.
 
 ## Prečo „v jadre" a nie modul
 
@@ -119,23 +119,27 @@ oddelená od bezpečnostnej podstaty — dáva tomu auru riadiaceho jadra.
 | --- | --- | --- |
 | **F1** | jadro + edge seam + audit event model + logger sink (Passive, nula vplyvu) | ✅ **hotové** |
 | **F2** | rule engine (known-bad signatúry) + risk scoring + alerting (alert prah) | ✅ **hotové** |
-| **F3** | štatistické baseliny + soft odpovede (throttle, step-up) | plán |
+| **F3** | štatistická baseline (akum. riziko/subjekt) + soft throttle (Active) | ✅ **hotové** |
 | **F4** | ML.NET behaviorálne + hard block s human-in-the-loop | plán |
 | **F5** | honeypots, canary tokens, integrity check, dashboard | plán |
 
-## Čo je hotové (F1–F2)
+## Čo je hotové (F1–F3)
 
 Projekt **`Kyberware.Core`** (jadro, **nie modul**) obsahuje:
 
-- **`McpMode`** (`Off / Passive / Active`) + **`McpOptions`** (sekcia `Mcp`, default `Off`, seed `Passive`, `AlertThreshold`).
-- **`IMcpGovernor`** + **`PassiveMcpGovernor`** — pozoruje, vyhodnotí pravidlá a zaznamená, **nikdy neblokuje** (vždy `Allow`); `Off` = no-op.
+- **`McpMode`** (`Off / Passive / Active`) + **`McpOptions`** (sekcia `Mcp`: `Mode`, `FailMode`, `AlertThreshold`, `BaselineWindowSeconds`, `SoftActionThreshold`).
+- **`IMcpGovernor`** + **`PassiveMcpGovernor`** — pozoruje, skóruje pravidlami, vedie baseline; v `Passive` **nikdy nezasahuje** (dry-run), v `Active` aplikuje soft odpovede; `Off` = no-op.
 - **`McpSignal`** (bez PII) + **`IMcpAuditSink`** / **`LoggerMcpAuditSink`** (Serilog; pri riziku ≥ `AlertThreshold` loguje **alert**/Warning).
 - **`McpExecutionContext`** (AsyncLocal korelácia).
 - **F2 rule engine** — `IMcpRule` + `McpRuleEngine` (agregácia rizika, strop 100) a known-bad pravidlá:
   `SuspiciousPathRule` (path traversal / scanner / secrets / SQLi / XSS), `ServerErrorRule` (5xx), `AuthProbeRule` (401/403).
+- **F3 baseline + soft throttle** — `IMcpBaselineStore` / `InMemoryMcpBaselineStore` (per-subjekt
+  **akumulované riziko** v rolling okne; subjekt = pseudonymný hash IP, krátka TTL, **nelogovaný**).
+  Keď subjekt prekročí `SoftActionThreshold`, governor odporučí **throttle** (`McpAction.Throttle`);
+  v `Active` ho aj aplikuje (429), v `Passive` len odporúča. `McpDecision` nesie `McpAction`.
 
-**Edge seam** je middleware `UseKyberwareMcp` v `Kyberware.Hosting` — pri `Off` sa **vôbec nepridá**
-(nulová réžia), inak pozoruje každý request (metóda, cesta, status — bez PII), vyhodnotí pravidlá a
-pri prekročení prahu **alertuje** (Warning). Zapojené v `Kyberware.Web` aj `Kyberware.Api` cez
-`AddKyberwareMcpCore`. Pokryté unit testami (pravidlá, engine, governor) a audit testami
-(Passive nemení odpoveď, `Off` no-op).
+**Edge seam** (`UseKyberwareMcp` v `Kyberware.Hosting`) je **dvojfázový**: pri `Off` sa **vôbec nepridá**
+(nulová réžia); inak na vstupe pre-screen-uje baseline subjektu (v `Active` throttle → 429) a na výstupe
+pozoruje request (metóda, cesta, status — bez PII), vyhodnotí pravidlá, alertuje a aktualizuje baseline.
+Zapojené v `Kyberware.Web` aj `Kyberware.Api`. Pokryté unit testami (pravidlá, engine, baseline,
+governor/screen) a audit testami (Passive nemení odpoveď, `Off` no-op).

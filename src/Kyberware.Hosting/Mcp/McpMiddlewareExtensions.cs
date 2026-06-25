@@ -6,9 +6,10 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Kyberware.Hosting;
 
 /// <summary>
-/// Edge seam MCP (ADR-0014) — pozoruje každý HTTP request a hlási ho jadru. Pri
-/// <see cref="McpMode.Off"/> sa middleware **vôbec nepridá** (skutočne nulová réžia). Vo fáze F1
-/// (Passive) iba zaznamenáva (žiadne blokovanie, nula vplyvu na odpoveď).
+/// Edge seam MCP (ADR-0014). Pri <see cref="McpMode.Off"/> sa middleware **vôbec nepridá**.
+/// IN-fáza (F3): pred spracovaním skontroluje baseline subjektu (hash IP) — v Active pri prekročení
+/// prahu request **throttle-ne** (429). OUT-fáza (F1/F2): pozoruje request, vyhodnotí pravidlá a
+/// aktualizuje baseline. V Passive sa nič nevynucuje (len pozorovanie/odporúčania).
 /// </summary>
 public static class McpMiddlewareExtensions
 {
@@ -26,22 +27,31 @@ public static class McpMiddlewareExtensions
 
         return app.Use(async (context, next) =>
         {
-            // Korelácia pre celý reťazec seamov (z TraceIdentifier).
             McpExecutionContext.CorrelationId = context.TraceIdentifier;
+
+            // Pseudonymný kľúč subjektu (hash IP, bez PII) pre baseline.
+            var subjectKey = McpSubjectKey.From(context.Connection.RemoteIpAddress?.ToString());
+
+            // IN: pre-screen baseline. V Active sa pri prekročení prahu request throttle-ne (429).
+            var screen = await governor.ScreenAsync(subjectKey, context.RequestAborted).ConfigureAwait(false);
+            if (!screen.Allowed)
+            {
+                context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                return;
+            }
 
             await next().ConfigureAwait(false);
 
-            // Pozorovanie na výstupe (poznáme finálny status). Bez PII — len metóda, cesta, status.
+            // OUT: pozoruj + skóruj + aktualizuj baseline (bez PII — len metóda, cesta, status).
             var signal = new McpSignal(
                 OccurredAtUtc: DateTimeOffset.UtcNow,
                 Seam: McpSeam.Edge,
                 Action: $"{context.Request.Method} {context.Request.Path}",
                 Outcome: context.Response.StatusCode.ToString(),
                 RiskScore: 0,
-                CorrelationId: context.TraceIdentifier);
+                CorrelationId: context.TraceIdentifier,
+                SubjectKey: subjectKey);
 
-            // F1: pozoruje, nezasahuje (rozhodnutie sa zatiaľ nevynucuje). Audit nech prebehne aj
-            // pri abortovanom requeste → CancellationToken.None.
             await governor.EvaluateAsync(signal, CancellationToken.None).ConfigureAwait(false);
         });
     }

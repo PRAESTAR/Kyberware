@@ -19,4 +19,13 @@ public sealed class McpOptions
     /// Prah rizikového skóre (0–100), od ktorého sa signál loguje ako **alert** (Warning). Default 70.
     /// </summary>
     public int AlertThreshold { get; init; } = 70;
+
+    /// <summary>Dĺžka rolling okna pre baseline (sekundy). Default 60. (Fáza F3.)</summary>
+    public int BaselineWindowSeconds { get; init; } = 60;
+
+    /// <summary>
+    /// Prah **akumulovaného** rizika subjektu v okne, od ktorého sa odporúča/aplikuje soft throttle.
+    /// Default 150. (Fáza F3.)
+    /// </summary>
+    public int SoftActionThreshold { get; init; } = 150;
 }

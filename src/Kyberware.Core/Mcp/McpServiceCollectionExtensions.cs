@@ -1,6 +1,7 @@
 using Kyberware.Core.Mcp.Rules;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace Kyberware.Core.Mcp;
@@ -26,6 +27,8 @@ public static class McpServiceCollectionExtensions
             Mode = Enum.TryParse<McpMode>(section["Mode"], ignoreCase: true, out var mode) ? mode : McpMode.Off,
             FailMode = Enum.TryParse<McpFailMode>(section["FailMode"], ignoreCase: true, out var failMode) ? failMode : McpFailMode.Open,
             AlertThreshold = int.TryParse(section["AlertThreshold"], out var threshold) ? threshold : 70,
+            BaselineWindowSeconds = int.TryParse(section["BaselineWindowSeconds"], out var window) ? window : 60,
+            SoftActionThreshold = int.TryParse(section["SoftActionThreshold"], out var soft) ? soft : 150,
         };
 
         services.AddSingleton(Options.Create(options));
@@ -36,6 +39,10 @@ public static class McpServiceCollectionExtensions
         services.AddSingleton<IMcpRule, ServerErrorRule>();
         services.AddSingleton<IMcpRule, AuthProbeRule>();
         services.AddSingleton<McpRuleEngine>();
+
+        // F3 — štatistická baseline (per-subjekt akumulované riziko v rolling okne).
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<IMcpBaselineStore, InMemoryMcpBaselineStore>();
 
         services.AddSingleton<IMcpGovernor, PassiveMcpGovernor>();
 

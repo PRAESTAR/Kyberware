@@ -15,7 +15,9 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   — riadiace bezpečnostné jadro votkané do jadra (`Kyberware.Core`), **nie modul**:
   - **F1** — edge seam v `Passive` (pozoruje + loguje, nula vplyvu; `Off` = no-op), config `Mcp:Mode`.
   - **F2** — rule engine (known-bad signatúry: path traversal/scanner/secrets/SQLi/XSS, 5xx, 401/403)
-    + risk scoring + alerting (`Mcp:AlertThreshold`). Stále Passive (bez blokovania — enforce je F4).
+    + risk scoring + alerting (`Mcp:AlertThreshold`).
+  - **F3** — štatistická baseline per-subjekt (akumulované riziko v okne) + **soft throttle**: v `Active`
+    request prekročivšieho subjektu throttle-ne (429), v `Passive` len odporúča. Bez hard blokovania (F4).
 - **Úvodná MS SQL schéma** ([ADR-0013](docs/architecture/decisions/0013-initial-database-schema.md)) —
   `SystemInfo` (verzia systému), `Settings` (DB-driven config), `Languages` + `LocalizedTexts`
   (i18n hybrid); EF migrácia `InitialSchema` + seed.
