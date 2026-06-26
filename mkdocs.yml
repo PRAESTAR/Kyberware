@@ -188,6 +188,7 @@ nav:
       - development/getting-started.md
       - Konvencie: development/conventions.md
       - Testovanie: development/testing.md
+      - Performance benchmarky: development/benchmarks.md
       - Kryptografia: development/cryptography.md
       - Git workflow: development/git-workflow.md
       - Microsoft Entra SSO: development/sso-microsoft-entra.md

@@ -50,7 +50,9 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 
 ### Testy
 - Doplnené unit/audit testy: `KyberwareOptionsValidator`, EF NoTracking default,
-  MCP (governor, edge seam, pravidlá, rule engine).
+  MCP (governor, edge seam, pravidlá, rule engine, baseline, detektor, control plane), Argon2id, API verzovanie.
+- **Performance benchmarky** (`tests/Kyberware.Benchmarks`, BenchmarkDotNet) — MCP per-request réžia
+  a Argon2id login; spúšťajú sa na vyžiadanie (nie v `run-tests.ps1`). Viď `development/benchmarks.md`.
 
 ## [1.0.0-alpha] - 2026-06-23
 

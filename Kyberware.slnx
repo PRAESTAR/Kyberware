@@ -12,6 +12,7 @@
     <Project Path="src/Kyberware.Web/Kyberware.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Kyberware.Benchmarks/Kyberware.Benchmarks.csproj" />
     <Project Path="tests/Kyberware.IntegrationTests/Kyberware.IntegrationTests.csproj" />
     <Project Path="tests/Kyberware.UnitTests/Kyberware.UnitTests.csproj" />
   </Folder>
