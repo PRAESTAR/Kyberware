@@ -34,6 +34,10 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - **Ochrana osobných údajov / GDPR** ([ADR-0011](docs/architecture/decisions/0011-data-protection-gdpr.md))
   — privacy-by-design guidelines (retencia, výmaz, consent).
 - **Architektúrne diagramy** (Mermaid) — systémový kontext + MCP votkanie / tok obrany.
+- **Príprava API pre mobil (iOS/Android)** ([ADR-0016](docs/architecture/decisions/0016-api-versioning-mobile.md))
+  — verejné endpointy verzované pod `/api/v1`, **ProblemDetails** (RFC 7807), HTTPS+HSTS (iOS ATS /
+  Android network security). Sprievodca `integrations/mobile-api.md` (Entra public client + PKCE, MSAL,
+  redirect URI, OpenAPI). Auth ostáva JWT Bearer (Entra) — bez špeciálneho kódu.
 
 ### Zmenené
 - **EF Core výkonový základ** ([ADR-0015](docs/architecture/decisions/0015-ef-core-performance-baseline.md))
