@@ -50,6 +50,12 @@ public sealed class McpOptions
     /// <summary>Súbory na integrity self-check; prázdne → default (entry assembly + kyberware.json). (Fáza F5.)</summary>
     public string[] IntegrityPaths { get; init; } = [];
 
+    /// <summary>
+    /// Sealed verifier (Argon2id PHC) master hesla pre **control plane** (ADR-0014). Prázdne =
+    /// control plane vypnutý. Hodnota patrí do <c>kyberware.Local.json</c>/ENV — **nikdy do gitu**.
+    /// </summary>
+    public string ControlVerifier { get; init; } = string.Empty;
+
     /// <summary>Predvolené honeypot cesty.</summary>
     public static readonly string[] DefaultHoneypots =
     [

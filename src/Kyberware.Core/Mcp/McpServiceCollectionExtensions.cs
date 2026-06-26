@@ -36,6 +36,7 @@ public static class McpServiceCollectionExtensions
             IntegrityEnabled = bool.TryParse(section["IntegrityEnabled"], out var integrity) && integrity,
             IntegrityIntervalSeconds = int.TryParse(section["IntegrityIntervalSeconds"], out var interval) ? interval : 300,
             IntegrityPaths = ReadArray(section, "IntegrityPaths"),
+            ControlVerifier = section["Control:Verifier"] ?? string.Empty,
         };
 
         services.AddSingleton(Options.Create(options));
@@ -62,6 +63,9 @@ public static class McpServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IMcpBaselineStore, InMemoryMcpBaselineStore>();
         services.AddSingleton<IMcpBehavioralDetector, StatisticalBehavioralDetector>();
+
+        // Control plane runtime stav (beh-time override režimu + lockdown).
+        services.AddSingleton<IMcpControlState, InMemoryMcpControlState>();
 
         services.AddSingleton<IMcpGovernor, PassiveMcpGovernor>();
 

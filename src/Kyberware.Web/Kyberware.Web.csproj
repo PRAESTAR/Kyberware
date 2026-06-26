@@ -14,6 +14,7 @@
     <ProjectReference Include="..\Kyberware.Core\Kyberware.Core.csproj" />
     <ProjectReference Include="..\Kyberware.Hosting\Kyberware.Hosting.csproj" />
     <ProjectReference Include="..\Kyberware.Infrastructure\Kyberware.Infrastructure.csproj" />
+    <ProjectReference Include="..\Kyberware.Security\Kyberware.Security.csproj" />
     <ProjectReference Include="..\Kyberware.Shared\Kyberware.Shared.csproj" />
     <ProjectReference Include="..\Kyberware.Web.Client\Kyberware.Web.Client.csproj" />
   </ItemGroup>

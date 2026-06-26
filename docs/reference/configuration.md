@@ -133,7 +133,8 @@ Riadiace bezpečnostné jadro **MCP** (ADR-0014). Detail: [MCP](../architecture/
     "BaselineWindowSeconds": 60,
     "SoftActionThreshold": 150,
     "BlockThreshold": 250,
-    "IntegrityEnabled": false
+    "IntegrityEnabled": false,
+    "Control": { "Verifier": "" }
   }
 }
 ```
@@ -149,6 +150,7 @@ Riadiace bezpečnostné jadro **MCP** (ADR-0014). Detail: [MCP](../architecture/
 | `Mcp:Honeypots` | decoy cesty — request na ne je definitívne škodlivý (riziko 100). Má rozumné defaulty (F5) |
 | `Mcp:CanaryTokens` | nastražené tokeny — výskyt v requeste = únik/zneužitie (riziko 100). Default prázdne (F5) |
 | `Mcp:IntegrityEnabled` | zapnúť periodický integrity self-check kritických súborov. Default `false` (F5) |
+| `Mcp:Control:Verifier` | **sealed Argon2id verifier master hesla** control plane (mimo SSO). Prázdne = control plane vypnutý. **Patrí do `kyberware.Local.json`/ENV — nikdy do gitu.** |
 
 ### `Serilog`
 

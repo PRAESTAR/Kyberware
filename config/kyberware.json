@@ -43,7 +43,10 @@
     "BaselineWindowSeconds": 60,
     "SoftActionThreshold": 150,
     "BlockThreshold": 250,
-    "IntegrityEnabled": false
+    "IntegrityEnabled": false,
+    "Control": {
+      "Verifier": ""
+    }
   },
   "Features": {},
   "Serilog": {

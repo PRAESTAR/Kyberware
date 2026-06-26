@@ -1,6 +1,7 @@
 using Kyberware.Security.Abstractions;
 using Kyberware.Security.Classical;
 using Kyberware.Security.Hybrid;
+using Kyberware.Security.Passwords;
 using Kyberware.Security.PostQuantum;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -28,6 +29,9 @@ public static class CryptoServiceCollectionExtensions
         {
             services.Configure(configure);
         }
+
+        // Hashovanie hesiel (Argon2id) — napr. master heslo ovládania MCP (ADR-0014).
+        services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();
 
         // Bezstavové providery -> singletony.
         services.AddSingleton<RsaOaepKemProvider>();
