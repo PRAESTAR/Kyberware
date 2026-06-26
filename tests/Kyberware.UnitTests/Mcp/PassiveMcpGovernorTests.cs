@@ -18,8 +18,12 @@ public sealed class PassiveMcpGovernorTests
     private static PassiveMcpGovernor Governor(McpMode mode, IMcpAuditSink sink, IMcpBaselineStore store, params IMcpRule[] rules)
     {
         var options = Options.Create(new McpOptions { Mode = mode });
-        return new PassiveMcpGovernor(options, sink, new McpRuleEngine(rules), store, new StatisticalBehavioralDetector(options));
+        return new PassiveMcpGovernor(options, sink, new McpRuleEngine(rules), store, new StatisticalBehavioralDetector(options), new InMemoryMcpControlState());
     }
+
+    private static PassiveMcpGovernor Governor(McpOptions options, IMcpControlState controlState) =>
+        new(Options.Create(options), Substitute.For<IMcpAuditSink>(), new McpRuleEngine([]),
+            Substitute.For<IMcpBaselineStore>(), new StatisticalBehavioralDetector(Options.Create(options)), controlState);
 
     private static IMcpBaselineStore EmptyStore() => Substitute.For<IMcpBaselineStore>();
 
@@ -138,5 +142,26 @@ public sealed class PassiveMcpGovernorTests
 
         decision.Action.Should().Be(McpAction.Block);
         decision.Allowed.Should().BeTrue("Passive nikdy nevynucuje");
+    }
+
+    [Fact]
+    public async Task ControlPlane_lockdown_blokuje_vsetko()
+    {
+        var governor = Governor(new McpOptions { Mode = McpMode.Passive }, new InMemoryMcpControlState { IsLockedDown = true });
+
+        governor.IsLockedDown.Should().BeTrue();
+        var decision = await governor.ScreenAsync("subj");
+
+        decision.Allowed.Should().BeFalse("lockdown blokuje bez ohľadu na režim");
+        decision.Action.Should().Be(McpAction.Block);
+    }
+
+    [Fact]
+    public void ControlPlane_mode_override_prebije_config()
+    {
+        var governor = Governor(new McpOptions { Mode = McpMode.Off }, new InMemoryMcpControlState { ModeOverride = McpMode.Active });
+
+        governor.Mode.Should().Be(McpMode.Active, "beh-time override prebije config Off");
+        governor.IsEnabled.Should().BeTrue();
     }
 }

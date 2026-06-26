@@ -118,8 +118,11 @@ Hostiteľ `Kyberware.Web` vystavuje minimal-API:
 | `GET` | `/api/admin/health` | Health check (verzia, prostredie, čas) |
 | `GET` | `/api/admin/info` | Verzia, build (commit + čas), prostredie, stav SSO |
 | `GET` | `/api/admin/configuration` | Efektívna konfigurácia s maskovanými citlivými hodnotami |
+| `GET` | `/api/admin/mcp` | Stav MCP — režim, počítadlá, posledné signály (bez PII) |
 
 WASM SPA ich konzumuje cez typovaný klient (`IConfigurationClient`).
+
+**Control plane MCP** (`/api/admin/mcp/control/*`) je **mimo SSO** — ovláda sa jedným **master heslom** (hlavička `X-Mcp-Master`, Argon2id verifier v `kyberware.Local.json`/ENV). Umožňuje beh-time prepnúť režim a (human-in-the-loop) zapnúť/zrušiť **lockdown**. Detail: [MCP](docs/architecture/mcp.md).
 
 ## Deployment na IIS (Windows Server 2019)
 

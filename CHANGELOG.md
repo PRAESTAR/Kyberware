@@ -21,6 +21,11 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   - **F4** — behaviorálny detektor (`IMcpBehavioralDetector`, **seam pre ML.NET**) + **hard block** (403) +
     **human-in-the-loop**: nezvratný lockdown sa nikdy neaplikuje automaticky (`McpActionPolicy`). ML.NET
     model odložený (žiadne tréningové dáta + váha závislosti `Microsoft.ML`).
+  - **F5** — proaktívne: **honeypoty** + **canary tokeny** (riziko 100), **integrity self-check**
+    (opt-in, SHA-256 kritických súborov) a **dashboard** dáta cez `GET /api/admin/mcp` (za loginom).
+  - **Control plane** — ovládanie MCP **mimo SSO** cez **master heslo** (sealed Argon2id verifier,
+    `Mcp:Control:Verifier` v `Local.json`/ENV): endpointy `/api/admin/mcp/control/*` (status, beh-time
+    override režimu, **human-in-the-loop lockdown**). `Kyberware.Security` doplnené o Argon2id hasher.
 - **Úvodná MS SQL schéma** ([ADR-0013](docs/architecture/decisions/0013-initial-database-schema.md)) —
   `SystemInfo` (verzia systému), `Settings` (DB-driven config), `Languages` + `LocalizedTexts`
   (i18n hybrid); EF migrácia `InitialSchema` + seed.
