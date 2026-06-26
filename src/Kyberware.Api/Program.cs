@@ -45,9 +45,12 @@ builder.Services.AddKyberwareInfrastructure(builder.Configuration);
 // Microsoft Entra SSO — registruje sa iba ak Authentication:Enabled = true
 var authEnabled = builder.Services.AddKyberwareAuthentication(builder.Configuration);
 
-// API + OpenAPI (natívne v .NET 10)
+// API + OpenAPI (natívne v .NET 10). Verejné endpointy sú verzované pod /api/v1 (ADR-0016).
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+
+// Strojovo-čitateľné chyby (RFC 7807 ProblemDetails) — mobilní (iOS/Android) aj iní klienti.
+builder.Services.AddProblemDetails();
 
 // Hardening (ADR-0008): globálny per-IP rate limiter.
 builder.Services.AddKyberwareRateLimiting();
@@ -72,6 +75,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+}
+else
+{
+    // Chyby ako ProblemDetails (RFC 7807) + HSTS (TLS pre iOS ATS / Android network security).
+    app.UseExceptionHandler();
+    app.UseHsts();
 }
 
 app.UseSerilogRequestLogging();

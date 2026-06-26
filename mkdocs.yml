@@ -157,6 +157,7 @@ nav:
           - architecture/decisions/0013-initial-database-schema.md
           - architecture/decisions/0014-mcp-master-control-program.md
           - architecture/decisions/0015-ef-core-performance-baseline.md
+          - architecture/decisions/0016-api-versioning-mobile.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md
@@ -175,6 +176,7 @@ nav:
       - integrations/overview.md
       - Pridanie integrácie: integrations/adding-integration.md
       - HTTP klient: integrations/http-client.md
+      - Mobilné API (iOS/Android): integrations/mobile-api.md
       - Google Analytics 4: integrations/google-analytics.md
   - Deployment:
       - deployment/overview.md

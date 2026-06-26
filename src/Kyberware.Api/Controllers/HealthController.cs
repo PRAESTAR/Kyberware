@@ -8,7 +8,7 @@ namespace Kyberware.Api.Controllers;
 /// (aj keď je zapnutá Entra autentifikácia) — slúžia ako warmup / liveness probe.
 /// </summary>
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/v1/[controller]")]
 [AllowAnonymous]
 public sealed class HealthController : ControllerBase
 {
