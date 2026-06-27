@@ -9,7 +9,7 @@ public sealed class SystemInfo
     /// <summary>Pevné Id singletonu (vždy 1).</summary>
     public int Id { get; set; }
 
-    /// <summary>Verzia aplikácie (SemVer, napr. <c>1.0.0-alpha</c>).</summary>
+    /// <summary>Verzia aplikácie (SemVer, napr. <c>1.0.0-rc.1</c>).</summary>
     public string AppVersion { get; set; } = string.Empty;
 
     /// <summary>Verzia DB schémy (rastie s migráciami).</summary>

@@ -43,7 +43,7 @@ public sealed class InitialSchemaTests
         var seed = SeedOf<SystemInfo>(ctx).Single();
 
         seed["Id"].Should().Be(1);
-        seed["AppVersion"].Should().Be("1.0.0-alpha");
+        seed["AppVersion"].Should().Be("1.0.0-rc.1");
         seed["SchemaVersion"].Should().Be("1");
     }
 

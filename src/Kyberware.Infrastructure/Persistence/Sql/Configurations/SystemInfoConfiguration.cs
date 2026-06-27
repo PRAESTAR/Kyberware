@@ -19,7 +19,7 @@ public sealed class SystemInfoConfiguration : IEntityTypeConfiguration<SystemInf
         builder.HasData(new SystemInfo
         {
             Id = 1,
-            AppVersion = "1.0.0-alpha",
+            AppVersion = "1.0.0-rc.1",
             SchemaVersion = "1",
             InstalledAtUtc = SeedData.Timestamp,
             UpdatedAtUtc = null,

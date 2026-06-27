@@ -156,7 +156,7 @@ dotnet test tests/Kyberware.IntegrationTests/Kyberware.IntegrationTests.csproj
 
 ## Test log (povinný pred mergeom) { #test-log }
 
-Skript [`scripts/run-tests.ps1`](https://github.com/MAGORS-organisation/Kyberware/blob/devel/scripts/run-tests.ps1)
+Skript [`scripts/run-tests.ps1`](https://github.com/PRAESTAR/Kyberware/blob/develop/scripts/run-tests.ps1)
 je referenčný spôsob ako overiť „Definition of Done" a zároveň vyprodukovať auditovateľný log.
 
 ```powershell
