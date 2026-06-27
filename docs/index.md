@@ -8,7 +8,10 @@ description: Integračná platforma postavená na .NET 10 — kompletná dokumen
 Integračná platforma pre prepojenie systémov s **plne klientským SPA admin rozhraním** a **REST API pre externé integrácie**, postavená na **.NET 10**, hostovaná na **Windows Server 2019 + IIS**.
 
 !!! info "Stav projektu"
-    Projekt je v štádiu zakladania štruktúry. Kostra Clean Architecture je hotová, biznis funkcie sa pridávajú postupne na vetvu `devel`.
+    **`1.0.0-rc.1` — Core (základný kameň).** Jadro platformy je ucelene zostavené a pripravené
+    na nasadenie na Windows Server 2019 + IIS: Clean Architecture, bezpečnostné jadro **MCP**,
+    crypto-agilita (post-quantum ready), úvodná MS SQL schéma a príprava API pre mobil. Ďalšie
+    biznis funkcie sa pridávajú na vetvu `develop`. Po posledných úpravách sa `rc.1` premenuje na `1.0.0`.
 
 ## Kľúčové vlastnosti
 

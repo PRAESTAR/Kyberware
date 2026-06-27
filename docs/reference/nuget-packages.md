@@ -1,6 +1,6 @@
 # NuGet balíčky — referenčný zoznam
 
-Verzie sú spravované **centrálne** v [`Directory.Packages.props`](https://github.com/MAGORS-organisation/Kyberware/blob/devel/Directory.Packages.props). Csproj-y odkazujú balíčky bez `Version` atribútu.
+Verzie sú spravované **centrálne** v [`Directory.Packages.props`](https://github.com/PRAESTAR/Kyberware/blob/develop/Directory.Packages.props). Csproj-y odkazujú balíčky bez `Version` atribútu.
 
 ## Microsoft / ASP.NET Core
 

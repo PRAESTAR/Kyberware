@@ -207,7 +207,7 @@ namespace Kyberware.Infrastructure.Persistence.Sql.Migrations
                         new
                         {
                             Id = 1,
-                            AppVersion = "1.0.0-alpha",
+                            AppVersion = "1.0.0-rc.1",
                             InstalledAtUtc = new DateTimeOffset(new DateTime(2026, 6, 24, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             SchemaVersion = "1"
                         });

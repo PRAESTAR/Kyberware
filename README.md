@@ -21,7 +21,8 @@ Kyberware.slnx
 │   └── Kyberware.Api
 └── tests/
     ├── Kyberware.UnitTests
-    └── Kyberware.IntegrationTests
+    ├── Kyberware.IntegrationTests
+    └── Kyberware.Benchmarks       # BenchmarkDotNet — hot/bezpečnostné cesty (na vyžiadanie)
 ```
 
 **Závislosti vrstiev:** Web/Api → Application → Domain ← Infrastructure → Application/Domain. Domain nemá žiadne externé závislosti. **Kyberware.Web.Client** (WASM) referencuje len `Kyberware.Shared` — nikdy nie Domain alebo Infrastructure (zaisťuje, že interná logika a connection stringy sa nikdy nedostanú do prehliadača).
@@ -126,7 +127,8 @@ WASM SPA ich konzumuje cez typovaný klient (`IConfigurationClient`).
 
 ## Deployment na IIS (Windows Server 2019)
 
-> 📘 **Kompletný návod od nuly** (inštalácia SDK, kompilácia a spustenie priamo na serveri):
+> 🚀 **Rýchly štart prvej inštalácie:** [`docs/deployment/first-install.md`](docs/deployment/first-install.md)
+> · 📘 **Kompletný návod od nuly** (inštalácia SDK, kompilácia a spustenie priamo na serveri):
 > [`docs/deployment/windows-server-build-run.md`](docs/deployment/windows-server-build-run.md)
 
 1. Nainštalovať **ASP.NET Core 10.0 Hosting Bundle**.

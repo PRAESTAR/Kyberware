@@ -1,10 +1,10 @@
 site_name: Kyberware
 site_description: Dokumentácia integračnej platformy Kyberware (.NET 10, Blazor WASM, MS SQL + MongoDB)
 site_author: PRAESTAR
-site_url: https://magors-organisation.github.io/Kyberware/
-repo_url: https://github.com/MAGORS-organisation/Kyberware
-repo_name: MAGORS-organisation/Kyberware
-edit_uri: edit/devel/docs/
+site_url: https://praestar.github.io/Kyberware/
+repo_url: https://github.com/PRAESTAR/Kyberware
+repo_name: PRAESTAR/Kyberware
+edit_uri: edit/develop/docs/
 copyright: Copyright &copy; 2026 PRAESTAR
 
 docs_dir: docs
@@ -60,7 +60,7 @@ theme:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/MAGORS-organisation/Kyberware
+      link: https://github.com/PRAESTAR/Kyberware
   generator: false
   status:
     new: Nové
@@ -180,6 +180,7 @@ nav:
       - Google Analytics 4: integrations/google-analytics.md
   - Deployment:
       - deployment/overview.md
+      - Prvá inštalácia (rýchly štart): deployment/first-install.md
       - HW/SW požiadavky: deployment/requirements.md
       - Windows Server (od nuly): deployment/windows-server-build-run.md
       - IIS: deployment/iis.md
@@ -188,6 +189,7 @@ nav:
       - development/getting-started.md
       - Konvencie: development/conventions.md
       - Testovanie: development/testing.md
+      - Performance benchmarky: development/benchmarks.md
       - Kryptografia: development/cryptography.md
       - Git workflow: development/git-workflow.md
       - Microsoft Entra SSO: development/sso-microsoft-entra.md
