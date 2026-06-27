@@ -6,11 +6,13 @@
 **zablokovať priame zásahy**. Inšpirácia je MCP z Tronu: centrálne jadro, ktoré „vidí" celý systém.
 Rozhodnutie: [ADR-0014](decisions/0014-mcp-master-control-program.md).
 
-!!! success "Stav — F1–F4 implementované (Passive)"
+!!! success "Stav — F1–F5 implementované (Passive)"
     Jadro `Kyberware.Core` + edge seam je hotové a votkané v oboch hostiteľoch; default beží v
-    `Passive` (pozoruje, deteguje known-bad, vedie baseline a **odporúča** throttle/block — žiadne
-    zasahovanie). Reverzibilné odpovede sa **aplikujú len v `Active`**; **nezvratné (lockdown)
-    nikdy automaticky** — len cez human-in-the-loop. Ďalšie kroky: ML.NET model a control plane.
+    `Passive` (pozoruje, deteguje known-bad + honeypoty/canary, vedie baseline a **odporúča**
+    throttle/block — žiadne zasahovanie). Reverzibilné odpovede sa **aplikujú len v `Active`**;
+    **nezvratné (lockdown) nikdy automaticky** — len cez human-in-the-loop. Stav cez
+    `GET /api/admin/mcp`; **ovládanie cez control plane** (master heslo, mimo SSO). Ďalší krok:
+    ML.NET model (keď budú dáta).
 
 ## Prečo „v jadre" a nie modul
 
@@ -97,6 +99,28 @@ riadi **jedno fixné master heslo** (break-glass / root) — žiadne SSO, žiadn
     jeden fixný master credential, **nie** plaintext literál v kóde
     ([secure-by-default](decisions/0008-security-and-scalability-baseline.md)).
 
+### Implementované (control plane)
+
+Endpointy `/api/admin/mcp/control/*` sú **mimo SSO** a vyžadujú master heslo v hlavičke
+`X-Mcp-Master` (overené **Argon2id** cez `Kyberware.Security` proti `Mcp:Control:Verifier`). Sú
+**vyňaté z MCP edge seamu** (aby sa dal lockdown zrušiť); ak verifier nie je nastavený, control plane
+je **vypnutý**.
+
+| Endpoint | Účel |
+| --- | --- |
+| `GET /api/admin/mcp/control/status` | efektívny režim + override + stav lockdownu |
+| `POST /api/admin/mcp/control/mode` `{ "mode": "Active" }` | beh-time prepnúť režim (override configu) |
+| `POST /api/admin/mcp/control/lockdown` `{ "enabled": true }` | **human-in-the-loop** — zapnúť/zrušiť lockdown |
+
+Lockdown (`IMcpControlState.IsLockedDown`) → jadro **blokuje všetko** (403) okrem control plane a health.
+
+**Vygenerovanie verifiera** (jednorazovo; hodnotu daj do `kyberware.Local.json`/ENV, nikdy do gitu):
+
+```csharp
+var verifier = new Argon2idPasswordHasher().Hash("zvolené-master-heslo");
+// → "$argon2id$v=19$m=65536,t=3,p=1$...": vlož do Mcp:Control:Verifier
+```
+
 ## Poistky — lekcia z Red Queen
 
 Red Queen (Umbrella) zlyhala filozoficky: uprednostnila *containment* nad ľuďmi. Náš ekvivalent
@@ -122,9 +146,9 @@ oddelená od bezpečnostnej podstaty — dáva tomu auru riadiaceho jadra.
 | **F2** | rule engine (known-bad signatúry) + risk scoring + alerting (alert prah) | ✅ **hotové** |
 | **F3** | štatistická baseline (akum. riziko/subjekt) + soft throttle (Active) | ✅ **hotové** |
 | **F4** | behaviorálny detektor (seam pre ML.NET) + hard block + human-in-the-loop | ✅ **hotové** |
-| **F5** | honeypots, canary tokens, integrity check, dashboard | plán |
+| **F5** | honeypots + canary tokens + integrity self-check + dashboard (status endpoint) | ✅ **hotové** |
 
-## Čo je hotové (F1–F4)
+## Čo je hotové (F1–F5)
 
 Projekt **`Kyberware.Core`** (jadro, **nie modul**) obsahuje:
 
@@ -143,6 +167,11 @@ Projekt **`Kyberware.Core`** (jadro, **nie modul**) obsahuje:
   `BlockThreshold`). V `Active` sa **block** aplikuje ako **403** (reverzibilný, per-subjekt).
   **Human-in-the-loop:** `McpActionPolicy.RequiresHumanApproval` — **nezvratný `Lockdown` sa nikdy
   neaplikuje automaticky**; detektor naň ani neeskaluje (cap po `Block`).
+- **F5 proaktívne + dashboard** — **honeypoty** (`HoneypotRule`, decoy cesty) a **canary tokeny**
+  (`CanaryRule`) → maximálne riziko (100) pri zásahu; **integrity self-check** (`McpIntegrityMonitor`,
+  opt-in `IntegrityEnabled` — periodický SHA-256 hash kritických súborov, zmena = alert); **dashboard**
+  dáta cez `IMcpStatus` / `InMemoryMcpStatus` (počítadlá + posledné signály) a endpoint
+  **`GET /api/admin/mcp`** (za loginom).
 
 **Edge seam** (`UseKyberwareMcp` v `Kyberware.Hosting`) je **dvojfázový**: pri `Off` sa **vôbec nepridá**
 (nulová réžia); inak na vstupe pre-screen-uje baseline subjektu (v `Active` throttle → **429**, block → **403**)

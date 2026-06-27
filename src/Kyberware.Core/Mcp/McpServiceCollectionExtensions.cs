@@ -8,11 +8,11 @@ namespace Kyberware.Core.Mcp;
 
 /// <summary>
 /// DI registrácia jadra MCP (ADR-0014). **Vždy zapojené** v kompozičnom koreni hostiteľa —
-/// správanie riadi len config (<c>Mcp:Mode</c>), nie skladanie projektu.
+/// správanie riadi len config (<c>Mcp:*</c>), nie skladanie projektu.
 /// </summary>
 public static class McpServiceCollectionExtensions
 {
-    /// <summary>Zaregistruje konfiguráciu, audit sink a (F1) pasívne jadro MCP.</summary>
+    /// <summary>Zaregistruje celé jadro MCP (F1–F5): pravidlá, baseline, detektor, governor, status a (opt-in) integrity.</summary>
     public static IServiceCollection AddKyberwareMcpCore(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -20,8 +20,9 @@ public static class McpServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        // Manuálne naviazanie (len 2 polia) — bez závislosti na options-binder balíku.
+        // Manuálne naviazanie — bez závislosti na options-binder balíku.
         var section = configuration.GetSection(McpOptions.SectionName);
+        var honeypots = ReadArray(section, "Honeypots");
         var options = new McpOptions
         {
             Mode = Enum.TryParse<McpMode>(section["Mode"], ignoreCase: true, out var mode) ? mode : McpMode.Off,
@@ -30,26 +31,57 @@ public static class McpServiceCollectionExtensions
             BaselineWindowSeconds = int.TryParse(section["BaselineWindowSeconds"], out var window) ? window : 60,
             SoftActionThreshold = int.TryParse(section["SoftActionThreshold"], out var soft) ? soft : 150,
             BlockThreshold = int.TryParse(section["BlockThreshold"], out var block) ? block : 250,
+            Honeypots = honeypots.Length > 0 ? honeypots : McpOptions.DefaultHoneypots,
+            CanaryTokens = ReadArray(section, "CanaryTokens"),
+            IntegrityEnabled = bool.TryParse(section["IntegrityEnabled"], out var integrity) && integrity,
+            IntegrityIntervalSeconds = int.TryParse(section["IntegrityIntervalSeconds"], out var interval) ? interval : 300,
+            IntegrityPaths = ReadArray(section, "IntegrityPaths"),
+            ControlVerifier = section["Control:Verifier"] ?? string.Empty,
         };
 
         services.AddSingleton(Options.Create(options));
-        services.AddSingleton<IMcpAuditSink, LoggerMcpAuditSink>();
 
-        // F2 — known-bad pravidlá + rule engine.
+        // Audit: logger + in-memory status (dashboard) cez composite sink.
+        services.AddSingleton<LoggerMcpAuditSink>();
+        services.AddSingleton<InMemoryMcpStatus>();
+        services.AddSingleton<IMcpStatus>(sp => sp.GetRequiredService<InMemoryMcpStatus>());
+        services.AddSingleton<IMcpAuditSink>(sp => new CompositeMcpAuditSink(
+        [
+            sp.GetRequiredService<LoggerMcpAuditSink>(),
+            sp.GetRequiredService<InMemoryMcpStatus>(),
+        ]));
+
+        // Pravidlá: F2 known-bad + F5 honeypot/canary.
         services.AddSingleton<IMcpRule, SuspiciousPathRule>();
         services.AddSingleton<IMcpRule, ServerErrorRule>();
         services.AddSingleton<IMcpRule, AuthProbeRule>();
+        services.AddSingleton<IMcpRule, HoneypotRule>();
+        services.AddSingleton<IMcpRule, CanaryRule>();
         services.AddSingleton<McpRuleEngine>();
 
-        // F3 — štatistická baseline (per-subjekt akumulované riziko v rolling okne).
+        // F3 baseline + F4 behaviorálny detektor.
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IMcpBaselineStore, InMemoryMcpBaselineStore>();
-
-        // F4 — behaviorálny detektor (eskalácia Throttle/Block; seam pre budúci ML.NET model).
         services.AddSingleton<IMcpBehavioralDetector, StatisticalBehavioralDetector>();
+
+        // Control plane runtime stav (beh-time override režimu + lockdown).
+        services.AddSingleton<IMcpControlState, InMemoryMcpControlState>();
 
         services.AddSingleton<IMcpGovernor, PassiveMcpGovernor>();
 
+        // F5 integrity self-check (opt-in).
+        if (options.IntegrityEnabled)
+        {
+            services.AddHostedService<McpIntegrityMonitor>();
+        }
+
         return services;
+
+        static string[] ReadArray(IConfigurationSection section, string key) =>
+            section.GetSection(key).GetChildren()
+                .Select(child => child.Value)
+                .Where(value => !string.IsNullOrEmpty(value))
+                .Select(value => value!)
+                .ToArray();
     }
 }

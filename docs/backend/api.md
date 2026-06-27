@@ -1,6 +1,12 @@
 # Kyberware.Api — verejné REST API
 
-Projekt `Kyberware.Api` slúži ako **REST API pre externé integračné rozhrania**. Beží ako samostatný IIS site / app, aby sme ho mohli škálovať nezávisle od admin webového rozhrania.
+Projekt `Kyberware.Api` slúži ako **REST API pre externé integračné rozhrania** vrátane **natívnych mobilných aplikácií** (iOS/Android). Beží ako samostatný IIS site / app, aby sme ho mohli škálovať nezávisle od admin webového rozhrania.
+
+!!! tip "Verzovanie a mobil"
+    Verejné endpointy sú **verzované** pod `/api/v1` (napr. `/api/v1/health`), chyby sú **ProblemDetails**
+    (RFC 7807) a transport je HTTPS+HSTS. Auth je JWT Bearer (Entra). Kompletný sprievodca pre mobil
+    (PKCE, MSAL, redirect URI, ATS/network-security): [Mobilné API](../integrations/mobile-api.md),
+    rozhodnutie [ADR-0016](../architecture/decisions/0016-api-versioning-mobile.md).
 
 ## Konfigurácia
 

@@ -2,6 +2,7 @@ using Kyberware.Application;
 using Kyberware.Core.Mcp;
 using Kyberware.Hosting;
 using Kyberware.Infrastructure;
+using Kyberware.Security;
 using Kyberware.Shared.Configuration;
 using Kyberware.Web.Authentication;
 using Kyberware.Web.Endpoints;
@@ -55,8 +56,11 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddKyberwareRateLimiting();
 
 // MCP — riadiace bezpečnostné jadro (ADR-0014). Vždy zapojené; správanie riadi Mcp:Mode (default Off,
-// seed Passive). Vo fáze F1 len pozoruje (žiadne zasahovanie).
+// seed Passive). Default Passive len pozoruje (žiadne zasahovanie).
 builder.Services.AddKyberwareMcpCore(builder.Configuration);
+
+// Krypto vrstva (ADR-0009) — sprístupní okrem iného Argon2id hasher pre master heslo control plane MCP.
+builder.Services.AddKyberwareCryptography();
 
 var app = builder.Build();
 
@@ -86,6 +90,9 @@ if (authEnabled)
 var adminGroup = app.MapGroup("/api/admin");
 adminGroup.MapAdminHealthEndpoints();
 
+// Control plane MCP — mimo SSO (master heslo), vždy namapované. Vypnutý ak Mcp:Control:Verifier prázdny.
+adminGroup.MapAdminMcpControlEndpoints();
+
 // Diagnostické endpointy (efektívny config + detailné info) odhaľujú citlivé veci (config strom,
 // commit, stav auth) → mapujú sa IBA keď je zapnutá auth (za loginom) alebo v Development.
 // V produkcii s vypnutou auth sa nemapujú, aby anonymný používateľ nedostal config/build dump.
@@ -93,6 +100,7 @@ if (authEnabled || app.Environment.IsDevelopment())
 {
     adminGroup.MapAdminConfigurationEndpoints();
     adminGroup.MapAdminInfoEndpoints();
+    adminGroup.MapAdminMcpEndpoints();
 }
 
 // Pre-alpha: web (okrem /api) zatiaľ nič nezobrazuje — každá iná cesta vráti prázdne HTTP 200.

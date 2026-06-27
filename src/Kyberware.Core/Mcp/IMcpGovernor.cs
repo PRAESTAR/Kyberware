@@ -12,6 +12,9 @@ public interface IMcpGovernor
     /// <summary>Či je MCP zapnuté (<see cref="Mode"/> != <see cref="McpMode.Off"/>).</summary>
     bool IsEnabled { get; }
 
+    /// <summary>Či je aktívny lockdown (control plane, ADR-0014) — jadro blokuje všetko mimo výnimiek.</summary>
+    bool IsLockedDown { get; }
+
     /// <summary>
     /// **IN-fáza** (fáza F3) — pred spracovaním requestu skontroluje baseline subjektu. Ak subjekt
     /// prekročil prah akumulovaného rizika, odporučí soft throttle; v <see cref="McpMode.Active"/>

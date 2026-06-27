@@ -34,4 +34,31 @@ public sealed class McpOptions
     /// Default 250. (Fáza F4.)
     /// </summary>
     public int BlockThreshold { get; init; } = 250;
+
+    /// <summary>Honeypot cesty — request na ne je definitívne škodlivý (riziko 100). (Fáza F5.)</summary>
+    public string[] Honeypots { get; init; } = DefaultHoneypots;
+
+    /// <summary>Canary tokeny — ak sa objavia v requeste, ide o únik/zneužitie (riziko 100). (Fáza F5.)</summary>
+    public string[] CanaryTokens { get; init; } = [];
+
+    /// <summary>Zapnúť integrity self-check (periodický hash kritických súborov). Default false. (Fáza F5.)</summary>
+    public bool IntegrityEnabled { get; init; }
+
+    /// <summary>Interval integrity self-checku v sekundách. Default 300. (Fáza F5.)</summary>
+    public int IntegrityIntervalSeconds { get; init; } = 300;
+
+    /// <summary>Súbory na integrity self-check; prázdne → default (entry assembly + kyberware.json). (Fáza F5.)</summary>
+    public string[] IntegrityPaths { get; init; } = [];
+
+    /// <summary>
+    /// Sealed verifier (Argon2id PHC) master hesla pre **control plane** (ADR-0014). Prázdne =
+    /// control plane vypnutý. Hodnota patrí do <c>kyberware.Local.json</c>/ENV — **nikdy do gitu**.
+    /// </summary>
+    public string ControlVerifier { get; init; } = string.Empty;
+
+    /// <summary>Predvolené honeypot cesty.</summary>
+    public static readonly string[] DefaultHoneypots =
+    [
+        "/.git/config", "/.aws/credentials", "/admin/backup.zip", "/wp-login.php", "/phpinfo.php",
+    ];
 }
