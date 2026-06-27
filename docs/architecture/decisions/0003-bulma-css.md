@@ -5,7 +5,7 @@
 
 !!! warning "Rozhodnutie už neplatí"
     Toto ADR bolo nahradené [ADR-0007: Bez CSS frameworku — vlastné CSS](0007-no-css-framework.md).
-    Bulma bola z projektu odstránená v pre-alpha verzii `v0.1.0-prealpha.1`. Dokument ostáva
+    Bulma bola z projektu odstránená v pre-alpha verzii (`1.0.0-pre-alpha`). Dokument ostáva
     ako historický záznam.
 
 ## Kontext

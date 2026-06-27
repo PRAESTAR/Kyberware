@@ -100,7 +100,7 @@ Citlivé hodnoty doplníme cez `appsettings.Local.json` alebo `dotnet user-secre
 - [ ] Pridaj do tabuľky integrácií v [`overview.md`](overview.md).
 - [ ] Ak rozhodnutie je netriviálne (auth model, error semantics), zachyti v ADR.
 
-## Checklist pred merge do `devel`
+## Checklist pred merge do `develop`
 
 - [ ] Všetky testy prechádzajú (`dotnet test`)
 - [ ] Build čistý (`dotnet build` — 0 warnings, 0 errors)

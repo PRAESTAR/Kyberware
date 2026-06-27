@@ -3,8 +3,8 @@
 Projekt **nepoužíva žiadny externý CSS framework** (pozri [ADR-0007](../architecture/decisions/0007-no-css-framework.md)).
 Všetky štýly sú v jedinom súbore `wwwroot/css/app.css` a používajú vlastné triedy s prefixom **`kw-`**.
 
-!!! info "Pre-alpha"
-    Bulma bola odstránená v `v0.1.0-prealpha.1`. Štýlový systém je zámerne minimálny —
+!!! info "Vlastný CSS systém"
+    Bulma bola odstránená ešte v pre-alpha (`1.0.0-pre-alpha`). Štýlový systém je zámerne minimálny —
     rozširuje sa podľa potreby spolu s admin UI.
 
 ## Linknutie v index.html
