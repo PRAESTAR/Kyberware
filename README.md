@@ -1,6 +1,6 @@
 # Kyberware
 
-Integračná platforma postavená na **.NET 10**, hostovaná na **Windows Server 2019 + IIS**, s dátovou vrstvou nad **MS SQL Server** a **MongoDB**. Frontend je moderný **SPA postavený na Blazor WebAssembly** s **vlastným odľahčeným CSS** (bez externého frameworku). Externé integrácie sú vystavené ako samostatné REST **API**.
+Interný informačný systém postavený na **.NET 10**, hostovaný na **Windows Server 2019 + IIS**, s dátovou vrstvou nad kombináciou **MS SQL Server** a **MongoDB**. Frontend je moderný **SPA postavený na Blazor WebAssembly** s **vlastný odľahčeným CSS**. Externé integrácie sú vystavené ako samostatné REST **API**.
 
 ## Architektúra
 
@@ -11,7 +11,7 @@ Kyberware.slnx
 ├── src/
 │   ├── Kyberware.Domain
 │   ├── Kyberware.Application
-│   ├── Kyberware.Core          # jadro — MCP (riadiace bezpečnostné jadro)
+│   ├── Kyberware.Core          
 │   ├── Kyberware.Infrastructure
 │   ├── Kyberware.Security
 │   ├── Kyberware.Shared
@@ -22,7 +22,7 @@ Kyberware.slnx
 └── tests/
     ├── Kyberware.UnitTests
     ├── Kyberware.IntegrationTests
-    └── Kyberware.Benchmarks       # BenchmarkDotNet — hot/bezpečnostné cesty (na vyžiadanie)
+    └── Kyberware.Benchmarks       
 ```
 
 **Závislosti vrstiev:** Web/Api → Application → Domain ← Infrastructure → Application/Domain. Domain nemá žiadne externé závislosti. **Kyberware.Web.Client** (WASM) referencuje len `Kyberware.Shared` — nikdy nie Domain alebo Infrastructure (zaisťuje, že interná logika a connection stringy sa nikdy nedostanú do prehliadača).
@@ -31,15 +31,15 @@ Kyberware.slnx
 
 ## Frontend (Blazor WebAssembly SPA)
 
-- Plnohodnotné single-page rozhranie napísané v C# (zdieľané DTO s API → typesafe end-to-end)
+- Plnohodnotné single-page rozhranie napísané v C#
 - Build do statických súborov; servuje sa cez `Kyberware.Web` na IIS
-- Smerovanie cez `<Router>` (klientske, bez postbackov)
+- Smerovanie cez `<Router>`)
 - HTTP klienti:
   - **default** — volá host (`Kyberware.Web`) — admin endpointy
-  - **`Kyberware.Api`** — pomenovaný klient pre verejné integračné API (CORS musí byť nakonfigurované)
+  - **`Kyberware.Api`** — pomenovaný klient pre verejné integračné API
 - Stránky:
   - `/` — prehľad (`Home.razor`)
-  - `/configuration` — interaktívny prehľad efektívnej konfigurácie s filtrovaním (citlivé hodnoty maskuje server)
+  - `/configuration` — interaktívny prehľad efektívnej konfigurácie s filtrovaním
 
 ## Technologický stack
 
@@ -47,14 +47,14 @@ Kyberware.slnx
 | --- | --- |
 | Runtime | .NET 10 (`net10.0`) |
 | SPA | Blazor WebAssembly (Microsoft.AspNetCore.Components.WebAssembly 10.0.7) |
-| CSS | Vlastný odľahčený systém (`kw-` triedy, bez frameworku) |
-| API | ASP.NET Core (controllers) + Microsoft.AspNetCore.OpenApi (natívne v .NET 10) |
-| Relačná DB | MS SQL Server (EF Core 10) |
-| Dokumentová DB | MongoDB (MongoDB.Driver) |
-| Logovanie | Serilog (Console + File + EventLog) |
+| CSS | Vlastný odľahčený systém |
+| API | ASP.NET Core + Microsoft.AspNetCore.OpenApi |
+| Relačná DB | MS SQL Server |
+| Dokumentová DB | MongoDB |
+| Logovanie | Serilog |
 | Validácia | FluentValidation |
 | Mapping | Mapster |
-| Resilience | Polly (HTTP klienti) |
+| Resilience | Polly |
 | Hosting | IIS na Windows Server 2019 |
 | Testy | xUnit, FluentAssertions, NSubstitute, Testcontainers |
 
@@ -64,7 +64,7 @@ Kyberware.slnx
 - Windows + PowerShell
 - Voliteľné: lokálne **MS SQL Server**, lokálne **MongoDB**
 
-> Kompletné **minimálne požiadavky** (HW + SW pre produkciu aj vývoj):
+> Kompletné **minimálne požiadavky** (hardvérové aj softvérové pre produkciu aj vývoj):
 > [`docs/deployment/requirements.md`](docs/deployment/requirements.md).
 
 ## Štart
@@ -97,7 +97,7 @@ Po spustení `Kyberware.Web` otvor v prehliadači zobrazenú URL (napr. `https:/
 - `Database:Mongo:ConnectionString`, `Database:Mongo:Database` — MongoDB
 - `Serilog` — logovanie do konzoly, súborov (`logs/`) a Windows Event Logu
 
-Citlivé hodnoty v lokálnom prostredí dávame do `config/kyberware.Local.json` (ignorované gitom) alebo cez environment variables.
+Citlivé hodnoty v lokálnom prostredí dávame do `config/kyberware.Local.json` alebo cez environment variables.
 
 `Kyberware.Web.Client/wwwroot/appsettings.json` (voliteľné) môže obsahovať `ApiBaseUrl` na nasmerovanie WASM-a na verejné API z iného hostu.
 
@@ -116,10 +116,10 @@ Hostiteľ `Kyberware.Web` vystavuje minimal-API:
 
 | Metóda | Endpoint | Popis |
 | --- | --- | --- |
-| `GET` | `/api/admin/health` | Health check (verzia, prostredie, čas) |
-| `GET` | `/api/admin/info` | Verzia, build (commit + čas), prostredie, stav SSO |
+| `GET` | `/api/admin/health` | Health check |
+| `GET` | `/api/admin/info` | Verzia, build, prostredie, stav SSO |
 | `GET` | `/api/admin/configuration` | Efektívna konfigurácia s maskovanými citlivými hodnotami |
-| `GET` | `/api/admin/mcp` | Stav MCP — režim, počítadlá, posledné signály (bez PII) |
+| `GET` | `/api/admin/mcp` | Stav MCP — režim, počítadlá, posledné signály |
 
 WASM SPA ich konzumuje cez typovaný klient (`IConfigurationClient`).
 
@@ -148,14 +148,14 @@ WASM SPA ich konzumuje cez typovaný klient (`IConfigurationClient`).
 | `master` | — | — | produkčná; každý commit = otagovaný release, žiadna priama práca |
 | `develop` | — | — | integračná; sem sa zlievajú features |
 | `feature/<nazov>` | `develop` | `develop` | nová funkcionalita / modul |
-| `release/<verzia>` | `develop` | `master` + `develop` | príprava release-u (jediný bump verzie) |
+| `release/<verzia>` | `develop` | `master` + `develop` | príprava release-u |
 | `hotfix/<verzia>` | `master` | `master` + `develop` | urgentná oprava produkcie |
 
 Pravidlá:
 
 - PR vždy **do `develop`** (nie do `master`); pred mergeom `pwsh ./scripts/run-tests.ps1` → `OVERALL: OK`.
 - Merge `release/`/`hotfix/` do `master` je **`--no-ff`** + **tag holým SemVer** — stabilné `1.0.0`,
-  pred-vydania so suffixom `1.0.0-alpha`, `1.0.0-beta`, `1.0.0-rc.1` (bez `v` prefixu, žiadne pole „channel").
+  pred-vydania so suffixom `1.0.0-alpha`, `1.0.0-beta`, `1.0.0-rc.1`.
 - **Nikdy `git push --force`** na `master`/`develop`.
 
 Detaily: [`docs/development/git-workflow.md`](docs/development/git-workflow.md).
