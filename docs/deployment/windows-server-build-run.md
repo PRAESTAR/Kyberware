@@ -103,7 +103,7 @@ Naklonuj repozitár (privátny — pri výzve zadaj GitHub login / Personal Acce
 cd C:\
 git clone https://github.com/PRAESTAR/Kyberware.git
 cd C:\Kyberware
-git checkout develop      # alebo master / konkrétny tag, napr. 1.0.0-rc.1
+git checkout develop      # alebo master / konkrétny tag, napr. 1.0.0
 ```
 
 ### Možnosť B — Bez Gitu (skopírovanie)
@@ -271,7 +271,7 @@ Invoke-RestMethod http://localhost:5000/api/admin/health
 Očakávaná odpoveď:
 
 ```json
-{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0-rc.1", "utcNow": "..." }
+{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0", "utcNow": "..." }
 ```
 
 Ďalšie kontroly:

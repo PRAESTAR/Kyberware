@@ -1,6 +1,6 @@
 # Prvá inštalácia (rýchly štart)
 
-Najkratšia cesta od čistého stroja k **bežiacemu Kyberware `1.0.0-rc.1`**. Cieľ: za pár minút
+Najkratšia cesta od čistého stroja k **bežiacemu Kyberware `1.0.0`**. Cieľ: za pár minút
 overiť, že systém naštartuje a odpovedá. Databázy **nie sú** potrebné na prvé spustenie
 (pripojenie je lazy). Všetky príkazy sú v **PowerShell**.
 
@@ -32,7 +32,7 @@ dotnet --version
 cd C:\
 git clone https://github.com/PRAESTAR/Kyberware.git
 cd C:\Kyberware
-git checkout 1.0.0-rc.1     # alebo develop pre najnovšie
+git checkout 1.0.0          # alebo develop pre najnovšie
 ```
 
 (Bez Gitu: na GitHube **Code → Download ZIP**, rozbaľ do `C:\Kyberware`.)
@@ -79,7 +79,7 @@ Invoke-RestMethod http://localhost:5000/api/admin/health
 Očakávaná odpoveď:
 
 ```json
-{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0-rc.1", "utcNow": "..." }
+{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0", "utcNow": "..." }
 ```
 
 A v prehliadači otvor **`http://<adresa-servera>:5000/`** — načíta sa SPA (úvodná stránka „Kyberware").

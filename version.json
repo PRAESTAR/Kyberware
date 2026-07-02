@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0-rc.1",
-  "sourceCommit": "b06e94170132a49f1d5336e1b1e965f205d542d6",
-  "sourceCommitShort": "b06e941",
-  "note": "Verzia je ciste SemVer: pred-vydania maju suffix (-pre-alpha, -beta, -rc), stabilne releasy su ciste SemVer (1.0.0). Pri kazdej novej verzii prepiseme verziu + sourceCommit. 1.0.0-rc.1 je prvy ucelene zostaveny release (Core zakladny kamen); po poslednych upravach sa premenuje na 1.0.0."
+  "version": "1.0.0",
+  "sourceCommit": "unknown",
+  "sourceCommitShort": "unknown",
+  "note": "Verzia je ciste SemVer: pred-vydania maju suffix (-pre-alpha, -beta, -rc), stabilne releasy su ciste SemVer (1.0.0). Pri kazdej novej verzii prepiseme verziu + sourceCommit. 1.0.0 je Core zakladny kamen — prvy stabilny release; repozitar zacina od nuly touto verziou, sourceCommit sa doplni prvym commitom noveho repozitara."
 }

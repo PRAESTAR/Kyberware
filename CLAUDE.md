@@ -91,7 +91,7 @@ Systém **nesmie byť ľahko zraniteľný**. Pri každej zmene s bezpečnostným
 
 - Verzia je **čisté SemVer** (`Directory.Build.props` → `<Version>` aj `version.json`).
   Stabilné releasy sú čisté SemVer (`1.0.0`); **pred-vydania majú SemVer suffix**
-  (`-pre-alpha`, `-beta`, `-rc`) — **žiadne samostatné pole „channel"**. Aktuálne `1.0.0-rc.1`.
+  (`-pre-alpha`, `-beta`, `-rc`) — **žiadne samostatné pole „channel"**. Aktuálne `1.0.0`.
 - Verzia sa **bumpuje iba v `release/` alebo `hotfix/` vetve** (Git-flow, viď nižšie) —
   inde ju **nemeň** bez výslovného pokynu.
 - `version.json` drží aj `sourceCommit` (pôvod snapshotu) — prepisuje sa pri každej verzii.

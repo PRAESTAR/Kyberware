@@ -6,14 +6,14 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 
 ## [Unreleased]
 
-> Zatiaľ žiadne zmeny nad `1.0.0-rc.1`.
+> Zatiaľ žiadne zmeny nad `1.0.0`.
 
-## [1.0.0-rc.1] - 2026-07-02
+## [1.0.0] - 2026-07-02
 
-> **Core — základný kameň.** Prvé ucelene zostavené vydanie Kyberware: kompletné jadro
-> platformy pripravené na nasadenie na **Windows Server 2019 + IIS**. Release candidate —
-> po posledných úpravách sa premenuje na `1.0.0`. Tento záznam zhŕňa **celú platformu**
-> ako jeden celok (skoršie vývojové snapshoty `1.0.0-pre-alpha` a `1.0.0-alpha` sú doň zlúčené).
+> **Core — základný kameň.** Prvé stabilné vydanie Kyberware: kompletné jadro platformy
+> pripravené na nasadenie na **Windows Server 2019 + IIS**. Tento záznam zhŕňa **celú platformu**
+> ako jeden celok (skoršie vývojové snapshoty `pre-alpha`, `alpha` a `rc` sú doň zlúčené;
+> repozitár začína od nuly touto verziou).
 
 ### Platforma a architektúra
 - **.NET 10** solution `Kyberware.slnx` s **Clean Architecture** (Domain, Application,
@@ -137,10 +137,9 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   (Mermaid: systémový kontext + MCP votkanie / tok obrany).
 - **Git-flow** (master/develop + feature/release/hotfix), Conventional Commits.
 
-> **Vývojové míľniky (zlúčené do tohto vydania):** [`1.0.0-pre-alpha`] (kostra platformy,
-> Clean Architecture + hostitelia) → [`1.0.0-alpha`] (crypto-agilita / PQC) → `1.0.0-rc.1` (toto vydanie).
+> **Vývojové míľniky (zlúčené do tohto vydania):** `pre-alpha` (kostra platformy, Clean
+> Architecture + hostitelia) → `alpha` (crypto-agilita / PQC) → `rc` (MCP, mobil API, audit)
+> → `1.0.0` (toto vydanie; história pred 1.0.0 žila v pôvodnom vývojovom repozitári).
 
-[Unreleased]: https://github.com/PRAESTAR/Kyberware/compare/1.0.0-rc.1...HEAD
-[1.0.0-rc.1]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0-rc.1
-[`1.0.0-alpha`]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0-alpha
-[`1.0.0-pre-alpha`]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0-pre-alpha
+[Unreleased]: https://github.com/PRAESTAR/Kyberware/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0
