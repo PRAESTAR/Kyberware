@@ -172,7 +172,8 @@ Hlavné kľúče (`config/kyberware.json`):
 !!! note "Citlivé hodnoty"
     Heslá a reálne connection stringy daj do **environment variables** alebo do
     **`config/kyberware.Local.json`** (gitom ignorované). Override cez ENV premennú:
-    `Database__SqlServer__ConnectionString=...` (nested kľúče oddeľuje `__`).
+    `Database__SqlServer__ConnectionString=...` (nested kľúče oddeľuje `__`). Šablónu s ukážkovými
+    kľúčmi nájdeš v [`config/kyberware.Local.json.example`](https://github.com/PRAESTAR/Kyberware/blob/develop/config/kyberware.Local.json.example).
 
 !!! tip "Verziu a build nasadenia zistíš cez `GET /api/admin/info`"
     Vráti verziu, git commit a čas buildu — užitočné na overenie, čo presne beží.

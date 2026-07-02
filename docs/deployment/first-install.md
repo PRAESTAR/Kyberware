@@ -50,7 +50,9 @@ Očakávaný výsledok: **`Build succeeded. 0 Error(s)`**.
 
 Na **prvé spustenie netreba nič meniť** — appka naštartuje aj bez databáz. Reálne hodnoty
 (SQL/Mongo connection stringy) sú v `config/kyberware.json`; **tajomstvá** daj do
-`config/kyberware.Local.json` (ignorované gitom) alebo do ENV — **nikdy do gitu**.
+`config/kyberware.Local.json` (ignorované gitom) alebo do ENV — **nikdy do gitu**. Šablónu s
+ukážkovými kľúčmi nájdeš v [`config/kyberware.Local.json.example`](https://github.com/PRAESTAR/Kyberware/blob/develop/config/kyberware.Local.json.example)
+— skopíruj ju a doplň reálne hodnoty.
 
 !!! warning "SSO a MCP control plane sú defaultne bezpečné"
     `Authentication:Enabled = false` (web beží anonymne) a MCP je v režime `Passive`

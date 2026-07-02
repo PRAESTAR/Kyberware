@@ -8,7 +8,7 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 
 > Zatiaľ žiadne zmeny nad `1.0.0-rc.1`.
 
-## [1.0.0-rc.1] - 2026-06-27
+## [1.0.0-rc.1] - 2026-07-02
 
 > **Core — základný kameň.** Prvé ucelene zostavené vydanie Kyberware: kompletné jadro
 > platformy pripravené na nasadenie na **Windows Server 2019 + IIS**. Release candidate —
@@ -47,6 +47,31 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   anonymné v produkcii; **úplná redakcia** tajomstiev v config dumpe.
 - **Microsoft Entra SSO** ([ADR-0010](docs/architecture/decisions/0010-web-sso-oidc.md)) — interaktívny
   server-side OIDC web-app login pre `Kyberware.Web` (default vypnuté; client secret mimo gitu).
+
+### Bezpečnostný audit a závislosti (hĺbkový audit pred vydaním)
+- **`NuGetAuditMode=all`** explicitne v `Directory.Build.props` — NuGet audit brána kontroluje
+  aj tranzitívne balíčky (nespolieha sa na SDK default). Toto hneď odhalilo skutočnú **High** CVE.
+- **Opravená CVE-2026-49451 / GHSA-v5pm-xwqc-g5wc** (`Microsoft.OpenApi 2.0.0`, stack overflow cez
+  cyklické schema referencie pri parsovaní OpenAPI dokumentu) — bump `Microsoft.AspNetCore.OpenApi`
+  na `10.0.9` + explicitný tranzitívny pin `Microsoft.OpenApi` na `2.9.0` (patchnuté od `2.7.5`).
+- Nová šablóna **`config/kyberware.Local.json.example`** — placeholder kľúče (SQL/Mongo connection
+  string, Entra `ClientSecret`, MCP `Control:Verifier`) pre lokálne tajomstvá; žiadne reálne hodnoty.
+- **CI (`docs.yml`) opravené** — spúšťalo sa na starých názvoch vetiev `main`/`devel`, takže sa
+  v skutočnosti nikdy automaticky nespustilo; teraz beží na `master`/`develop`.
+- **Odstránené mŕtve balíčky**: `Swashbuckle.AspNetCore` (OpenAPI ide natívne cez
+  `Microsoft.AspNetCore.OpenApi`) a `FluentValidation.AspNetCore` (upstream opustený na `11.3.1`,
+  v kóde sa nikde reálne nevolal) — menšia audit/CVE plocha.
+- **Všetky NuGet závislosti na najnovších verziách** (stav k 2026-07-02):
+  - patch/minor: `Microsoft.AspNetCore.*`, `Microsoft.Extensions.*`, `Microsoft.EntityFrameworkCore*`
+    (→ `10.0.9`), `Microsoft.Identity.Web` (→ `4.11.0`), `Serilog` (→ `4.3.1`), `Serilog.Sinks.Console`
+    (→ `6.1.1`), `Polly` (→ `8.7.0`), `Testcontainers.MsSql`/`MongoDb` (→ `4.12.0`),
+    `xunit.runner.visualstudio` (→ `3.1.5`);
+  - major (overené jednotlivo, build + 76/76 testov medzi každou): `FluentValidation` (→ `12.1.1`),
+    `Mapster` (→ `10.0.10`), `Serilog.AspNetCore` (→ `10.0.0`), `Serilog.Settings.Configuration`
+    (→ `10.0.1`), `Serilog.Sinks.File` (→ `7.0.0`), `Microsoft.NET.Test.Sdk` (→ `18.7.0`),
+    `coverlet.collector` (→ `10.0.1`), `BenchmarkDotNet` (→ `0.15.8`, overené aj reálnym behom);
+  - `FluentAssertions` zámerne **ostáva na `7.0.0`** — v8+ vyžaduje komerčnú licenciu (Xceed);
+    okomentované v `Directory.Packages.props`, nech to niekto v budúcnosti nebumpne omylom.
 
 ### Kryptografia — crypto-agilita / post-quantum ready
 - **`Kyberware.Security`** ([ADR-0009](docs/architecture/decisions/0009-post-quantum-readiness.md)):
