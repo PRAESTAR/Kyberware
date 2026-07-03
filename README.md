@@ -87,7 +87,9 @@ dotnet run --project src/Kyberware.Api
 dotnet test Kyberware.slnx
 ```
 
-Po spustení `Kyberware.Web` otvor v prehliadači zobrazenú URL (napr. `https://localhost:7114`) — prvý request stiahne WASM bundle, ďalej už beží všetko klientsky.
+> **Core 1.0.0 je headless** — koreň webu zámerne vracia prázdne HTTP 200 (SPA admin UI sa zapne
+> v ďalšej verzii; WASM bundle je už súčasťou publish). Beh overíš cez `GET /api/admin/health`
+> (Web) a `GET /api/v1/health` (Api).
 
 ## Konfigurácia
 

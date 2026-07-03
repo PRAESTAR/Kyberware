@@ -82,7 +82,9 @@ Očakávaná odpoveď:
 { "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0", "utcNow": "..." }
 ```
 
-A v prehliadači otvor **`http://<adresa-servera>:5000/`** — načíta sa SPA (úvodná stránka „Kyberware").
+!!! note "Core 1.0.0 je headless — prehliadač ukáže prázdnu stránku"
+    `http://<adresa-servera>:5000/` zámerne vracia **prázdne HTTP 200** — SPA admin UI sa v Core
+    verzii ešte neservuje (zapne sa v ďalšej verzii). Beh overuješ health endpointom vyššie.
 
 ---
 

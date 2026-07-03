@@ -54,7 +54,7 @@ flowchart LR
 4. **EF migrácie** — `dotnet ef database update` voči produkčnej DB.
 5. **Stop IIS site** alebo recyklácia app pool-u.
 6. **Xcopy** publish artefaktov do cieľového priečinka.
-7. **Start IIS site** — overiť `/api/admin/health` a `/api/health`.
+7. **Start IIS site** — overiť `/api/admin/health` a `/api/v1/health`.
 8. **Smoke** UI — otvoriť SPA, načíta sa, configuration page volá endpoint.
 
 Detailný runbook: [IIS](iis.md). Skripty: [Publish](publish.md).

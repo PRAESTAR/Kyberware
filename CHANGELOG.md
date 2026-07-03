@@ -61,6 +61,9 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - **Odstránené mŕtve balíčky**: `Swashbuckle.AspNetCore` (OpenAPI ide natívne cez
   `Microsoft.AspNetCore.OpenApi`) a `FluentValidation.AspNetCore` (upstream opustený na `11.3.1`,
   v kóde sa nikde reálne nevolal) — menšia audit/CVE plocha.
+- **Health endpointy hlásia čisté SemVer** z `BuildInfo` (`/api/admin/health`, `/api/v1/health`) —
+  predtým 4-miestna assembly verzia (`1.0.0.0`), ktorá strácala pred-vydaniové suffixy.
+  Nález zo živého smoke testu publish artefaktov.
 - **Všetky NuGet závislosti na najnovších verziách** (stav k 2026-07-02):
   - patch/minor: `Microsoft.AspNetCore.*`, `Microsoft.Extensions.*`, `Microsoft.EntityFrameworkCore*`
     (→ `10.0.9`), `Microsoft.Identity.Web` (→ `4.11.0`), `Serilog` (→ `4.3.1`), `Serilog.Sinks.Console`
@@ -148,6 +151,12 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   (release runbook) a `/novy-modul` (modul podľa ADR-0017); osobný `settings.local.json`
   ostáva gitignored. Hlavný záväzný súbor je koreňový `CLAUDE.md`.
 - **Git-flow** (master/develop + feature/release/hotfix), Conventional Commits.
+
+### Známe obmedzenia
+- **Core je headless** — koreň webu zámerne vracia prázdne HTTP 200; **SPA admin UI sa zatiaľ
+  neservuje** (zapne sa v ďalšej verzii cez `UseBlazorFrameworkFiles` + `MapFallbackToFile`).
+  WASM bundle je už súčasťou publish artefaktov; beh sa overuje health endpointmi.
+- Register modulov (`Modules` + `/api/admin/modules`) sa implementuje s prvým modulom (ADR-0017).
 
 > **Vývojové míľniky (zlúčené do tohto vydania):** `pre-alpha` (kostra platformy, Clean
 > Architecture + hostitelia) → `alpha` (crypto-agilita / PQC) → `rc` (MCP, mobil API, audit)

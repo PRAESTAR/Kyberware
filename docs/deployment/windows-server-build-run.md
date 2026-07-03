@@ -280,12 +280,14 @@ Očakávaná odpoveď:
 # Admin konfigurácia (citlivé hodnoty sú maskované)
 Invoke-RestMethod http://localhost:5000/api/admin/configuration
 
-# Ak beží aj API (port 5001)
-Invoke-RestMethod http://localhost:5001/api/health
+# Ak beží aj API (port 5001) — verejné endpointy sú verzované pod /api/v1
+Invoke-RestMethod http://localhost:5001/api/v1/health
 ```
 
-A nakoniec otvor v prehliadači **`http://<adresa-servera>:5000/`** — mala by sa načítať
-SPA (úvodná stránka „Kyberware" a v menu „Konfigurácia").
+!!! note "Core 1.0.0 je headless — prehliadač ukáže prázdnu stránku"
+    Koreň (`http://<adresa-servera>:5000/`) zámerne vracia **prázdne HTTP 200** — SPA admin UI
+    sa v Core verzii ešte neservuje (zapne sa v ďalšej verzii; WASM bundle je už súčasťou
+    publish artefaktov). Beh systému overuješ cez health endpointy vyššie.
 
 ---
 

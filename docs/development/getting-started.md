@@ -80,7 +80,9 @@ dotnet run --project src/Kyberware.Web
 dotnet run --project src/Kyberware.Api
 ```
 
-Otvor v prehliadači URL z konzoly (napr. `https://localhost:7114`). Prvý request stiahne WASM bundle, ďalšie navigácie sú klientske.
+!!! note "Core 1.0.0 je headless"
+    Koreň webu zámerne vracia **prázdne HTTP 200** — SPA admin UI sa v Core verzii ešte neservuje
+    (zapne sa v ďalšej verzii). Beh overíš cez `GET /api/admin/health` (Web) a `GET /api/v1/health` (Api).
 
 ## Lokálne DB
 

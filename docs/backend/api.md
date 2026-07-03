@@ -48,7 +48,7 @@ V dev móde je dostupný na `/openapi/v1.json` (default cesta z `Microsoft.AspNe
 
 | Metóda | Cesta | Popis |
 | --- | --- | --- |
-| `GET` | `/api/health` | Liveness check, vráti verziu a UTC čas |
+| `GET` | `/api/v1/health` | Liveness check, vráti verziu (SemVer) a UTC čas |
 
 Pribudnú integračné endpointy ako `/api/integrations/{id}/messages`, `/api/webhooks/{partner}` a podobne.
 
