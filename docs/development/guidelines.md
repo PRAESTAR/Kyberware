@@ -76,6 +76,14 @@ dotazovaný stĺpec · žiadne N+1 (projekcie) · DbContext pooling + NoTracking
 ([ADR-0015](../architecture/decisions/0015-ef-core-performance-baseline.md)) — pri
 load-modify-save `.AsTracking()`.
 
+## 🤖 Vibecoding — práca s AI agentmi
+
+- Záväzné inštrukcie pre AI žijú v koreňovom **`CLAUDE.md`** (zrkadlí túto stránku) a v **`.claude/`**:
+  zdieľané `settings.json` (permissions pre build/test príkazy) a **projektové skills** —
+  `/release` (release runbook) a `/novy-modul` (modul podľa [ADR-0017](../architecture/decisions/0017-module-versioning.md)).
+- `.claude/settings.local.json` je osobný a **gitignored** — necommitovať.
+- Pri zmene doktríny aktualizuj **túto stránku aj `CLAUDE.md`** (človek aj AI musia čítať to isté).
+
 ## 🚫 Čo sa nerobí nikdy
 
 - Merge bez `OVERALL: OK`; umlčanie advisory cez `NuGetAuditSuppress`, keď existuje fix.

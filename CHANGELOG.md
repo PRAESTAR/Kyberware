@@ -143,6 +143,10 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - **Guidelines pre vývoj** ([`development/guidelines.md`](docs/development/guidelines.md)) —
   záväzný one-pager pre každého codera: DoD checklist, povinné unit testy, verziovanie,
   bezpečnostné a škálovacie minimá, čo sa nerobí nikdy.
+- **`.claude/` — vibecoding setup** — zdieľané inštrukcie pre AI agentov sa commitujú:
+  `settings.json` (permissions pre build/test príkazy) + projektové **skills** `/release`
+  (release runbook) a `/novy-modul` (modul podľa ADR-0017); osobný `settings.local.json`
+  ostáva gitignored. Hlavný záväzný súbor je koreňový `CLAUDE.md`.
 - **Git-flow** (master/develop + feature/release/hotfix), Conventional Commits.
 
 > **Vývojové míľniky (zlúčené do tohto vydania):** `pre-alpha` (kostra platformy, Clean
