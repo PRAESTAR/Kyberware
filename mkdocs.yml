@@ -158,6 +158,7 @@ nav:
           - architecture/decisions/0014-mcp-master-control-program.md
           - architecture/decisions/0015-ef-core-performance-baseline.md
           - architecture/decisions/0016-api-versioning-mobile.md
+          - architecture/decisions/0017-module-versioning.md
   - Frontend:
       - frontend/overview.md
       - Routing: frontend/routing.md

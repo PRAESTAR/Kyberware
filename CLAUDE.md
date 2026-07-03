@@ -95,6 +95,8 @@ Systém **nesmie byť ľahko zraniteľný**. Pri každej zmene s bezpečnostným
 - Verzia sa **bumpuje iba v `release/` alebo `hotfix/` vetve** (Git-flow, viď nižšie) —
   inde ju **nemeň** bez výslovného pokynu.
 - `version.json` drží aj `sourceCommit` (pôvod snapshotu) — prepisuje sa pri každej verzii.
+- **Moduly majú vlastné SemVer** nezávislé od platformy + kompatibilitný kontrakt s jadrom
+  (ADR-0017); jadro per-projekt verzie **nemá**. Register `Modules` sa implementuje s prvým modulom.
 
 ## 🌿 Vetvy a release — Git-flow
 

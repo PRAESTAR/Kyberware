@@ -133,8 +133,12 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   kompletný od-nuly návod: [`deployment/windows-server-build-run.md`](docs/deployment/windows-server-build-run.md).
 
 ### Dokumentácia a workflow
-- Komplexná dokumentácia cez **MkDocs Material**; ADR-0001 – ADR-0016 + architektonické diagramy
+- Komplexná dokumentácia cez **MkDocs Material**; ADR-0001 – ADR-0017 + architektonické diagramy
   (Mermaid: systémový kontext + MCP votkanie / tok obrany).
+- **Doktrína verziovania** ([ADR-0017](docs/architecture/decisions/0017-module-versioning.md)) —
+  platforma má jedno SemVer; **každý budúci modul má vlastné SemVer** + kompatibilitný kontrakt
+  s jadrom (register `Modules` v DB + `/api/admin/modules` sa implementuje s prvým modulom);
+  interné dimenzie: schéma DB (`SchemaVersion`), API kontrakt (`/api/v1`), CBOM.
 - **Git-flow** (master/develop + feature/release/hotfix), Conventional Commits.
 
 > **Vývojové míľniky (zlúčené do tohto vydania):** `pre-alpha` (kostra platformy, Clean
