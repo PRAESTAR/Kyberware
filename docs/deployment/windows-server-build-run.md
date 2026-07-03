@@ -25,7 +25,7 @@ Kyberware sa skladá z dvoch samostatne spustiteľných častí:
 
 | Časť | Čo robí | Default HTTP port (dev) |
 | --- | --- | --- |
-| **`Kyberware.Web`** | Hostí Blazor WASM SPA (admin UI) + admin API | `5157` |
+| **`Kyberware.Web`** | Hostí Blazor WASM SPA (admin UI) + admin API | `1337` |
 | **`Kyberware.Api`** | REST API pre externé integrácie | `5084` |
 
 Pre základné otestovanie stačí spustiť **`Kyberware.Web`** — to je hlavné používateľské rozhranie.

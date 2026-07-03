@@ -64,6 +64,12 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - **Health endpointy hlásia čisté SemVer** z `BuildInfo` (`/api/admin/health`, `/api/v1/health`) —
   predtým 4-miestna assembly verzia (`1.0.0.0`), ktorá strácala pred-vydaniové suffixy.
   Nález zo živého smoke testu publish artefaktov.
+- **Opravené 500 na diagnostike v Development** — `/api/admin/{info,configuration,mcp}` padali
+  pri vypnutej auth (authorization metadáta bez `UseAuthorization` middleware). Gate sa teraz
+  aplikuje **na úrovni skupiny v hostiteľovi**: za loginom keď auth beží; v Development bez auth
+  anonymne; v produkcii bez auth sa nemapujú (fallback bez dát). Kryté novými **audit testami
+  proti reálnemu hostiteľovi** (`WebApplicationFactory`, 6 testov — presne tento typ testu chýbal).
+  Nález zo živého testu dev serverov.
 - **Všetky NuGet závislosti na najnovších verziách** (stav k 2026-07-02):
   - patch/minor: `Microsoft.AspNetCore.*`, `Microsoft.Extensions.*`, `Microsoft.EntityFrameworkCore*`
     (→ `10.0.9`), `Microsoft.Identity.Web` (→ `4.11.0`), `Serilog` (→ `4.3.1`), `Serilog.Sinks.Console`
