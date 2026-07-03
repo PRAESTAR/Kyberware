@@ -108,6 +108,7 @@ Hostiteľ `Kyberware.Api` vystavuje minimal-API pod `/api/v1/admin`:
 | `GET` | `/api/v1/admin/info` | Verzia, build, prostredie, stav SSO |
 | `GET` | `/api/v1/admin/configuration` | Efektívna konfigurácia s maskovanými citlivými hodnotami |
 | `GET` | `/api/v1/admin/mcp` | Stav MCP — režim, počítadlá, posledné signály |
+| `GET` | `/api/v1/admin/users` | Stránkovaný zoznam používateľov (PII — len administrácia, ADR-0018) |
 
 Skupina `/api/v1/admin/*` sa mapuje za loginom keď je auth zapnutá, v Development anonymne, v produkcii bez auth vôbec (404).
 

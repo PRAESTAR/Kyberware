@@ -20,7 +20,7 @@ public sealed class SystemInfoConfiguration : IEntityTypeConfiguration<SystemInf
         {
             Id = 1,
             AppVersion = "1.0.0",
-            SchemaVersion = "1",
+            SchemaVersion = "2",
             InstalledAtUtc = SeedData.Timestamp,
             UpdatedAtUtc = null,
         });

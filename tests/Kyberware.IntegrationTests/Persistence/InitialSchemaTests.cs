@@ -32,7 +32,7 @@ public sealed class InitialSchemaTests
 
         var tables = ctx.GetService<IDesignTimeModel>().Model.GetEntityTypes().Select(e => e.GetTableName()).ToList();
 
-        tables.Should().Contain(["SystemInfo", "Settings", "Languages", "LocalizedTexts"]);
+        tables.Should().Contain(["SystemInfo", "Settings", "Languages", "LocalizedTexts", "Users"]);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class InitialSchemaTests
 
         seed["Id"].Should().Be(1);
         seed["AppVersion"].Should().Be("1.0.0");
-        seed["SchemaVersion"].Should().Be("1");
+        seed["SchemaVersion"].Should().Be("2", "migrácia AddUsers zvýšila verziu schémy");
     }
 
     [Fact]
