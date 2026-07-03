@@ -138,7 +138,11 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - **Doktrína verziovania** ([ADR-0017](docs/architecture/decisions/0017-module-versioning.md)) —
   platforma má jedno SemVer; **každý budúci modul má vlastné SemVer** + kompatibilitný kontrakt
   s jadrom (register `Modules` v DB + `/api/admin/modules` sa implementuje s prvým modulom);
-  interné dimenzie: schéma DB (`SchemaVersion`), API kontrakt (`/api/v1`), CBOM.
+  interné dimenzie: schéma DB (`SchemaVersion`), API kontrakt (`/api/v1`), CBOM. Verzie appka
+  **reportuje sama** (`/api/admin/info`, DB `SystemInfo`) — neudržiavajú sa ručne v configu.
+- **Guidelines pre vývoj** ([`development/guidelines.md`](docs/development/guidelines.md)) —
+  záväzný one-pager pre každého codera: DoD checklist, povinné unit testy, verziovanie,
+  bezpečnostné a škálovacie minimá, čo sa nerobí nikdy.
 - **Git-flow** (master/develop + feature/release/hotfix), Conventional Commits.
 
 > **Vývojové míľniky (zlúčené do tohto vydania):** `pre-alpha` (kostra platformy, Clean

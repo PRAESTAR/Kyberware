@@ -188,6 +188,7 @@ nav:
       - Publish: deployment/publish.md
   - Vývoj:
       - development/getting-started.md
+      - Guidelines (záväzné): development/guidelines.md
       - Konvencie: development/conventions.md
       - Testovanie: development/testing.md
       - Performance benchmarky: development/benchmarks.md

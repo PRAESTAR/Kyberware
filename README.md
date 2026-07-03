@@ -160,6 +160,27 @@ Pravidlá:
 
 Detaily: [`docs/development/git-workflow.md`](docs/development/git-workflow.md).
 
+## Verziovanie
+
+Doktrína ([ADR-0017](docs/architecture/decisions/0017-module-versioning.md)): **verziuj podľa
+životného cyklu** — platforma má **jedno SemVer** pre celý produkt, **každý modul má vlastné
+SemVer** + kompatibilitný kontrakt s jadrom (`Min/MaxCoreVersion`).
+
+| Dimenzia | Kde | Kedy sa bumpuje |
+| --- | --- | --- |
+| Platforma (jadro) | `Directory.Build.props` → `version.json`, DB `SystemInfo.AppVersion` | len `release/`/`hotfix/` vetva |
+| Modul (budúce) | vlastné SemVer + DB register `Modules` | release daného modulu |
+| Schéma DB | DB `SystemInfo.SchemaVersion` (modul: `Modules.SchemaVersion`) | s EF migráciou |
+| API kontrakt | URL `/api/v1` | len breaking zmena |
+| Kryptografia | [CBOM](docs/reference/cbom.md) | zmena algoritmov (config-driven) |
+
+**Čo appka aktuálne v sebe má, reportuje sama** (verzie sa neudržiavajú ručne v configu):
+`GET /api/admin/info` (verzia, commit, build), `GET /api/admin/health`, DB `SystemInfo`;
+s prvým modulom pribudne `GET /api/admin/modules` — agregovaný zoznam modulov a ich verzií.
+
+> 📐 **Záväzné pravidlá pre každého codera** (DoD, testy, bezpečnosť, verziovanie):
+> [`docs/development/guidelines.md`](docs/development/guidelines.md)
+
 ## Dokumentácia
 
 Komplexná projektová dokumentácia (architektúra, ADR, integrácie, deployment, know-how) je v `docs/` a generuje sa cez **MkDocs Material**.
