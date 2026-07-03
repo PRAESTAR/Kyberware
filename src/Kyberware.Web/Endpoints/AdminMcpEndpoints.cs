@@ -4,7 +4,8 @@ namespace Kyberware.Web.Endpoints;
 
 /// <summary>
 /// Admin endpoint pre stav MCP (dashboard dáta, fáza F5) — režim, počítadlá a posledné signály
-/// (**bez PII**). Vyžaduje prihlásenie; mapuje sa len za loginom alebo v Development (viď <c>Program.cs</c>).
+/// (**bez PII**). Prístup riadi hostiteľ na úrovni skupiny (<c>Program.cs</c>): za loginom keď je
+/// auth zapnutá; v Development bez auth anonymne; v produkcii bez auth sa nemapuje.
 /// Vizuálny dashboard pribudne so SPA; toto je dátový endpoint.
 /// </summary>
 public static class AdminMcpEndpoints
@@ -23,9 +24,8 @@ public static class AdminMcpEndpoints
                 recent = snapshot.Recent,
             });
         })
-        .RequireAuthorization()
         .WithName("GetMcpStatus")
-        .WithDescription("Stav MCP — režim, počítadlá a posledné signály (bez PII). Vyžaduje prihlásenie.");
+        .WithDescription("Stav MCP — režim, počítadlá a posledné signály (bez PII).");
 
         return app;
     }

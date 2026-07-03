@@ -102,7 +102,7 @@ namespace Kyberware.Infrastructure.Persistence.Sql.Migrations
             migrationBuilder.InsertData(
                 table: "SystemInfo",
                 columns: new[] { "Id", "AppVersion", "InstalledAtUtc", "SchemaVersion", "UpdatedAtUtc" },
-                values: new object[] { 1, "1.0.0-rc.1", new DateTimeOffset(new DateTime(2026, 6, 24, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "1", null });
+                values: new object[] { 1, "1.0.0", new DateTimeOffset(new DateTime(2026, 6, 24, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "1", null });
 
             migrationBuilder.InsertData(
                 table: "LocalizedTexts",

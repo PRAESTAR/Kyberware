@@ -1,0 +1,40 @@
+// Šablóna pre lokálne tajomstvá Kyberware.
+//
+// Postup:
+//   1) Skopíruj tento súbor do "kyberware.Local.json" (ten istý adresár "config/").
+//   2) Doplň reálne hodnoty za "kyberware.Local.json" — ten je v .gitignore a NIKDY sa necommituje.
+//   3) Uveď len kľúče, ktoré naozaj potrebuješ prepísať — konfigurácia sa vrství nad
+//      "kyberware.json" (a "kyberware.{Environment}.json"), takže netreba kopírovať všetko.
+//
+// Toto je len vzor s placeholder hodnotami — nie sú to reálne tajomstvá.
+{
+  "Database": {
+    "SqlServer": {
+      // Produkčný connection string (ak nepoužívaš Trusted_Connection z kyberware.json).
+      "ConnectionString": "Server=TVOJ_SQL_HOST;Database=Kyberware;User Id=kyberware_app;Password=REPLACE_ME;TrustServerCertificate=True;Encrypt=True"
+    },
+    "Mongo": {
+      "ConnectionString": "mongodb://REPLACE_USER:REPLACE_PASSWORD@TVOJ_MONGO_HOST:27017"
+    }
+  },
+
+  // Microsoft Entra SSO — potrebné len ak zapínaš Authentication:Enabled = true.
+  // Postup registrácie: docs/development/sso-microsoft-entra.md
+  "Authentication": {
+    "MicrosoftEntra": {
+      "TenantId": "REPLACE_WITH_ENTRA_TENANT_ID",
+      "ClientId": "REPLACE_WITH_ENTRA_CLIENT_ID",
+      "ClientSecret": "REPLACE_WITH_ENTRA_CLIENT_SECRET"
+    }
+  },
+
+  // MCP control plane — master heslo (mimo SSO). Prázdny verifier = control plane vypnutý.
+  // Vygenerovanie verifiera (jednorazovo, docs/architecture/mcp.md):
+  //   var verifier = new Argon2idPasswordHasher().Hash("zvolené-master-heslo");
+  //   // -> "$argon2id$v=19$m=65536,t=3,p=1$...": vlož sem
+  "Mcp": {
+    "Control": {
+      "Verifier": "REPLACE_WITH_ARGON2ID_VERIFIER"
+    }
+  }
+}

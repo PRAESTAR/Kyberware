@@ -5,8 +5,9 @@ namespace Kyberware.Web.Endpoints;
 
 /// <summary>
 /// Admin endpoint s verziou, buildom a základným runtime info o aplikácii. Odhaľuje commit,
-/// prostredie a stav auth → **vyžaduje prihlásenie** a mapuje sa iba keď je zapnutá auth alebo
-/// v Development (viď <c>Program.cs</c>). Pre verejnú liveness slúži <c>/api/admin/health</c>.
+/// prostredie a stav auth → prístup riadi hostiteľ na úrovni skupiny (<c>Program.cs</c>):
+/// za loginom keď je auth zapnutá; v Development bez auth anonymne; v produkcii bez auth
+/// sa nemapuje. Pre verejnú liveness slúži <c>/api/admin/health</c>.
 /// </summary>
 public static class AdminInfoEndpoints
 {
@@ -28,7 +29,6 @@ public static class AdminInfoEndpoints
                 AuthenticationEnabled: configuration.GetValue<bool>("Authentication:Enabled"),
                 ServerTimeUtc: DateTimeOffset.UtcNow));
         })
-        .RequireAuthorization()
         .WithTags("admin", "info")
         .WithName("GetApplicationInfo")
         .WithDescription("Vráti verziu, build a základné info o aplikácii. Vyžaduje prihlásenie.");

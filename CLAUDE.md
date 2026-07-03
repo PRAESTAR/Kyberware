@@ -91,10 +91,12 @@ Systém **nesmie byť ľahko zraniteľný**. Pri každej zmene s bezpečnostným
 
 - Verzia je **čisté SemVer** (`Directory.Build.props` → `<Version>` aj `version.json`).
   Stabilné releasy sú čisté SemVer (`1.0.0`); **pred-vydania majú SemVer suffix**
-  (`-pre-alpha`, `-beta`, `-rc`) — **žiadne samostatné pole „channel"**. Aktuálne `1.0.0-rc.1`.
+  (`-pre-alpha`, `-beta`, `-rc`) — **žiadne samostatné pole „channel"**. Aktuálne `1.0.0`.
 - Verzia sa **bumpuje iba v `release/` alebo `hotfix/` vetve** (Git-flow, viď nižšie) —
   inde ju **nemeň** bez výslovného pokynu.
 - `version.json` drží aj `sourceCommit` (pôvod snapshotu) — prepisuje sa pri každej verzii.
+- **Moduly majú vlastné SemVer** nezávislé od platformy + kompatibilitný kontrakt s jadrom
+  (ADR-0017); jadro per-projekt verzie **nemá**. Register `Modules` sa implementuje s prvým modulom.
 
 ## 🌿 Vetvy a release — Git-flow
 
@@ -122,6 +124,16 @@ Branch model je **Git-flow**. Detaily: [`docs/development/git-workflow.md`](docs
 - Veľké rozhodnutia → **ADR** (`docs/architecture/decisions/`, + index + `mkdocs.yml` nav).
 - PowerShell skripty píš **ASCII-only** a XML čítaj cez `XmlDocument.Load()` (Windows PowerShell 5.1
   aj PowerShell 7 musia fungovať rovnako).
+
+## 🤖 `.claude/` — zdieľané inštrukcie pre AI (vibecoding)
+
+- **Tento súbor (`CLAUDE.md`) je hlavný a záväzný**; `.claude/` ho dopĺňa nástrojmi:
+  - `.claude/settings.json` — zdieľané permissions pre bežné dev príkazy (build/test/docs) — commituje sa;
+  - `.claude/skills/` — projektové skills/runbooky: **`/release`** (release postup + bump verzie)
+    a **`/novy-modul`** (modul podľa ADR-0017); pri týchto úlohách ich použi;
+  - `.claude/settings.local.json` — osobný lokálny stav, **gitignored** (necommitovať).
+- Ľudský ekvivalent pravidiel: [`docs/development/guidelines.md`](docs/development/guidelines.md) —
+  pri zmene doktríny aktualizuj **oba** (CLAUDE.md aj guidelines).
 
 ## Build & test (rýchla referencia)
 

@@ -25,7 +25,7 @@ Kyberware sa skladá z dvoch samostatne spustiteľných častí:
 
 | Časť | Čo robí | Default HTTP port (dev) |
 | --- | --- | --- |
-| **`Kyberware.Web`** | Hostí Blazor WASM SPA (admin UI) + admin API | `5157` |
+| **`Kyberware.Web`** | Hostí Blazor WASM SPA (admin UI) + admin API | `1337` |
 | **`Kyberware.Api`** | REST API pre externé integrácie | `5084` |
 
 Pre základné otestovanie stačí spustiť **`Kyberware.Web`** — to je hlavné používateľské rozhranie.
@@ -103,7 +103,7 @@ Naklonuj repozitár (privátny — pri výzve zadaj GitHub login / Personal Acce
 cd C:\
 git clone https://github.com/PRAESTAR/Kyberware.git
 cd C:\Kyberware
-git checkout develop      # alebo master / konkrétny tag, napr. 1.0.0-rc.1
+git checkout develop      # alebo master / konkrétny tag, napr. 1.0.0
 ```
 
 ### Možnosť B — Bez Gitu (skopírovanie)
@@ -172,7 +172,8 @@ Hlavné kľúče (`config/kyberware.json`):
 !!! note "Citlivé hodnoty"
     Heslá a reálne connection stringy daj do **environment variables** alebo do
     **`config/kyberware.Local.json`** (gitom ignorované). Override cez ENV premennú:
-    `Database__SqlServer__ConnectionString=...` (nested kľúče oddeľuje `__`).
+    `Database__SqlServer__ConnectionString=...` (nested kľúče oddeľuje `__`). Šablónu s ukážkovými
+    kľúčmi nájdeš v [`config/kyberware.Local.json.example`](https://github.com/PRAESTAR/Kyberware/blob/develop/config/kyberware.Local.json.example).
 
 !!! tip "Verziu a build nasadenia zistíš cez `GET /api/admin/info`"
     Vráti verziu, git commit a čas buildu — užitočné na overenie, čo presne beží.
@@ -270,7 +271,7 @@ Invoke-RestMethod http://localhost:5000/api/admin/health
 Očakávaná odpoveď:
 
 ```json
-{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0-rc.1", "utcNow": "..." }
+{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0", "utcNow": "..." }
 ```
 
 Ďalšie kontroly:
@@ -279,12 +280,14 @@ Očakávaná odpoveď:
 # Admin konfigurácia (citlivé hodnoty sú maskované)
 Invoke-RestMethod http://localhost:5000/api/admin/configuration
 
-# Ak beží aj API (port 5001)
-Invoke-RestMethod http://localhost:5001/api/health
+# Ak beží aj API (port 5001) — verejné endpointy sú verzované pod /api/v1
+Invoke-RestMethod http://localhost:5001/api/v1/health
 ```
 
-A nakoniec otvor v prehliadači **`http://<adresa-servera>:5000/`** — mala by sa načítať
-SPA (úvodná stránka „Kyberware" a v menu „Konfigurácia").
+!!! note "Core 1.0.0 je headless — prehliadač ukáže prázdnu stránku"
+    Koreň (`http://<adresa-servera>:5000/`) zámerne vracia **prázdne HTTP 200** — SPA admin UI
+    sa v Core verzii ešte neservuje (zapne sa v ďalšej verzii; WASM bundle je už súčasťou
+    publish artefaktov). Beh systému overuješ cez health endpointy vyššie.
 
 ---
 

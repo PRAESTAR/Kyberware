@@ -1,6 +1,6 @@
 # Prvá inštalácia (rýchly štart)
 
-Najkratšia cesta od čistého stroja k **bežiacemu Kyberware `1.0.0-rc.1`**. Cieľ: za pár minút
+Najkratšia cesta od čistého stroja k **bežiacemu Kyberware `1.0.0`**. Cieľ: za pár minút
 overiť, že systém naštartuje a odpovedá. Databázy **nie sú** potrebné na prvé spustenie
 (pripojenie je lazy). Všetky príkazy sú v **PowerShell**.
 
@@ -32,7 +32,7 @@ dotnet --version
 cd C:\
 git clone https://github.com/PRAESTAR/Kyberware.git
 cd C:\Kyberware
-git checkout 1.0.0-rc.1     # alebo develop pre najnovšie
+git checkout 1.0.0          # alebo develop pre najnovšie
 ```
 
 (Bez Gitu: na GitHube **Code → Download ZIP**, rozbaľ do `C:\Kyberware`.)
@@ -50,7 +50,9 @@ Očakávaný výsledok: **`Build succeeded. 0 Error(s)`**.
 
 Na **prvé spustenie netreba nič meniť** — appka naštartuje aj bez databáz. Reálne hodnoty
 (SQL/Mongo connection stringy) sú v `config/kyberware.json`; **tajomstvá** daj do
-`config/kyberware.Local.json` (ignorované gitom) alebo do ENV — **nikdy do gitu**.
+`config/kyberware.Local.json` (ignorované gitom) alebo do ENV — **nikdy do gitu**. Šablónu s
+ukážkovými kľúčmi nájdeš v [`config/kyberware.Local.json.example`](https://github.com/PRAESTAR/Kyberware/blob/develop/config/kyberware.Local.json.example)
+— skopíruj ju a doplň reálne hodnoty.
 
 !!! warning "SSO a MCP control plane sú defaultne bezpečné"
     `Authentication:Enabled = false` (web beží anonymne) a MCP je v režime `Passive`
@@ -77,10 +79,12 @@ Invoke-RestMethod http://localhost:5000/api/admin/health
 Očakávaná odpoveď:
 
 ```json
-{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0-rc.1", "utcNow": "..." }
+{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0", "utcNow": "..." }
 ```
 
-A v prehliadači otvor **`http://<adresa-servera>:5000/`** — načíta sa SPA (úvodná stránka „Kyberware").
+!!! note "Core 1.0.0 je headless — prehliadač ukáže prázdnu stránku"
+    `http://<adresa-servera>:5000/` zámerne vracia **prázdne HTTP 200** — SPA admin UI sa v Core
+    verzii ešte neservuje (zapne sa v ďalšej verzii). Beh overuješ health endpointom vyššie.
 
 ---
 

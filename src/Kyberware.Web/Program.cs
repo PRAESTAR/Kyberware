@@ -93,14 +93,22 @@ adminGroup.MapAdminHealthEndpoints();
 // Control plane MCP — mimo SSO (master heslo), vždy namapované. Vypnutý ak Mcp:Control:Verifier prázdny.
 adminGroup.MapAdminMcpControlEndpoints();
 
-// Diagnostické endpointy (efektívny config + detailné info) odhaľujú citlivé veci (config strom,
-// commit, stav auth) → mapujú sa IBA keď je zapnutá auth (za loginom) alebo v Development.
-// V produkcii s vypnutou auth sa nemapujú, aby anonymný používateľ nedostal config/build dump.
+// Diagnostické endpointy (efektívny config + detailné info + stav MCP) odhaľujú citlivé veci
+// (config strom, commit, stav auth) → mapujú sa IBA keď je zapnutá auth (za loginom) alebo
+// v Development (tam anonymne — lokálny vývoj bez SSO). V produkcii s vypnutou auth sa nemapujú.
 if (authEnabled || app.Environment.IsDevelopment())
 {
-    adminGroup.MapAdminConfigurationEndpoints();
-    adminGroup.MapAdminInfoEndpoints();
-    adminGroup.MapAdminMcpEndpoints();
+    var diagnostics = adminGroup.MapGroup(string.Empty);
+    if (authEnabled)
+    {
+        // Gate sa aplikuje na celú skupinu tu (nie v endpointoch) — endpoint s authorization
+        // metadátami bez UseAuthorization middleware (auth vypnutá) by inak padal na 500.
+        diagnostics.RequireAuthorization();
+    }
+
+    diagnostics.MapAdminConfigurationEndpoints();
+    diagnostics.MapAdminInfoEndpoints();
+    diagnostics.MapAdminMcpEndpoints();
 }
 
 // Pre-alpha: web (okrem /api) zatiaľ nič nezobrazuje — každá iná cesta vráti prázdne HTTP 200.

@@ -6,14 +6,14 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 
 ## [Unreleased]
 
-> Zatiaľ žiadne zmeny nad `1.0.0-rc.1`.
+> Zatiaľ žiadne zmeny nad `1.0.0`.
 
-## [1.0.0-rc.1] - 2026-06-27
+## [1.0.0] - 2026-07-02
 
-> **Core — základný kameň.** Prvé ucelene zostavené vydanie Kyberware: kompletné jadro
-> platformy pripravené na nasadenie na **Windows Server 2019 + IIS**. Release candidate —
-> po posledných úpravách sa premenuje na `1.0.0`. Tento záznam zhŕňa **celú platformu**
-> ako jeden celok (skoršie vývojové snapshoty `1.0.0-pre-alpha` a `1.0.0-alpha` sú doň zlúčené).
+> **Core — základný kameň.** Prvé stabilné vydanie Kyberware: kompletné jadro platformy
+> pripravené na nasadenie na **Windows Server 2019 + IIS**. Tento záznam zhŕňa **celú platformu**
+> ako jeden celok (skoršie vývojové snapshoty `pre-alpha`, `alpha` a `rc` sú doň zlúčené;
+> repozitár začína od nuly touto verziou).
 
 ### Platforma a architektúra
 - **.NET 10** solution `Kyberware.slnx` s **Clean Architecture** (Domain, Application,
@@ -47,6 +47,40 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   anonymné v produkcii; **úplná redakcia** tajomstiev v config dumpe.
 - **Microsoft Entra SSO** ([ADR-0010](docs/architecture/decisions/0010-web-sso-oidc.md)) — interaktívny
   server-side OIDC web-app login pre `Kyberware.Web` (default vypnuté; client secret mimo gitu).
+
+### Bezpečnostný audit a závislosti (hĺbkový audit pred vydaním)
+- **`NuGetAuditMode=all`** explicitne v `Directory.Build.props` — NuGet audit brána kontroluje
+  aj tranzitívne balíčky (nespolieha sa na SDK default). Toto hneď odhalilo skutočnú **High** CVE.
+- **Opravená CVE-2026-49451 / GHSA-v5pm-xwqc-g5wc** (`Microsoft.OpenApi 2.0.0`, stack overflow cez
+  cyklické schema referencie pri parsovaní OpenAPI dokumentu) — bump `Microsoft.AspNetCore.OpenApi`
+  na `10.0.9` + explicitný tranzitívny pin `Microsoft.OpenApi` na `2.9.0` (patchnuté od `2.7.5`).
+- Nová šablóna **`config/kyberware.Local.json.example`** — placeholder kľúče (SQL/Mongo connection
+  string, Entra `ClientSecret`, MCP `Control:Verifier`) pre lokálne tajomstvá; žiadne reálne hodnoty.
+- **CI (`docs.yml`) opravené** — spúšťalo sa na starých názvoch vetiev `main`/`devel`, takže sa
+  v skutočnosti nikdy automaticky nespustilo; teraz beží na `master`/`develop`.
+- **Odstránené mŕtve balíčky**: `Swashbuckle.AspNetCore` (OpenAPI ide natívne cez
+  `Microsoft.AspNetCore.OpenApi`) a `FluentValidation.AspNetCore` (upstream opustený na `11.3.1`,
+  v kóde sa nikde reálne nevolal) — menšia audit/CVE plocha.
+- **Health endpointy hlásia čisté SemVer** z `BuildInfo` (`/api/admin/health`, `/api/v1/health`) —
+  predtým 4-miestna assembly verzia (`1.0.0.0`), ktorá strácala pred-vydaniové suffixy.
+  Nález zo živého smoke testu publish artefaktov.
+- **Opravené 500 na diagnostike v Development** — `/api/admin/{info,configuration,mcp}` padali
+  pri vypnutej auth (authorization metadáta bez `UseAuthorization` middleware). Gate sa teraz
+  aplikuje **na úrovni skupiny v hostiteľovi**: za loginom keď auth beží; v Development bez auth
+  anonymne; v produkcii bez auth sa nemapujú (fallback bez dát). Kryté novými **audit testami
+  proti reálnemu hostiteľovi** (`WebApplicationFactory`, 6 testov — presne tento typ testu chýbal).
+  Nález zo živého testu dev serverov.
+- **Všetky NuGet závislosti na najnovších verziách** (stav k 2026-07-02):
+  - patch/minor: `Microsoft.AspNetCore.*`, `Microsoft.Extensions.*`, `Microsoft.EntityFrameworkCore*`
+    (→ `10.0.9`), `Microsoft.Identity.Web` (→ `4.11.0`), `Serilog` (→ `4.3.1`), `Serilog.Sinks.Console`
+    (→ `6.1.1`), `Polly` (→ `8.7.0`), `Testcontainers.MsSql`/`MongoDb` (→ `4.12.0`),
+    `xunit.runner.visualstudio` (→ `3.1.5`);
+  - major (overené jednotlivo, build + 76/76 testov medzi každou): `FluentValidation` (→ `12.1.1`),
+    `Mapster` (→ `10.0.10`), `Serilog.AspNetCore` (→ `10.0.0`), `Serilog.Settings.Configuration`
+    (→ `10.0.1`), `Serilog.Sinks.File` (→ `7.0.0`), `Microsoft.NET.Test.Sdk` (→ `18.7.0`),
+    `coverlet.collector` (→ `10.0.1`), `BenchmarkDotNet` (→ `0.15.8`, overené aj reálnym behom);
+  - `FluentAssertions` zámerne **ostáva na `7.0.0`** — v8+ vyžaduje komerčnú licenciu (Xceed);
+    okomentované v `Directory.Packages.props`, nech to niekto v budúcnosti nebumpne omylom.
 
 ### Kryptografia — crypto-agilita / post-quantum ready
 - **`Kyberware.Security`** ([ADR-0009](docs/architecture/decisions/0009-post-quantum-readiness.md)):
@@ -108,14 +142,31 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   kompletný od-nuly návod: [`deployment/windows-server-build-run.md`](docs/deployment/windows-server-build-run.md).
 
 ### Dokumentácia a workflow
-- Komplexná dokumentácia cez **MkDocs Material**; ADR-0001 – ADR-0016 + architektonické diagramy
+- Komplexná dokumentácia cez **MkDocs Material**; ADR-0001 – ADR-0017 + architektonické diagramy
   (Mermaid: systémový kontext + MCP votkanie / tok obrany).
+- **Doktrína verziovania** ([ADR-0017](docs/architecture/decisions/0017-module-versioning.md)) —
+  platforma má jedno SemVer; **každý budúci modul má vlastné SemVer** + kompatibilitný kontrakt
+  s jadrom (register `Modules` v DB + `/api/admin/modules` sa implementuje s prvým modulom);
+  interné dimenzie: schéma DB (`SchemaVersion`), API kontrakt (`/api/v1`), CBOM. Verzie appka
+  **reportuje sama** (`/api/admin/info`, DB `SystemInfo`) — neudržiavajú sa ručne v configu.
+- **Guidelines pre vývoj** ([`development/guidelines.md`](docs/development/guidelines.md)) —
+  záväzný one-pager pre každého codera: DoD checklist, povinné unit testy, verziovanie,
+  bezpečnostné a škálovacie minimá, čo sa nerobí nikdy.
+- **`.claude/` — vibecoding setup** — zdieľané inštrukcie pre AI agentov sa commitujú:
+  `settings.json` (permissions pre build/test príkazy) + projektové **skills** `/release`
+  (release runbook) a `/novy-modul` (modul podľa ADR-0017); osobný `settings.local.json`
+  ostáva gitignored. Hlavný záväzný súbor je koreňový `CLAUDE.md`.
 - **Git-flow** (master/develop + feature/release/hotfix), Conventional Commits.
 
-> **Vývojové míľniky (zlúčené do tohto vydania):** [`1.0.0-pre-alpha`] (kostra platformy,
-> Clean Architecture + hostitelia) → [`1.0.0-alpha`] (crypto-agilita / PQC) → `1.0.0-rc.1` (toto vydanie).
+### Známe obmedzenia
+- **Core je headless** — koreň webu zámerne vracia prázdne HTTP 200; **SPA admin UI sa zatiaľ
+  neservuje** (zapne sa v ďalšej verzii cez `UseBlazorFrameworkFiles` + `MapFallbackToFile`).
+  WASM bundle je už súčasťou publish artefaktov; beh sa overuje health endpointmi.
+- Register modulov (`Modules` + `/api/admin/modules`) sa implementuje s prvým modulom (ADR-0017).
 
-[Unreleased]: https://github.com/PRAESTAR/Kyberware/compare/1.0.0-rc.1...HEAD
-[1.0.0-rc.1]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0-rc.1
-[`1.0.0-alpha`]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0-alpha
-[`1.0.0-pre-alpha`]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0-pre-alpha
+> **Vývojové míľniky (zlúčené do tohto vydania):** `pre-alpha` (kostra platformy, Clean
+> Architecture + hostitelia) → `alpha` (crypto-agilita / PQC) → `rc` (MCP, mobil API, audit)
+> → `1.0.0` (toto vydanie; história pred 1.0.0 žila v pôvodnom vývojovom repozitári).
+
+[Unreleased]: https://github.com/PRAESTAR/Kyberware/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/PRAESTAR/Kyberware/releases/tag/1.0.0

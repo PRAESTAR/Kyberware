@@ -135,7 +135,7 @@ Restart-WebAppPool -Name "Kyberware.Api"
 
 ```powershell
 Invoke-RestMethod https://kyberware.example.local/api/admin/health
-Invoke-RestMethod https://api.kyberware.example.local/api/health
+Invoke-RestMethod https://api.kyberware.example.local/api/v1/health
 ```
 
 ### Logy

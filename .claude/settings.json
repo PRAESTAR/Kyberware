@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet restore:*)",
+      "Bash(dotnet build:*)",
+      "Bash(dotnet test:*)",
+      "Bash(dotnet list:*)",
+      "Bash(dotnet nuget why:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git branch:*)",
+      "Bash(git fetch:*)",
+      "Bash(mkdocs build:*)",
+      "PowerShell(dotnet restore:*)",
+      "PowerShell(dotnet build:*)",
+      "PowerShell(dotnet test:*)",
+      "PowerShell(dotnet list:*)",
+      "PowerShell(./scripts/run-tests.ps1:*)",
+      "PowerShell(& ./scripts/run-tests.ps1:*)",
+      "PowerShell(mkdocs build:*)"
+    ],
+    "deny": [
+      "Read(config/kyberware.Local.json)",
+      "Read(.claude/settings.local.json)"
+    ]
+  }
+}
