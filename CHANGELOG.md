@@ -141,6 +141,11 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - Jednoduchý **návod na prvú inštaláciu**: [`deployment/first-install.md`](docs/deployment/first-install.md);
   kompletný od-nuly návod: [`deployment/windows-server-build-run.md`](docs/deployment/windows-server-build-run.md).
 
+### Licencia
+- **Proprietárna licencia** (SK + EN) — Copyright © 2026 **MAGØRS, organisation.**, všetky práva
+  vyhradené; použitie/kopírovanie/distribúcia len s písomným súhlasom. Nahrádza pôvodný MIT text
+  (bol v rozpore so zámerom — MIT by dával každému držiteľovi kópie právo kód používať aj predávať).
+
 ### Dokumentácia a workflow
 - Komplexná dokumentácia cez **MkDocs Material**; ADR-0001 – ADR-0017 + architektonické diagramy
   (Mermaid: systémový kontext + MCP votkanie / tok obrany).
