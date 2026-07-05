@@ -33,6 +33,7 @@ bld/
 project.lock.json
 project.fragment.lock.json
 artifacts/
+BenchmarkDotNet.Artifacts/
 
 # .NET
 *.pidb
@@ -140,8 +141,11 @@ secrets.json
 config/kyberware.Local.json
 kyberware.Local.json
 
-# Claude Code (lokálny stav)
-.claude/
+# Claude Code — zdieľané inštrukcie (.claude/settings.json, .claude/skills/) sa COMMITUJÚ;
+# ignoruje sa len osobný lokálny stav.
+.claude/settings.local.json
+# Výnimka: skill /release nie je build output (pravidlo [Rr]elease/ vyššie by ho ignorovalo).
+!.claude/skills/release/
 
 # MkDocs build output
 site/

@@ -99,7 +99,7 @@ public class HealthEndpointTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task GetHealth_ReturnsOk()
     {
         var client = _factory.CreateClient();
-        var response = await client.GetAsync("/api/health");
+        var response = await client.GetAsync("/api/v1/health");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadAsStringAsync();

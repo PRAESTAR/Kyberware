@@ -151,7 +151,7 @@ tests/
     Obsahuje:
 
     - `Program.cs` — controllers + OpenAPI dokument cez `AddOpenApi`.
-    - `Controllers/HealthController.cs` — `GET /api/health`.
+    - `Controllers/HealthController.cs` — `GET /api/v1/health` (verejné endpointy sú verzované, ADR-0016).
 
 === "tests/Kyberware.UnitTests"
 

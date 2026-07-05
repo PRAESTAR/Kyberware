@@ -1,3 +1,4 @@
+using Kyberware.Shared.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,14 +14,15 @@ namespace Kyberware.Api.Controllers;
 public sealed class HealthController : ControllerBase
 {
     /// <summary>
-    /// Vráti aktuálny stav API a verziu.
+    /// Vráti aktuálny stav API a verziu (čisté SemVer z BuildInfo — assembly verzia je
+    /// 4-miestna a stráca pred-vydaniové suffixy).
     /// </summary>
     [HttpGet]
     public IActionResult Get() => Ok(new
     {
         status = "ok",
         service = "Kyberware.Api",
-        version = typeof(HealthController).Assembly.GetName().Version?.ToString() ?? "0.0.0",
+        version = BuildInfo.Current.Version,
         utcNow = DateTimeOffset.UtcNow,
     });
 }

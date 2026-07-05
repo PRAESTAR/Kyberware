@@ -16,12 +16,14 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <!-- NuGet audit beží a blokuje build (TreatWarningsAsErrors); žiadne advisories nie sú potlačené. -->
     <NuGetAudit>true</NuGetAudit>
+    <!-- Explicitne aj tranzitívne balíčky (nespoliehať sa na SDK default); run-tests.ps1 to duplicitne kryje aj vlastným zoznamom zraniteľných balíčkov (vrátane tranzitívnych). -->
+    <NuGetAuditMode>all</NuGetAuditMode>
     <Deterministic>true</Deterministic>
-    <Company>PRAESTAR</Company>
+    <Company>MAGØRS, organisation.</Company>
     <Product>Kyberware</Product>
-    <Authors>PRAESTAR</Authors>
-    <Copyright>Copyright (c) 2026 PRAESTAR</Copyright>
-    <Version>1.0.0-rc.1</Version>
+    <Authors>MAGØRS, organisation.</Authors>
+    <Copyright>Copyright (c) 2026 MAGØRS, organisation. Všetky práva vyhradené.</Copyright>
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">

@@ -2,7 +2,7 @@
 
 * **Status:** prijaté
 * **Dátum:** 2026-06-22
-* **Autor:** PRAESTAR
+* **Autor:** MAGØRS, organisation.
 
 ## Kontext
 

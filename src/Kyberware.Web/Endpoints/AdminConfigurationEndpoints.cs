@@ -4,8 +4,9 @@ namespace Kyberware.Web.Endpoints;
 
 /// <summary>
 /// Admin endpoint pre prehľad efektívnej konfigurácie aplikácie. Citlivé hodnoty sa **úplne
-/// maskujú** (<see cref="SensitiveValueMasker"/>) a endpoint **vyžaduje prihlásenie**.
-/// Mapuje sa iba keď je zapnutá auth alebo v Development (viď <c>Program.cs</c>).
+/// maskujú** (<see cref="SensitiveValueMasker"/>). Prístup riadi hostiteľ na úrovni skupiny
+/// (<c>Program.cs</c>): za loginom keď je auth zapnutá; v Development bez auth anonymne;
+/// v produkcii bez auth sa nemapuje.
 /// </summary>
 public static class AdminConfigurationEndpoints
 {
@@ -30,9 +31,8 @@ public static class AdminConfigurationEndpoints
 
             return Results.Ok(view);
         })
-        .RequireAuthorization()
         .WithName("GetEffectiveConfiguration")
-        .WithDescription("Vráti efektívnu konfiguráciu s úplne maskovanými citlivými hodnotami. Vyžaduje prihlásenie.");
+        .WithDescription("Vráti efektívnu konfiguráciu s úplne maskovanými citlivými hodnotami.");
 
         return app;
     }

@@ -102,7 +102,7 @@ Hotfix sa merguje do **`master` aj `develop`**, aby sa oprava nestratila.
 - Formát: **holé SemVer bez prefixu** — stabilné `1.0.0`, `1.1.0`, `1.0.1`; **pred-vydania
   so SemVer suffixom** `1.0.0-pre-alpha`, `1.0.0-beta`, `1.0.0-rc.1` (version tag prefix je prázdny).
 - **Žiadne samostatné pole „channel"** — pred-vydanie je súčasť verzie (suffix).
-- Aktuálne sme `1.0.0-rc.1` (viď `version.json`).
+- Aktuálne sme `1.0.0` (viď `version.json`).
 
 ## Conventional commits
 

@@ -78,9 +78,9 @@ graph TD
 
 | Projekt | Port (dev) | Účel |
 | --- | --- | --- |
-| `Kyberware.Web` | 5157 / 7114 | ASP.NET Core hostiteľ — serveruje Blazor WASM + admin minimal-API |
+| `Kyberware.Web` | 1337 / 7114 | ASP.NET Core hostiteľ — serveruje Blazor WASM + admin minimal-API |
 | `Kyberware.Web.Client` | — | Blazor WebAssembly SPA (bundle servuje `Kyberware.Web`) |
-| `Kyberware.Api` | iný | REST API pre externé integračné rozhrania |
+| `Kyberware.Api` | 5084 / 7100 | REST API pre externé integračné rozhrania |
 
 Detail jednotlivých projektov: [Projekty](projects.md).
 

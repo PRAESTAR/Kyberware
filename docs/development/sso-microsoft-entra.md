@@ -31,6 +31,43 @@ Rozhodnutie zachytené v [ADR-0006](../architecture/decisions/0006-microsoft-ent
 | **Vyplnené Entra hodnoty (TenantId, ClientId)** | **chýba — dopĺňa sa pri nasadení** |
 | **`Authentication:Enabled = true`** | **vypnuté úmyselne** |
 
+## Rýchle spojazdnenie — len Web login (~5 minút)
+
+Minimálna cesta k funkčnému Microsoft loginu na `Kyberware.Web` (bez API/SPA registrácií —
+tie doplníš podľa krokov nižšie, keď budú treba):
+
+1. **[entra.microsoft.com](https://entra.microsoft.com)** → *Identity → Applications →
+   App registrations* → **New registration**:
+    - Name: `Kyberware`, Supported account types: **Single tenant**,
+    - Redirect URI: platforma **Web** = `http://localhost:1337/signin-oidc`
+      (dev; HTTP je pre `localhost` povolené. Pre produkciu neskôr pridáš
+      `https://<tvoj-host>/signin-oidc`).
+2. Z **Overview** si skopíruj **Directory (tenant) ID** a **Application (client) ID**.
+3. *Certificates & secrets* → **New client secret** → skopíruj **Value**
+   (zobrazí sa len raz!).
+4. Vytvor **`config/kyberware.Local.json`** (šablóna: `config/kyberware.Local.json.example`):
+
+    ```json
+    {
+      "Authentication": {
+        "Enabled": true,
+        "MicrosoftEntra": {
+          "TenantId": "<Directory (tenant) ID>",
+          "ClientId": "<Application (client) ID>",
+          "ClientSecret": "<Value zo secretu>"
+        }
+      }
+    }
+    ```
+
+5. Spusti Web (`dotnet run --project src/Kyberware.Web`) a otvor `http://localhost:1337/` —
+   presmeruje ťa na **Microsoft login**; po prihlásení sa vrátiš späť (prihlásená session).
+   `GET /api/admin/health` ostáva anonymné (liveness).
+
+!!! danger "Secret nikdy do gitu"
+    `kyberware.Local.json` je gitignored — `ClientSecret` nesmie skončiť v `kyberware.json`
+    ani v žiadnom commitnutom súbore.
+
 ## Krok 1 — App registrations v Entra
 
 Vytvorte tri app registrations (alebo zopakujte podľa počtu prostredí):

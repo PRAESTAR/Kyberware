@@ -2,7 +2,7 @@
 
 * **Status:** prijaté — **F1–F5 + control plane implementované** (jadro, edge seam, rules/baseline/detektor, honeypoty/integrity/dashboard, master heslo mimo SSO + lockdown; Passive default; ML.NET model odložený)
 * **Dátum:** 2026-06-25
-* **Autor:** PRAESTAR
+* **Autor:** MAGØRS, organisation.
 
 ## Kontext
 

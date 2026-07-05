@@ -46,3 +46,4 @@ Aký problém / situáciu riešime?
 | [ADR-0014](0014-mcp-master-control-program.md) | MCP — riadiace bezpečnostné jadro | prijaté (F1–F5) |
 | [ADR-0015](0015-ef-core-performance-baseline.md) | EF Core výkonový základ — pooling + NoTracking | prijaté |
 | [ADR-0016](0016-api-versioning-mobile.md) | Verzovanie API + pripravenosť pre mobil (iOS/Android) | prijaté |
+| [ADR-0017](0017-module-versioning.md) | Verziovanie — platforma, moduly a interné dimenzie | prijaté |
