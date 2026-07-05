@@ -2,7 +2,7 @@
 
 * **Status:** prijaté (doktrína; implementácia registra s prvým modulom)
 * **Dátum:** 2026-07-02
-* **Autor:** PRAESTAR
+* **Autor:** MAGØRS, organisation.
 
 ## Kontext
 

@@ -2,7 +2,7 @@
 
 * **Status:** prijaté (príprava / groundwork)
 * **Dátum:** 2026-06-24
-* **Autor:** PRAESTAR
+* **Autor:** MAGØRS, organisation.
 
 ## Kontext
 

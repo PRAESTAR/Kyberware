@@ -1,11 +1,11 @@
 site_name: Kyberware
 site_description: Dokumentácia integračnej platformy Kyberware (.NET 10, Blazor WASM, MS SQL + MongoDB)
-site_author: PRAESTAR
+site_author: MAGØRS, organisation.
 site_url: https://praestar.github.io/Kyberware/
 repo_url: https://github.com/PRAESTAR/Kyberware
 repo_name: PRAESTAR/Kyberware
 edit_uri: edit/develop/docs/
-copyright: Copyright &copy; 2026 PRAESTAR
+copyright: Copyright &copy; 2026 MAGØRS, organisation. Všetky práva vyhradené.
 
 docs_dir: docs
 site_dir: site

@@ -214,4 +214,5 @@ mkdocs build
 
 ## Licencia
 
-Pozri [LICENSE](LICENSE).
+**Proprietárny softvér** — Copyright © 2026 **MAGØRS, organisation.** Všetky práva vyhradené.
+Použitie, kopírovanie a distribúcia len s predchádzajúcim písomným súhlasom. Detail: [LICENSE](LICENSE).
