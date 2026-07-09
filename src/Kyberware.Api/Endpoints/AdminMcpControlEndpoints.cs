@@ -14,7 +14,10 @@ public static class AdminMcpControlEndpoints
 {
     public static IEndpointRouteBuilder MapAdminMcpControlEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/mcp/control").ExcludeFromDescription();
+        // AllowAnonymous: control plane je zámerne MIMO SSO (break-glass, ADR-0014) — bez toho by
+        // FallbackPolicy (RequireAuthenticatedUser pri zapnutej auth) vyžadovala Entra JWT a strážca
+        // by závisel od stráženého IdP. Vlastný gate je master heslo (Argon2id) v IsAuthorized nižšie.
+        var group = app.MapGroup("/mcp/control").ExcludeFromDescription().AllowAnonymous();
 
         group.MapGet("/status",
             (HttpContext ctx, IOptions<McpOptions> options, IPasswordHasher hasher, IMcpGovernor governor, IMcpControlState state) =>
