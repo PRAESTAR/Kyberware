@@ -19,13 +19,13 @@ public static class AdminUsersEndpoints
     {
         var group = app.MapGroup("/users").WithTags("admin", "users");
 
-        group.MapGet("/", async (KyberwareDbContext db, int page = 1, int pageSize = 25) =>
+        group.MapGet("/", async (KyberwareDbContext db, CancellationToken cancellationToken, int page = 1, int pageSize = 25) =>
         {
             page = Math.Max(1, page);
             pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
 
             var query = db.Users.OrderBy(u => u.DisplayName).ThenBy(u => u.Id);
-            var total = await query.CountAsync();
+            var total = await query.CountAsync(cancellationToken);
             var items = await query
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
@@ -39,27 +39,27 @@ public static class AdminUsersEndpoints
                     u.PreferredTheme.ToString(),
                     u.CreatedAtUtc,
                     u.LastLoginAtUtc))
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return Results.Ok(new PagedResultDto<UserDto>(items, page, pageSize, total));
         })
         .WithName("GetUsers")
         .WithDescription("Stránkovaný zoznam používateľov (PII — len pre administráciu).");
 
-        group.MapPost("/{id:guid}/deactivate", (Guid id, KyberwareDbContext db) =>
-            SetActiveAsync(db, id, isActive: false))
+        group.MapPost("/{id:guid}/deactivate", (Guid id, KyberwareDbContext db, CancellationToken cancellationToken) =>
+            SetActiveAsync(db, id, isActive: false, cancellationToken))
         .WithName("DeactivateUser")
         .WithDescription("Deaktivuje používateľa — pri ďalšom SSO logine bude odmietnutý.");
 
-        group.MapPost("/{id:guid}/activate", (Guid id, KyberwareDbContext db) =>
-            SetActiveAsync(db, id, isActive: true))
+        group.MapPost("/{id:guid}/activate", (Guid id, KyberwareDbContext db, CancellationToken cancellationToken) =>
+            SetActiveAsync(db, id, isActive: true, cancellationToken))
         .WithName("ActivateUser")
         .WithDescription("Znovu aktivuje deaktivovaného používateľa.");
 
-        group.MapDelete("/{id:guid}", async (Guid id, KyberwareDbContext db) =>
+        group.MapDelete("/{id:guid}", async (Guid id, KyberwareDbContext db, CancellationToken cancellationToken) =>
         {
             // GDPR výmaz (právo na vymazanie): tvrdé odstránenie PII záznamu.
-            var deleted = await db.Users.Where(u => u.Id == id).ExecuteDeleteAsync();
+            var deleted = await db.Users.Where(u => u.Id == id).ExecuteDeleteAsync(cancellationToken);
             return deleted > 0 ? Results.NoContent() : Results.NotFound();
         })
         .WithName("DeleteUser")
@@ -68,13 +68,16 @@ public static class AdminUsersEndpoints
         return app;
     }
 
-    private static async Task<IResult> SetActiveAsync(KyberwareDbContext db, Guid id, bool isActive)
+    private static async Task<IResult> SetActiveAsync(
+        KyberwareDbContext db, Guid id, bool isActive, CancellationToken cancellationToken)
     {
         var updated = await db.Users
             .Where(u => u.Id == id)
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(u => u.IsActive, isActive)
-                .SetProperty(u => u.UpdatedAtUtc, DateTimeOffset.UtcNow));
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(u => u.IsActive, isActive)
+                    .SetProperty(u => u.UpdatedAtUtc, DateTimeOffset.UtcNow),
+                cancellationToken);
 
         return updated > 0 ? Results.NoContent() : Results.NotFound();
     }

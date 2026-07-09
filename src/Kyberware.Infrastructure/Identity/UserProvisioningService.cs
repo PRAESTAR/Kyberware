@@ -54,10 +54,23 @@ public sealed class UserProvisioningService : IUserProvisioningService
                 LastLoginAtUtc = now,
             };
             _db.Users.Add(user);
-            await _db.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await _db.SaveChangesAsync(cancellationToken);
 
-            _logger.LogInformation("Používateľ {UserId} založený JIT provisioningom pri prvom SSO logine.", user.Id);
-            return new UserProvisioningResult(user.Id, IsActive: true, WasCreated: true);
+                _logger.LogInformation("Používateľ {UserId} založený JIT provisioningom pri prvom SSO logine.", user.Id);
+                return new UserProvisioningResult(user.Id, IsActive: true, WasCreated: true);
+            }
+            catch (DbUpdateException)
+            {
+                // Súbeh dvoch prvých loginov toho istého používateľa: unique index na EntraObjectId
+                // pustil len jeden insert. Namiesto 500 pokračujeme update vetvou nad záznamom,
+                // ktorý medzitým vložil súbežný request (ak DB reálne padá, SingleAsync to zhodí).
+                _db.ChangeTracker.Clear();
+                user = await _db.Users
+                    .AsTracking()
+                    .SingleAsync(u => u.EntraObjectId == entraObjectId, cancellationToken);
+            }
         }
 
         // Deaktivované konto: nič neaktualizujeme, login odmietne volajúci.
