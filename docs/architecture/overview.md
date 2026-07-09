@@ -9,8 +9,8 @@ infraštruktúry a klientov tak, aby sa dali nezávisle meniť, testovať a nasa
 
 Zatiaľ je to samotný systém **Kyberware** (s [MCP](mcp.md) jadrom vnútri), vedľa **dve databázy**
 (MS SQL + MongoDB, plne interné — nikdy priamo dostupné klientom) a **jeden API hostiteľ**
-(`Kyberware.Api`), ktorému hovoria natívny desktop klient (budúci `Kyberware.Desktop`, MAUI
-Blazor Hybrid), budúca mobilná appka aj externí partneri. Keď pribudnú moduly, dokreslíme ich
+(`Kyberware.Api`), ktorému hovoria natívny desktop klient (`Kyberware.Desktop`, MAUI Blazor
+Hybrid), budúca mobilná appka aj externí partneri. Keď pribudnú moduly, dokreslíme ich
 sem ako súčasti vnútri Kyberware.
 
 ```mermaid

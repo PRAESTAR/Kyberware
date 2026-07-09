@@ -1,9 +1,9 @@
 # Projekty v solution
 
-Solution `Kyberware.slnx` obsahuje 11 projektov organizovaných do `src/` a `tests/`. Od
+Solution `Kyberware.slnx` obsahuje 13 projektov organizovaných do `src/` a `tests/`. Od
 [ADR-0019](decisions/0019-desktop-client-architecture.md) je `Kyberware.Api` **jediný API
 hostiteľ** — `Kyberware.Web` a `Kyberware.Web.Client` (browser Blazor WASM SPA) boli zrušené
-v prospech natívneho desktop klienta (budúci `Kyberware.Desktop`, MAUI Blazor Hybrid).
+v prospech natívneho desktop klienta `Kyberware.Desktop` (MAUI Blazor Hybrid, Windows-first).
 
 ## Mapa adresárov
 
@@ -16,7 +16,9 @@ src/
 ├── Kyberware.Security/        # crypto-agilita (KEM/podpis), post-quantum ready
 ├── Kyberware.Shared/          # Result<T>, AppError, DTO pre API ↔ klientov
 ├── Kyberware.Hosting/         # zdieľaný hardening (security headers, rate limiting)
-└── Kyberware.Api/             # jediný API hostiteľ — verejné aj admin endpointy
+├── Kyberware.Api/             # jediný API hostiteľ — verejné aj admin endpointy
+├── Kyberware.Client/          # platformovo neutrálna klientská logika (HTTP, auth, offline cache)
+└── Kyberware.Desktop/         # natívny klient — MAUI Blazor Hybrid, Windows-first (ADR-0019)
 
 tests/
 ├── Kyberware.UnitTests/
@@ -64,7 +66,7 @@ tests/
 === "Kyberware.Shared"
 
     **SDK:** `Microsoft.NET.Sdk` (class library)
-    **Závislosti:** žiadne (zámerne minimálne — pribalí sa do WASM bundle).
+    **Závislosti:** žiadne (zámerne minimálne — referuje ho aj natívny klient, `Kyberware.Client`/`Kyberware.Desktop`).
 
     Obsahuje:
 
@@ -132,12 +134,48 @@ tests/
     - `ClientCompatibility/ClientCompatibilityMiddlewareExtensions.cs` — kontrola minimálnej
       podporovanej verzie natívneho klienta (ADR-0019 bod 4).
 
+=== "Kyberware.Client"
+
+    **SDK:** `Microsoft.NET.Sdk` (class library, `net10.0` — žiadne MAUI závislosti)
+    **Referuje:** Shared.
+    **NuGet:** Microsoft.Extensions.Http.
+
+    Platformovo neutrálna logika natívneho klienta (ADR-0019) — testovateľná z
+    `Kyberware.UnitTests` bez MAUI workloadu. Obsahuje:
+
+    - `Http/ClientVersionHandler.cs` — `X-Client-Version` hlavička (kompatibilita, ADR-0019 bod 4).
+    - `Http/TokenAttachingHandler.cs` — `Authorization: Bearer`, funguje aj anonymne.
+    - `Auth/IAccessTokenProvider.cs` — abstrakcia tichého získania tokenu (MSAL implementácia je v `Kyberware.Desktop`).
+    - `Api/IKyberwareApiClient.cs` + `KyberwareApiClient.cs` — typovaný HTTP klient (`/api/v1/health`, `/api/v1/admin/info`).
+    - `Configuration/ClientOptions.cs` — lokálna konfigurácia klienta (API adresa, Entra authority/clientId/scopes).
+    - `Setup/SetupWizardService.cs` — validácia inštalačného wizarda (ADR-0019 bod 3), bez I/O.
+    - `Offline/IOfflineCache.cs`, `OfflineAwareApplicationInfoProvider.cs` — cache-aside pre offline-read-only (ADR-0019 bod 5).
+
+=== "Kyberware.Desktop"
+
+    **SDK:** `Microsoft.NET.Sdk.Razor` (`UseMaui=true`), `net10.0-windows10.0.19041.0` (Windows-first, ADR-0019 bod 3)
+    **Referuje:** Client, Shared.
+    **NuGet:** Microsoft.Maui.Controls, Microsoft.AspNetCore.Components.WebView.Maui, Microsoft.Identity.Client (MSAL.NET), LiteDB, System.Security.Cryptography.ProtectedData.
+
+    Natívny MAUI Blazor Hybrid hostiteľ — holý shell (health check, prihlásenie, offline banner),
+    zámerne bez dashboard obrazoviek (dashboard UI sa rieši až vo finálnej verzii 1.0.0). Obsahuje:
+
+    - `MauiProgram.cs` — DI: `ClientOptions`, MSAL public client, HTTP handlery, offline cache.
+    - `Auth/MsalAccessTokenProvider.cs` — public client + PKCE (žiadny secret), silent + interaktívne prihlásenie.
+    - `Configuration/ClientOptionsLoader.cs` — načíta/zapíše lokálnu konfiguráciu (`clientsettings.json` override v `FileSystem.AppDataDirectory`, bundlovaný placeholder ako fallback).
+    - `Offline/LiteDbOfflineCache.cs`, `DpapiKeyProtector.cs` — LiteDB cache šifrovaná heslom chráneným Windows DPAPI.
+    - `Components/Pages/Home.razor` — konektivita/login shell.
+    - `Components/Pages/SetupWizard.razor` — inštalačný wizard (uvítanie → licencia → adresa API servera → dokončenie).
+
+    Detail: [Deployment → Natívny klient (desktop)](../deployment/desktop-client.md).
+
 === "tests/Kyberware.UnitTests"
 
     **NuGet:** xunit, FluentAssertions, NSubstitute.
-    **Referuje:** Application, Domain, Shared.
+    **Referuje:** Application, Client, Core, Domain, Security, Shared.
 
-    Smoke testy pre `Result`/`AppError`. Pribudnú testy use-case-ov ako vznikajú.
+    Smoke testy pre `Result`/`AppError`, MCP, kryptografiu a natívneho klienta
+    (`Client/` — HTTP handlery, offline cache-aside, wizard validácia — bez MAUI workloadu).
 
 === "tests/Kyberware.IntegrationTests"
 

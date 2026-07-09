@@ -30,7 +30,7 @@ nasadení.
 | Konfigurácia `Authentication:Enabled = false` | hotová |
 | **Vyplnené Entra hodnoty (TenantId, ClientId, Audience)** | **chýba — dopĺňa sa pri nasadení** |
 | **`Authentication:Enabled = true`** | **vypnuté úmyselne** |
-| Natívny klient (`Kyberware.Desktop`, MAUI Blazor Hybrid) | zatiaľ nezačaté (samostatná fáza) |
+| Natívny klient (`Kyberware.Desktop`, MAUI Blazor Hybrid) | scaffold + MSAL.NET wiring hotové; potrebuje reálne Entra hodnoty cez inštalačný wizard |
 
 ## Krok 1 — App registrations v Entra
 

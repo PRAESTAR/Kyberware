@@ -1,0 +1,96 @@
+@page "/setup"
+@using Kyberware.Client.Setup
+@using Kyberware.Desktop.Configuration
+@inject NavigationManager Navigation
+
+<h1>Nastavenie Kyberware klienta</h1>
+
+@switch (_step)
+{
+    case WizardStep.Welcome:
+        <p>Vitajte. Tento sprievodca nastaví pripojenie na váš Kyberware server.</p>
+        <button class="kw-btn" @onclick="() => _step = WizardStep.License">Pokračovať</button>
+        break;
+
+    case WizardStep.License:
+        <pre class="kw-license">@_licenseText</pre>
+        <label>
+            <input type="checkbox" @bind="_licenseAccepted" /> Súhlasím s licenčnými podmienkami
+        </label>
+        <div>
+            <button class="kw-btn" @onclick="() => _step = WizardStep.Welcome">Späť</button>
+            <button class="kw-btn" disabled="@(!_licenseAccepted)" @onclick="() => _step = WizardStep.ServerAddress">Pokračovať</button>
+        </div>
+        break;
+
+    case WizardStep.ServerAddress:
+        <p>Zadajte adresu vášho Kyberware API servera a prihlasovacie údaje (Entra):</p>
+        <div>
+            <label>Adresa API servera (napr. https://api.kyberware.example.local)</label>
+            <input @bind="_apiBaseUrl" />
+        </div>
+        <div>
+            <label>Entra authority (napr. https://login.microsoftonline.com/&lt;tenantId&gt;)</label>
+            <input @bind="_authority" />
+        </div>
+        <div>
+            <label>Application (client) ID</label>
+            <input @bind="_clientId" />
+        </div>
+        @if (_error is not null)
+        {
+            <p class="kw-status kw-status--error">@_error</p>
+        }
+        <div>
+            <button class="kw-btn" @onclick="() => _step = WizardStep.License">Späť</button>
+            <button class="kw-btn" @onclick="CompleteAsync">Dokončiť</button>
+        </div>
+        break;
+
+    case WizardStep.Done:
+        <p class="kw-status kw-status--ok">Hotovo — pripojenie je nastavené.</p>
+        break;
+}
+
+@code {
+    private enum WizardStep { Welcome, License, ServerAddress, Done }
+
+    private WizardStep _step = WizardStep.Welcome;
+    private string _licenseText = string.Empty;
+    private bool _licenseAccepted;
+    private string _apiBaseUrl = string.Empty;
+    private string _authority = string.Empty;
+    private string _clientId = string.Empty;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var stream = await FileSystem.OpenAppPackageFileAsync("LICENSE.txt");
+        using var reader = new StreamReader(stream);
+        _licenseText = await reader.ReadToEndAsync();
+    }
+
+    private async Task CompleteAsync()
+    {
+        var result = SetupWizardService.Validate(
+            _licenseAccepted,
+            _apiBaseUrl,
+            _authority,
+            _clientId,
+            ["api://kyberware-api/access_as_user"]);
+
+        if (result.IsFailure)
+        {
+            _error = result.Error!.Message;
+            return;
+        }
+
+        _error = null;
+        await ClientOptionsLoader.SaveOverrideAsync(result.Value!);
+        _step = WizardStep.Done;
+
+        // Reštart appky by aplikoval novú konfiguráciu (DI singletony sú zostavené pri štarte) —
+        // pre prvý scaffold stačí presmerovanie; plné "reštartuj appku" UX doplní inštalačný balík.
+        Navigation.NavigateTo("/", forceLoad: true);
+    }
+}

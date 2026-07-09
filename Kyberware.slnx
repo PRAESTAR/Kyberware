@@ -2,6 +2,8 @@
   <Folder Name="/src/">
     <Project Path="src/Kyberware.Api/Kyberware.Api.csproj" />
     <Project Path="src/Kyberware.Application/Kyberware.Application.csproj" />
+    <Project Path="src/Kyberware.Client/Kyberware.Client.csproj" />
+    <Project Path="src/Kyberware.Desktop/Kyberware.Desktop.csproj" />
     <Project Path="src/Kyberware.Core/Kyberware.Core.csproj" />
     <Project Path="src/Kyberware.Domain/Kyberware.Domain.csproj" />
     <Project Path="src/Kyberware.Hosting/Kyberware.Hosting.csproj" />

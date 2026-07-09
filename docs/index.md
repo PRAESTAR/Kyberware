@@ -24,7 +24,7 @@ hostovaná na **Windows Server 2019 + IIS**.
 
     ---
 
-    API (ASP.NET Core) aj budúci natívny klient (MAUI Blazor Hybrid) v jednom jazyku. Zdieľané DTO medzi klientom a serverom — typesafe end-to-end.
+    API (ASP.NET Core) aj natívny klient `Kyberware.Desktop` (MAUI Blazor Hybrid) v jednom jazyku. Zdieľané DTO medzi klientom a serverom — typesafe end-to-end.
 
 - :material-shield-lock-outline: **Klient bez prehliadača**
 

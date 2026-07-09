@@ -181,6 +181,7 @@ nav:
       - Windows Server (od nuly): deployment/windows-server-build-run.md
       - IIS: deployment/iis.md
       - Publish: deployment/publish.md
+      - Natívny klient (desktop): deployment/desktop-client.md
   - Vývoj:
       - development/getting-started.md
       - Guidelines (záväzné): development/guidelines.md
