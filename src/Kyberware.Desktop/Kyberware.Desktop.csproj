@@ -68,6 +68,9 @@
         <MauiIcon Include="..\..\assets\branding\kyberware.png" Link="Resources\AppIcon\appicon.png" Color="Transparent" />
         <MauiSplashScreen Include="..\..\assets\branding\kyberware.png" Link="Resources\Splash\splash.png" Color="Transparent" BaseSize="256,256" />
 
+        <!-- Malá značková ikona pre vlastný horný panel (TitleBar v App.xaml.cs) — crisp v malej veľkosti. -->
+        <MauiImage Include="..\..\assets\branding\kyberware.png" Link="Resources\Images\titlebar_logo.png" BaseSize="22,22" />
+
         <!-- Custom Fonts -->
         <MauiFont Include="Resources\Fonts\*" />
 
