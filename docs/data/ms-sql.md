@@ -50,6 +50,7 @@ Prvotná inštalácia vytvorí migrácia **`InitialSchema`** (`dotnet ef databas
 | `Settings` | **DB-driven** konfigurácia (key/value) | `Application:Name=Kyberware`, `Localization:DefaultLanguage=sk`, `Analytics:Ga4:Enabled=false`, `Analytics:Ga4:MeasurementId=` |
 | `Languages` | podporované jazyky (PK = BCP-47 kód) | `sk` (default), `en` |
 | `LocalizedTexts` | generické preklady UI textov | `App.Title` → `sk`/`en` |
+| `Users` | používatelia (**PII** — GDPR, ADR-0018); JIT provisioning pri SSO logine | bez seedu |
 
 - **Verzia systému** žije v `SystemInfo` (čitateľná aplikáciou), nezávisle od interného
   `__EFMigrationsHistory`.

@@ -1,3 +1,4 @@
+using Kyberware.Domain.Identity;
 using Kyberware.Domain.Localization;
 using Kyberware.Domain.System;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,9 @@ public class KyberwareDbContext : DbContext
 
     /// <summary>Generické preklady UI textov.</summary>
     public DbSet<LocalizedText> LocalizedTexts => Set<LocalizedText>();
+
+    /// <summary>Používatelia (PII — GDPR); vznikajú JIT provisioningom pri SSO logine.</summary>
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -36,6 +36,21 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   offline-read-only cache (LiteDB šifrovaná heslom chráneným Windows DPAPI, ADR-0019 bod 5).
 - Klient má **vlastnú SemVer verziu** nezávislú od platformy (`0.1.0-pre-alpha`, ADR-0019 bod 4).
 
+> **Správa používateľov** ([ADR-0018](docs/architecture/decisions/0018-user-administration.md)).
+
+### Pridané
+- **Správa používateľov** — tabuľka `Users` (**prvá PII entita**; migrácia `AddUsers`,
+  `SchemaVersion` → 2) s preferenciami UI (jazyk → FK na `Languages`, téma System/Light/Dark).
+  **JIT provisioning** pri Entra logine (identita kotvená na `oid`; Entra je zdroj pravdy pre
+  e-mail/meno; deaktivované konto prístup nedostane). Zatiaľ **každý prihlásený = SuperAdmin**
+  (interný nástroj; roly prídu s externými používateľmi). Admin API
+  `/api/v1/admin/users` (stránkovaný zoznam, aktivácia/deaktivácia, **tvrdý DELETE = GDPR výmaz**).
+
+### Bezpečnosť
+- GDPR povinnosti prvej PII entity splnené (ADR-0011): **RoPA §7.1** (oprávnený záujem, retencia
+  30 dní po deaktivácii), **žiadne PII v logoch** (loguje sa len interné Id), audit testy
+  (gate PII endpointu v produkcii, deaktivované konto, JIT upsert bez duplikátov).
+
 ## [1.0.0] - 2026-07-02
 
 > **Core — základný kameň.** Prvé stabilné vydanie Kyberware: kompletné jadro platformy

@@ -1,4 +1,5 @@
 using Kyberware.Application.Abstractions;
+using Kyberware.Infrastructure.Identity;
 using Kyberware.Infrastructure.Persistence.Mongo;
 using Kyberware.Infrastructure.Persistence.Sql;
 using Kyberware.Infrastructure.Time;
@@ -38,6 +39,9 @@ public static class DependencyInjection
 
         // Čas
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+
+        // Identita — JIT provisioning používateľov pri SSO logine (ADR-0018).
+        services.AddScoped<IUserProvisioningService, UserProvisioningService>();
 
         // HTTP klient s Polly pre externé integrácie (príprava — handlery a klienti sa pridajú podľa integrácií)
         services.AddHttpClient();

@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Kyberware.Application.Abstractions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
@@ -30,6 +32,46 @@ public static class AuthenticationExtensions
             .AddMicrosoftIdentityWebApi(
                 jwtBearerOptions => section.Bind("MicrosoftEntra", jwtBearerOptions),
                 identityOptions => section.Bind("MicrosoftEntra", identityOptions));
+
+        // JIT provisioning (ADR-0018): po validácii JWT tokenu sa lokálny používateľ založí /
+        // aktualizuje podľa stabilného Entra object id. Deaktivované konto prístup nedostane.
+        services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, jwtBearer =>
+        {
+            jwtBearer.Events ??= new JwtBearerEvents();
+            var previousHandler = jwtBearer.Events.OnTokenValidated;
+            jwtBearer.Events.OnTokenValidated = async context =>
+            {
+                if (previousHandler is not null)
+                {
+                    await previousHandler(context);
+                }
+
+                var principal = context.Principal;
+                var objectId = principal?.GetObjectId();
+                if (principal is null || !Guid.TryParse(objectId, out var entraObjectId))
+                {
+                    context.Fail("Token neobsahuje platný object id (oid claim).");
+                    return;
+                }
+
+                var email = principal.GetLoginHint()
+                    ?? principal.FindFirstValue("preferred_username")
+                    ?? principal.FindFirstValue(ClaimTypes.Email)
+                    ?? string.Empty;
+                var displayName = principal.GetDisplayName() ?? email;
+
+                var provisioning = context.HttpContext.RequestServices
+                    .GetRequiredService<IUserProvisioningService>();
+                var result = await provisioning.UpsertOnLoginAsync(
+                    entraObjectId, email, displayName, context.HttpContext.RequestAborted);
+
+                if (!result.IsActive)
+                {
+                    // Žiadne PII v hláške ani v logu — len interné Id (loguje provisioning služba).
+                    context.Fail("Konto je deaktivované.");
+                }
+            };
+        });
 
         services.AddAuthorization(authz =>
         {

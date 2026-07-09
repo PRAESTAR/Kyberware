@@ -70,6 +70,20 @@ Pri každej PII entite musí byť návrh, ako technicky naplniť:
 - Vedieme **RoPA**: aké údaje, účel, právny základ, lehota, príjemcovia, prenosy mimo EÚ.
 - **Procesori** (Google/GA4, Microsoft Entra) → **DPA** (zmluva o spracovaní) + kontrola EÚ lokalizácie/SCC.
 
+### 7.1 RoPA — tabuľka `Users` (prvá PII entita, ADR-0018)
+
+| Položka | Hodnota |
+| --- | --- |
+| Údaje | e-mail (UPN), zobrazované meno, Entra object id, časy loginov, preferencie UI |
+| Účel | riadenie prístupu do interného systému, personalizácia UI (jazyk/téma) |
+| Právny základ | oprávnený záujem prevádzkovateľa (čl. 6 ods. 1 písm. f) — interný IS |
+| Zdroj | Microsoft Entra ID (JIT provisioning pri SSO logine) — Entra je zdroj pravdy |
+| Príjemcovia | len interní administrátori (chránené admin API) |
+| Prenos mimo EÚ | nie (Entra tenant v EÚ; lokálna DB na vlastnom serveri) |
+| Retencia | počas trvania prístupu; po deaktivácii konta výmaz **do 30 dní** |
+| Výmaz | tvrdý delete cez `DELETE /api/admin/users/{id}` (právo na vymazanie) |
+| Zabezpečenie | žiadne PII v logoch (loguje sa len interné Id), prístup za SSO loginom |
+
 ## 8. Bezpečnostný incident (breach)
 
 1. **Detekcia & kontajnment** (odpojiť, zmeniť kľúče/heslá).

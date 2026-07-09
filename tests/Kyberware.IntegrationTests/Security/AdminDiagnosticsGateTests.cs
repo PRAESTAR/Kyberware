@@ -45,6 +45,7 @@ public sealed class AdminDiagnosticsGateTests
     [InlineData("/api/v1/admin/info")]
     [InlineData("/api/v1/admin/configuration")]
     [InlineData("/api/v1/admin/mcp")]
+    [InlineData("/api/v1/admin/users")]
     public async Task Produkcia_bez_auth_diagnostika_sa_nemapuje(string path)
     {
         using var factory = CreateFactory(Environments.Production);
