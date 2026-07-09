@@ -64,7 +64,7 @@ hostovaná na **Windows Server 2019 + IIS**.
 | --- | --- |
 | Ako si naklonovať a spustiť projekt | [Vývoj → Začíname](development/getting-started.md) |
 | Mapa projektov v solution | [Architektúra → Projekty](architecture/projects.md) |
-| Prečo sme zvolili Blazor WASM | [ADR-0002](architecture/decisions/0002-blazor-wasm.md) |
+| Prečo natívny klient namiesto webu | [ADR-0019](architecture/decisions/0019-desktop-client-architecture.md) |
 | Prečo dva typy DB (SQL + Mongo) | [ADR-0004](architecture/decisions/0004-mssql-mongo-dual.md) |
 | Ako pridať novú integráciu | [Integrácie → Pridanie integrácie](integrations/adding-integration.md) |
 | Ako nasadiť na produkciu | [Deployment → IIS](deployment/iis.md) |
@@ -88,7 +88,7 @@ flowchart LR
     Mongo[(MongoDB)]
     External[Externé systémy]
 
-    Client <-. HTTPS / JSON .-> ApiHost
+    Client -. "HTTPS / JSON" .-> ApiHost
     ApiHost --> App
     App --> Domain
     App --> Shared
@@ -96,7 +96,7 @@ flowchart LR
     Infra --> Domain
     Infra --> SQL
     Infra --> Mongo
-    External <-. HTTP .-> ApiHost
+    External -. "HTTP" .-> ApiHost
 ```
 
 Detaily: [Architektúra → Prehľad](architecture/overview.md).
