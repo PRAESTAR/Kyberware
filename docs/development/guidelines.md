@@ -49,11 +49,11 @@ Verzie sa **neudržiavajú ručne v configu** (driftovali by) — appka ich **sa
 
 | Zdroj | Čo ukáže |
 | --- | --- |
-| `GET /api/admin/info` (za loginom) | verzia platformy, git commit, čas buildu, prostredie, stav auth |
-| `GET /api/admin/health` (anonymné) | verzia + liveness |
+| `GET /api/v1/admin/info` (za loginom) | verzia platformy, git commit, čas buildu, prostredie, stav auth |
+| `GET /api/v1/health` (anonymné) | verzia + liveness |
 | DB `SystemInfo` | verzia, ktorá nainštalovala schému + `SchemaVersion` |
-| `GET /api/admin/mcp` (za loginom) | režim a stav bezpečnostného jadra MCP |
-| `GET /api/admin/modules` (príde s prvým modulom) | **agregovaný zoznam všetkých modulov a ich verzií + kompatibilita** |
+| `GET /api/v1/admin/mcp` (za loginom) | režim a stav bezpečnostného jadra MCP |
+| `GET /api/v1/admin/modules` (príde s prvým modulom) | **agregovaný zoznam všetkých modulov a ich verzií + kompatibilita** |
 
 `config/kyberware.json` je na **nastavenia** (čo má appka robiť), nie na verzie (čo appka je).
 

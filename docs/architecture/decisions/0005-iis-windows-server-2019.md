@@ -1,7 +1,14 @@
 # ADR-0005: IIS na Windows Server 2019 ako hostiteľ
 
-* **Status:** prijaté
+* **Status:** čiastočne supersedované [ADR-0019](0019-desktop-client-architecture.md)
 * **Dátum:** 2026-04-29
+
+!!! info "Čiastočne supersedované"
+    Voľba IIS na Windows Server 2019 ako hostiteľa **ostáva platná**. Topológia „dva site-y"
+    (`Kyberware.Web` + `Kyberware.Api`) popísaná nižšie je zrušená —
+    [ADR-0019](0019-desktop-client-architecture.md) zavádza **jedinú IIS aplikáciu**
+    (`Kyberware.Api`), na ktorú sa pripája natívny klient, mobil aj partneri. Aktuálny runbook:
+    [Deployment → IIS](../../deployment/iis.md).
 
 ## Kontext
 

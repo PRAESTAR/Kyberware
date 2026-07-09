@@ -16,19 +16,26 @@
     <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.9" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.9" />
     <PackageVersion Include="Microsoft.Extensions.Http.Polly" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.9" />
   </ItemGroup>
 
-  <ItemGroup Label="Blazor WebAssembly">
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.Authentication.WebAssembly.Msal" Version="10.0.9" />
-  </ItemGroup>
+  <!-- Blazor WebAssembly odstránené 2026-07-05 (ADR-0019): Kyberware.Web/Web.Client zrušené,
+       nahrádza ich natívny MAUI Blazor Hybrid desktop klient (Kyberware.Desktop, budúca fáza). -->
 
   <ItemGroup Label="Microsoft Entra (SSO)">
+    <!-- Len Microsoft.Identity.Web — JwtBearer/OpenIdConnect balíčky odstránené 2026-07-05
+         (ADR-0019), boli priamo referencované len z Kyberware.Web (interaktívny OIDC web-app
+         login, zrušený); AddMicrosoftIdentityWebApi v Kyberware.Api si JwtBearer ťahá tranzitívne. -->
     <PackageVersion Include="Microsoft.Identity.Web" Version="4.11.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.9" />
+    <!-- MSAL.NET — public client + PKCE v Kyberware.Desktop (ADR-0019 bod 2), žiadny client secret. -->
+    <PackageVersion Include="Microsoft.Identity.Client" Version="4.86.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Natívny klient — offline cache (ADR-0019 bod 5)">
+    <!-- LiteDB — pure-managed embedded DB pre lokálnu read-only cache (funguje aj unpackaged). -->
+    <PackageVersion Include="LiteDB" Version="5.0.21" />
+    <!-- DPAPI (Windows) na ochranu šifrovacieho kľúča cache — alternatíva ku Kyberware.Security podľa ADR-0019. -->
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.9" />
   </ItemGroup>
 
   <ItemGroup Label="Entity Framework Core (MS SQL)">

@@ -6,7 +6,35 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 
 ## [Unreleased]
 
-> Zatiaľ žiadne zmeny nad `1.0.0`.
+> **Natívny klient nahrádza browser web UI** ([ADR-0019](docs/architecture/decisions/0019-desktop-client-architecture.md)) — prvá fáza (backbone migrácia).
+
+### Zmenené
+- **`Kyberware.Web` a `Kyberware.Web.Client` zrušené** — celý solution má odteraz **jediný hostiteľ**, `Kyberware.Api`.
+- Admin endpointy (`configuration`, `info`, `mcp`, `mcp/control/*`) presunuté z `Kyberware.Web` do
+  `Kyberware.Api` pod **`/api/v1/admin/*`** — jeden hardenený vstupný bod pre verejné aj admin API.
+- Health check zjednotený na `GET /api/v1/health` (starý `/api/admin/health` z `Kyberware.Web` zaniká).
+- `ApplicationInfoDto` rozšírené o `MinSupportedClientVersion`.
+
+### Pridané
+- **`Client:MinSupportedVersion`** config + middleware — natívny klient posiela svoju verziu
+  v hlavičke `X-Client-Version`; staršia verzia dostane `426 Upgrade Required`.
+
+### Odstránené
+- Blazor WebAssembly SPA a súvisiace balíčky (`Microsoft.AspNetCore.Components.WebAssembly`,
+  `Microsoft.Authentication.WebAssembly.Msal`) z `Directory.Packages.props`.
+
+> **Druhá fáza — natívny klient (scaffold).**
+
+### Pridané
+- **`Kyberware.Client`** (nový projekt, `net10.0`) — platformovo neutrálna logika natívneho
+  klienta: HTTP handlery (`ClientVersionHandler`, `TokenAttachingHandler`), typovaný
+  `IKyberwareApiClient`, `SetupWizardService` (validácia wizarda, ADR-0019 bod 3), offline
+  cache-aside abstrakcia (`IOfflineCache`, `OfflineAwareApplicationInfoProvider`, ADR-0019 bod 5).
+- **`Kyberware.Desktop`** (nový projekt, MAUI Blazor Hybrid, Windows-first) — holý shell bez
+  dashboard UI: health check, prihlásenie cez MSAL.NET (public client + PKCE, ADR-0019 bod 2),
+  inštalačný wizard (uvítanie → licencia → adresa API servera → dokončenie, ADR-0019 bod 3) a
+  offline-read-only cache (LiteDB šifrovaná heslom chráneným Windows DPAPI, ADR-0019 bod 5).
+- Klient má **vlastnú SemVer verziu** nezávislú od platformy (`0.1.0-pre-alpha`, ADR-0019 bod 4).
 
 ## [1.0.0] - 2026-07-02
 

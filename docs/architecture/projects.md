@@ -1,6 +1,9 @@
 # Projekty v solution
 
-Solution `Kyberware.slnx` obsahuje 12 projektov organizovaných do `src/` a `tests/`.
+Solution `Kyberware.slnx` obsahuje 13 projektov organizovaných do `src/` a `tests/`. Od
+[ADR-0019](decisions/0019-desktop-client-architecture.md) je `Kyberware.Api` **jediný API
+hostiteľ** — `Kyberware.Web` a `Kyberware.Web.Client` (browser Blazor WASM SPA) boli zrušené
+v prospech natívneho desktop klienta `Kyberware.Desktop` (MAUI Blazor Hybrid, Windows-first).
 
 ## Mapa adresárov
 
@@ -11,15 +14,16 @@ src/
 ├── Kyberware.Core/            # jadro — MCP (riadiace bezpečnostné jadro), votkané do seamov
 ├── Kyberware.Infrastructure/  # EF Core, MongoDB, čas, integrácie
 ├── Kyberware.Security/        # crypto-agilita (KEM/podpis), post-quantum ready
-├── Kyberware.Shared/          # Result<T>, AppError, DTO pre WASM ↔ API
+├── Kyberware.Shared/          # Result<T>, AppError, DTO pre API ↔ klientov
 ├── Kyberware.Hosting/         # zdieľaný hardening (security headers, rate limiting)
-├── Kyberware.Web/             # ASP.NET Core hostiteľ Blazor WASM + admin API
-├── Kyberware.Web.Client/      # Blazor WebAssembly SPA
-└── Kyberware.Api/             # REST API pre externé integrácie
+├── Kyberware.Api/             # jediný API hostiteľ — verejné aj admin endpointy
+├── Kyberware.Client/          # platformovo neutrálna klientská logika (HTTP, auth, offline cache)
+└── Kyberware.Desktop/         # natívny klient — MAUI Blazor Hybrid, Windows-first (ADR-0019)
 
 tests/
 ├── Kyberware.UnitTests/
-└── Kyberware.IntegrationTests/
+├── Kyberware.IntegrationTests/
+└── Kyberware.Benchmarks/      # BenchmarkDotNet — hot/bezpečnostné cesty (na vyžiadanie)
 ```
 
 ## Zhrnutie projektov
@@ -62,13 +66,13 @@ tests/
 === "Kyberware.Shared"
 
     **SDK:** `Microsoft.NET.Sdk` (class library)
-    **Závislosti:** žiadne (zámerne minimálne — pribalí sa do WASM bundle).
+    **Závislosti:** žiadne (zámerne minimálne — referuje ho aj natívny klient, `Kyberware.Client`/`Kyberware.Desktop`).
 
     Obsahuje:
 
     - `Results/Result.cs`, `Result<T>` — Result pattern.
     - `Results/AppError.cs`, `AppErrorKind` — štandardizované chyby.
-    - `Configuration/ConfigurationEntryDto.cs`, `ConfigurationViewDto.cs` — DTO pre admin endpoint.
+    - `Configuration/ApplicationInfoDto.cs`, `ConfigurationEntryDto.cs`, `ConfigurationViewDto.cs` — DTO pre admin endpointy.
 
 === "Kyberware.Security"
 
@@ -114,58 +118,81 @@ tests/
     - `RateLimitingExtensions.cs` — `AddKyberwareRateLimiting()` (globálny per-IP limiter → 429).
     - `Mcp/McpMiddlewareExtensions.cs` — `UseKyberwareMcp()` (MCP edge seam, ADR-0014).
 
-=== "Kyberware.Web"
-
-    **SDK:** `Microsoft.NET.Sdk.Web`
-    **Referuje:** Application, Core, Infrastructure, Shared, **Web.Client** (kvôli `UseBlazorFrameworkFiles`).
-    **NuGet:** Microsoft.AspNetCore.Components.WebAssembly.Server, Serilog, FluentValidation.AspNetCore.
-
-    Obsahuje:
-
-    - `Program.cs` — IIS-friendly konfigurácia, Serilog, mapovanie WASM frameworku, fallback na `index.html`.
-    - `Endpoints/AdminConfigurationEndpoints.cs` — `GET /api/admin/configuration`.
-    - `Endpoints/AdminHealthEndpoints.cs` — `GET /api/admin/health`.
-    - `appsettings.json` — connection stringy, Serilog konfigurácia.
-
-=== "Kyberware.Web.Client"
-
-    **SDK:** `Microsoft.NET.Sdk.BlazorWebAssembly`
-    **Referuje:** **iba Shared**.
-    **NuGet:** Microsoft.AspNetCore.Components.WebAssembly + DevServer.
-
-    Obsahuje:
-
-    - `Program.cs` — registrácia `HttpClient` (default) a pomenovaného klienta `Kyberware.Api`.
-    - `App.razor` — `<Router>` so smerovaním.
-    - `Layout/MainLayout.razor`, `Layout/NavMenu.razor` — shell s vlastnými `kw-` triedami.
-    - `Pages/Home.razor`, `Pages/Configuration.razor`, `Pages/NotFound.razor`.
-    - `Services/IConfigurationClient.cs`, `ConfigurationClient.cs` — typovaný klient pre admin endpoint.
-    - `wwwroot/css/app.css` — vlastný štýlový systém (bez CSS frameworku).
-
 === "Kyberware.Api"
 
     **SDK:** `Microsoft.NET.Sdk.Web`
-    **Referuje:** Application, Core, Infrastructure, Shared.
-    **NuGet:** Microsoft.AspNetCore.OpenApi (natívny v .NET 10), Serilog.
+    **Referuje:** Application, Core, Hosting, Infrastructure, **Security**, Shared.
+    **NuGet:** Microsoft.AspNetCore.OpenApi (natívny v .NET 10), Microsoft.Identity.Web, Serilog.
 
-    Obsahuje:
+    Jediný API hostiteľ ([ADR-0019](decisions/0019-desktop-client-architecture.md)) — verejné
+    integračné endpointy aj admin API pre desktop klienta/mobil/partnerov. Obsahuje:
 
-    - `Program.cs` — controllers + OpenAPI dokument cez `AddOpenApi`.
+    - `Program.cs` — controllers + minimal-API admin skupina + OpenAPI dokument cez `AddOpenApi`.
     - `Controllers/HealthController.cs` — `GET /api/v1/health` (verejné endpointy sú verzované, ADR-0016).
+    - `Endpoints/AdminInfoEndpoints.cs`, `AdminConfigurationEndpoints.cs`, `AdminMcpEndpoints.cs`,
+      `AdminMcpControlEndpoints.cs` — `/api/v1/admin/*` (presunuté z bývalého `Kyberware.Web`).
+    - `ClientCompatibility/ClientCompatibilityMiddlewareExtensions.cs` — kontrola minimálnej
+      podporovanej verzie natívneho klienta (ADR-0019 bod 4).
+
+=== "Kyberware.Client"
+
+    **SDK:** `Microsoft.NET.Sdk` (class library, `net10.0` — žiadne MAUI závislosti)
+    **Referuje:** Shared.
+    **NuGet:** Microsoft.Extensions.Http.
+
+    Platformovo neutrálna logika natívneho klienta (ADR-0019) — testovateľná z
+    `Kyberware.UnitTests` bez MAUI workloadu. Obsahuje:
+
+    - `Http/ClientVersionHandler.cs` — `X-Client-Version` hlavička (kompatibilita, ADR-0019 bod 4).
+    - `Http/TokenAttachingHandler.cs` — `Authorization: Bearer`, funguje aj anonymne.
+    - `Auth/IAccessTokenProvider.cs` — abstrakcia tichého získania tokenu (MSAL implementácia je v `Kyberware.Desktop`).
+    - `Api/IKyberwareApiClient.cs` + `KyberwareApiClient.cs` — typovaný HTTP klient (`/api/v1/health`, `/api/v1/admin/info`).
+    - `Configuration/ClientOptions.cs` — lokálna konfigurácia klienta (API adresa, Entra authority/clientId/scopes).
+    - `Setup/SetupWizardService.cs` — validácia inštalačného wizarda (ADR-0019 bod 3), bez I/O.
+    - `Offline/IOfflineCache.cs`, `OfflineAwareApplicationInfoProvider.cs` — cache-aside pre offline-read-only (ADR-0019 bod 5).
+
+=== "Kyberware.Desktop"
+
+    **SDK:** `Microsoft.NET.Sdk.Razor` (`UseMaui=true`), `net10.0-windows10.0.19041.0` (Windows-first, ADR-0019 bod 3)
+    **Referuje:** Client, Shared.
+    **NuGet:** Microsoft.Maui.Controls, Microsoft.AspNetCore.Components.WebView.Maui, Microsoft.Identity.Client (MSAL.NET), LiteDB, System.Security.Cryptography.ProtectedData.
+
+    Natívny MAUI Blazor Hybrid hostiteľ — holý shell (health check, prihlásenie, offline banner),
+    zámerne bez dashboard obrazoviek (dashboard UI sa rieši až vo finálnej verzii 1.0.0). Obsahuje:
+
+    - `MauiProgram.cs` — DI: `ClientOptions`, MSAL public client, HTTP handlery, offline cache.
+    - `Auth/MsalAccessTokenProvider.cs` — public client + PKCE (žiadny secret), silent + interaktívne prihlásenie.
+    - `Configuration/ClientOptionsLoader.cs` — načíta/zapíše lokálnu konfiguráciu (`clientsettings.json` override v `FileSystem.AppDataDirectory`, bundlovaný placeholder ako fallback).
+    - `Offline/LiteDbOfflineCache.cs`, `DpapiKeyProtector.cs` — LiteDB cache šifrovaná heslom chráneným Windows DPAPI.
+    - `Components/Pages/Home.razor` — konektivita/login shell.
+    - `Components/Pages/SetupWizard.razor` — inštalačný wizard (uvítanie → licencia → adresa API servera → dokončenie).
+
+    Detail: [Deployment → Natívny klient (desktop)](../deployment/desktop-client.md).
 
 === "tests/Kyberware.UnitTests"
 
     **NuGet:** xunit, FluentAssertions, NSubstitute.
-    **Referuje:** Application, Domain, Shared.
+    **Referuje:** Application, Client, Core, Domain, Security, Shared.
 
-    Smoke testy pre `Result`/`AppError`. Pribudnú testy use-case-ov ako vznikajú.
+    Smoke testy pre `Result`/`AppError`, MCP, kryptografiu a natívneho klienta
+    (`Client/` — HTTP handlery, offline cache-aside, wizard validácia — bez MAUI workloadu).
 
 === "tests/Kyberware.IntegrationTests"
 
-    **NuGet:** xunit, Microsoft.AspNetCore.Mvc.Testing, Testcontainers.MsSql, Testcontainers.MongoDb.
-    **Referuje:** Api, Web, Infrastructure.
+    **NuGet:** xunit, Microsoft.AspNetCore.Mvc.Testing, Microsoft.EntityFrameworkCore.InMemory,
+    Testcontainers.MsSql, Testcontainers.MongoDb.
+    **Referuje:** Api, Core, Hosting, Infrastructure.
 
-    Pripravené pre `WebApplicationFactory<Program>` a Testcontainers (Docker desktop required).
+    Audit testy proti reálnemu hostiteľovi cez `WebApplicationFactory<T>` (napr. diagnostický gate,
+    verzovanie API, kompatibilita klienta) + Testcontainers (Docker desktop required, zatiaľ nevyužité).
+
+=== "tests/Kyberware.Benchmarks"
+
+    **NuGet:** BenchmarkDotNet.
+    **Referuje:** Core, Security.
+
+    Mikro-benchmarky hot/bezpečnostných ciest (MCP rule engine, Argon2id) — spúšťajú sa na
+    vyžiadanie, nie sú súčasťou `run-tests.ps1`. Detail: [Performance benchmarky](../development/benchmarks.md).
 
 ## Centrálna správa balíčkov
 

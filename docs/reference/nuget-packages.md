@@ -16,13 +16,26 @@ Verzie sú spravované **centrálne** v [`Directory.Packages.props`](https://git
 | `Microsoft.Extensions.Http` | 10.0.7 | `IHttpClientFactory` |
 | `Microsoft.Extensions.Http.Polly` | 10.0.7 | Polly handler integrácia |
 
-## Blazor WebAssembly
+## Microsoft Entra (SSO)
 
 | Balíček | Verzia | Použitie |
 | --- | --- | --- |
-| `Microsoft.AspNetCore.Components.WebAssembly` | 10.0.7 | WASM runtime |
-| `Microsoft.AspNetCore.Components.WebAssembly.DevServer` | 10.0.7 | dev server |
-| `Microsoft.AspNetCore.Components.WebAssembly.Server` | 10.0.7 | hosting WASM v ASP.NET Core (`UseBlazorFrameworkFiles`) |
+| `Microsoft.Identity.Web` | 4.11.0 | `Kyberware.Api` — resource server, JWT Bearer (`AddMicrosoftIdentityWebApi`) |
+| `Microsoft.Identity.Client` | 4.86.0 | `Kyberware.Desktop` — MSAL.NET, public client + PKCE (ADR-0019 bod 2) |
+
+## Natívny klient (MAUI Blazor Hybrid)
+
+| Balíček | Verzia | Použitie |
+| --- | --- | --- |
+| `Microsoft.Maui.Controls` | dané workloadom (`$(MauiVersion)`) | MAUI runtime |
+| `Microsoft.AspNetCore.Components.WebView.Maui` | dané workloadom (`$(MauiVersion)`) | Blazor v natívnom WebView |
+| `Microsoft.Extensions.Logging.Debug` | 10.0.9 | debug logging v `Kyberware.Desktop` |
+| `LiteDB` | 5.0.21 | offline read-only cache, pure-managed (ADR-0019 bod 5) |
+| `System.Security.Cryptography.ProtectedData` | 10.0.9 | Windows DPAPI — ochrana šifrovacieho kľúča cache |
+
+`Microsoft.Maui.Controls`/`Microsoft.AspNetCore.Components.WebView.Maui` používajú `VersionOverride`
+namiesto centrálnej správy verzií — MAUI SDK verziu injektuje nainštalovaný workload, nie
+`Directory.Packages.props`. Detail: [Deployment → Natívny klient (desktop)](../deployment/desktop-client.md).
 
 ## Entity Framework Core (MS SQL)
 

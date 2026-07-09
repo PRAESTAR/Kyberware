@@ -73,16 +73,10 @@ dotnet test Kyberware.slnx --no-build
 ## Spustenie aplikácie
 
 ```powershell
-# v jednom termináli — Web hostiteľ + Blazor WASM SPA
-dotnet run --project src/Kyberware.Web
-
-# v inom termináli — Api
 dotnet run --project src/Kyberware.Api
 ```
 
-!!! note "Core 1.0.0 je headless"
-    Koreň webu zámerne vracia **prázdne HTTP 200** — SPA admin UI sa v Core verzii ešte neservuje
-    (zapne sa v ďalšej verzii). Beh overíš cez `GET /api/admin/health` (Web) a `GET /api/v1/health` (Api).
+`Kyberware.Api` je jediný hostiteľ ([ADR-0019](../architecture/decisions/0019-desktop-client-architecture.md)) — obsluhuje verejné integračné API (`/api/v1/*`) aj admin endpointy (`/api/v1/admin/*`). Beh overíš cez `GET /api/v1/health`.
 
 ## Lokálne DB
 
@@ -136,12 +130,11 @@ mkdocs serve
 
 ## SSO login (Microsoft Entra)
 
-Štandardne je login **vypnutý** (`Authentication:Enabled = false`) — web beží anonymne a vracia
-prázdne 200. Keď chceš **otestovať prihlasovanie cez Microsoft** ([ADR-0010](../architecture/decisions/0010-web-sso-oidc.md)):
+Štandardne je auth **vypnutá** (`Authentication:Enabled = false`) — `Kyberware.Api` beží anonymne.
+Keď chceš **otestovať JWT Bearer overenie** ([ADR-0006](../architecture/decisions/0006-microsoft-entra-sso.md), model natívneho klienta v [ADR-0019](../architecture/decisions/0019-desktop-client-architecture.md)):
 
-1. V Entra zaregistruj **web app** (Platform → Web) s redirect URI
-   **`https://localhost:7114/signin-oidc`** (port tvojho Web hostiteľa) a vytvor **client secret**.
-2. Doplň hodnoty do `config/kyberware.Local.json` (git-ignored — **secret nikdy do gitu**):
+1. V Entra zaregistruj **`Kyberware.Api`** ako resource server (žiadny redirect URI, `Expose an API` scope `access_as_user`).
+2. Doplň hodnoty do `config/kyberware.Local.json` (git-ignored):
 
    ```json title="config/kyberware.Local.json"
    {
@@ -149,16 +142,16 @@ prázdne 200. Keď chceš **otestovať prihlasovanie cez Microsoft** ([ADR-0010]
        "Enabled": true,
        "MicrosoftEntra": {
          "TenantId": "<TENANT-GUID>",
-         "ClientId": "<CLIENT-ID>",
-         "ClientSecret": "<CLIENT-SECRET>"
+         "ClientId": "<KYBERWARE.API-CLIENT-ID>",
+         "Audience": "api://kyberware-api"
        }
      }
    }
    ```
-3. Spusti `Kyberware.Web` a otvor root — presmeruje na **Microsoft login**, po prihlásení dostaneš
-   prázdne 200. Health (`/api/admin/health`) ostáva anonymné.
+3. Spusti `Kyberware.Api` a zavolaj `GET /api/v1/admin/info` s `Authorization: Bearer <token>` —
+   bez hlavičky dostaneš `401`. Health (`GET /api/v1/health`) ostáva anonymné.
 
-Plná registrácia a postup: [SSO návod](sso-microsoft-entra.md).
+Plná registrácia (vrátane natívneho public-client + PKCE) a postup: [SSO návod](sso-microsoft-entra.md).
 
 ## Troubleshooting
 
@@ -167,5 +160,4 @@ Plná registrácia a postup: [SSO návod](sso-microsoft-entra.md).
 | `dotnet` nenájdený | Restart shell po inštalácii SDK; PATH sa neaktualizoval |
 | `libman: command not found` | Pridaj `%USERPROFILE%\.dotnet\tools` do PATH |
 | `NU1903` security warning | Skontroluj `Directory.Packages.props` — pinneme bezpečné verzie tranzitívnych závislostí |
-| WASM sa nestaví | `libman restore` v `src/Kyberware.Web.Client` chýba |
 | Build trvá dlho | `dotnet build` cachuje; dlho je iba prvý build / po čistom checkout-e |

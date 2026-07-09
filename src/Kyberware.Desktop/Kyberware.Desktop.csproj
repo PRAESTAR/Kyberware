@@ -1,0 +1,100 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <!--
+      Windows-first (ADR-0005, ADR-0019 bod 3): mobil (Android/iOS) je zámerne mimo scope tejto
+      fázy — pridá sa, keď príde dôraz na mobilnú distribúciu (ADR-0019 bod 8).
+    -->
+    <PropertyGroup>
+        <!--
+          Singular TargetFramework (nie TargetFrameworks) — Directory.Build.props nastavuje
+          <TargetFramework>net10.0</TargetFramework> repo-wide a ako singulárna vlastnosť by
+          prebila plurálny zoznam, keby sme tu použili TargetFrameworks (SDK by potom ignoroval
+          multi-targeting a zobralo len net10.0). Keďže cielime len na jednu platformu, override
+          priamo cez singulár funguje čisto.
+        -->
+        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+
+        <OutputType>Exe</OutputType>
+        <RootNamespace>Kyberware.Desktop</RootNamespace>
+        <UseMaui>true</UseMaui>
+        <SingleProject>true</SingleProject>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <EnableDefaultCssItems>false</EnableDefaultCssItems>
+        <Nullable>enable</Nullable>
+
+        <!-- Klient má vlastné SemVer nezávislé od platformy (ADR-0019 bod 4) — override Directory.Build.props. -->
+        <Version>0.1.0-pre-alpha</Version>
+
+        <!-- Enable XAML source generation for faster build times and improved performance.
+             This generates C# code from XAML at compile time instead of runtime inflation.
+             To disable, remove this line.
+             For individual files, you can override by setting Inflator metadata:
+               <MauiXaml Update="MyPage.xaml" Inflator="Default" /> (reverts to defaults: Runtime for Debug, XamlC for Release)
+               <MauiXaml Update="MyPage.xaml" Inflator="Runtime" /> (force runtime inflation) -->
+        <MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+        <!-- Display name -->
+        <ApplicationTitle>Kyberware</ApplicationTitle>
+
+        <!-- App Identifier -->
+        <ApplicationId>com.magors.kyberware.desktop</ApplicationId>
+
+        <!-- Versions -->
+        <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
+
+        <!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
+        <WindowsPackageType>None</WindowsPackageType>
+
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+        <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+
+        <!--
+          CA5392 sa hlási vo vygenerovanom UndockedRegFreeWinRT-AutoInitializer.cs (balíček
+          Microsoft.WindowsAppSDK, include\ priečinok, pregenerovaný pri každom builde) —
+          nie je to náš kód a nedá sa opraviť; je potrebný pre správnu aktiváciu WinRT typov
+          v unpackaged MAUI Windows appke (WindowsPackageType=None vyššie). Nejde o zraniteľnosť
+          v našom kóde — scoped výnimka len pre tento projekt, nie repo-wide.
+        -->
+        <NoWarn>$(NoWarn);CA5392</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- App Icon -->
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+
+        <!-- Splash Screen -->
+        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+
+        <!-- Images -->
+        <MauiImage Include="Resources\Images\*" />
+        <MauiImage Update="Resources\Images\dotnet_bot.svg" BaseSize="168,208" />
+
+        <!-- Custom Fonts -->
+        <MauiFont Include="Resources\Fonts\*" />
+
+        <!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
+        <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+
+        <!-- Proprietárna licencia zo zdroja pravdy v koreni repa (žiadna duplicitná kópia) —
+             zobrazuje sa v inštalačnom wizarde (ADR-0019 bod 3). -->
+        <MauiAsset Include="..\..\LICENSE" Link="Resources\Raw\LICENSE.txt" LogicalName="LICENSE.txt" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- MAUI SDK verzia je daná nainštalovaným workloadom ($(MauiVersion)), nie centrálnou
+             správou balíkov — VersionOverride je zámerná výnimka z ManagePackageVersionsCentrally. -->
+        <PackageReference Include="Microsoft.Maui.Controls" VersionOverride="$(MauiVersion)" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" VersionOverride="$(MauiVersion)" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+        <PackageReference Include="Microsoft.Identity.Client" />
+        <PackageReference Include="LiteDB" />
+        <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Kyberware.Client\Kyberware.Client.csproj" />
+        <ProjectReference Include="..\Kyberware.Shared\Kyberware.Shared.csproj" />
+    </ItemGroup>
+
+</Project>
