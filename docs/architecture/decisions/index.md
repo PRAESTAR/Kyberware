@@ -47,3 +47,5 @@ Aký problém / situáciu riešime?
 | [ADR-0015](0015-ef-core-performance-baseline.md) | EF Core výkonový základ — pooling + NoTracking | prijaté |
 | [ADR-0016](0016-api-versioning-mobile.md) | Verzovanie API + pripravenosť pre mobil (iOS/Android) | prijaté |
 | [ADR-0017](0017-module-versioning.md) | Verziovanie — platforma, moduly a interné dimenzie | prijaté |
+| ADR-0018 | Správa používateľov — JIT provisioning, SuperAdmin (`feature/user-administration`) | prijaté (nezmergované) |
+| [ADR-0019](0019-desktop-client-architecture.md) | Natívny desktop klient nahrádza browser web UI | prijaté |
