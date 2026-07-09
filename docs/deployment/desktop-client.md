@@ -16,6 +16,24 @@ fázy (pridajú sa, keď príde dôraz na mobilnú distribúciu, ADR-0019 bod 8)
 - `src/Kyberware.Desktop` — MAUI hostiteľ: `MsalAccessTokenProvider` (MSAL.NET, public client +
   PKCE), `ClientOptionsLoader` (lokálna konfigurácia), Razor stránky (`Home.razor`, `SetupWizard.razor`).
 
+## Vizuál a loading screen
+
+Klient používa **dizajnový jazyk inšpirovaný Claude appkou** (teplý krémový canvas + koralový
+akcent + tmavý charcoal v dark režime, serif nadpisy) — prevzatý ako *jazyk*, nie brand identita
+(žiadne cudzie logá/wordmark). Tokeny sú CSS premenné v `wwwroot/app.css` (`--kw-canvas`,
+`--kw-primary`, …) s automatickým prepínaním light/dark podľa systému; pozadie natívneho okna
+(`MainPage`) je zladené.
+
+- **Horný panel** — vlastný `TitleBar` (`App.xaml.cs`) je pripravený, no MAUI TitleBar je
+  Windows/Mac Catalyst-only a v aktuálnom **unpackaged** builde sa nerenderuje (Windows zobrazuje
+  default caption). Aktivuje sa po zabalení klienta (MSIX, ADR-0019 bod 3) — pripravená infra.
+- **Loading screen** — rotujúca drôtená zemeguľa + plniaci sa pruh (`Components/LoadingGlobe.razor`,
+  štýly `.kw-splash` a spol. v `app.css`). Rovnaká obrazovka je aj ako **pred-boot splash**
+  v `wwwroot/index.html`, takže prechod na Blazor pri štarte je plynulý (bez záblesku). Kým sa
+  dashboard UI rieši až vo finálnej verzii (ADR-0019), koreň klienta (`Home.razor`) zobrazuje
+  loading screen. Pri zmene značky/rozloženia treba upraviť **obe** kópie (razor komponent aj
+  statický splash v `index.html`).
+
 ## Vývojárske prostredie
 
 Potrebný **`maui-windows` workload**:
@@ -38,8 +56,7 @@ dotnet run --project src/Kyberware.Desktop
 
 ## Prvé spustenie — inštalačný wizard
 
-Klient pri štarte kontroluje lokálnu konfiguráciu (`ClientOptions.IsConfigured`). Pokiaľ nie je
-nastavená API adresa a Entra registrácia, presmeruje na `/setup`:
+Klient má inštalačný wizard (`/setup`, `Components/Pages/SetupWizard.razor`) s krokmi:
 
 1. **Uvítanie**
 2. **Licencia** — zobrazí obsah koreňového [`LICENSE`](https://github.com/PRAESTAR/Kyberware/blob/develop/LICENSE)
@@ -51,11 +68,13 @@ nastavená API adresa a Entra registrácia, presmeruje na `/setup`:
 
 Validáciu (bez I/O, plne testovanú) rieši `SetupWizardService.Validate(...)` v `Kyberware.Client`.
 
-!!! note "Obmedzenie aktuálneho scaffoldu"
-    Po dokončení wizarda appka urobí `NavigateTo("/", forceLoad: true)` — reštartuje len
-    Blazor root, nie MAUI proces. Keďže `ClientOptions` je DI singleton naplnený pri štarte
-    procesu, plné uplatnenie novej konfigurácie vyžaduje **reštart appky** (zatiaľ manuálny).
-    Vyriešime, keď pribudne inštalačný balík s "reštartuj teraz" UX.
+!!! note "Stav napojenia v UI"
+    Koreň klienta (`Home.razor`) je aktuálne **loading screen** — automatické presmerovanie na
+    `/setup` podľa `ClientOptions.IsConfigured` a prihlasovacie/offline obrazovky sa zapoja
+    s dashboard UI (finálna verzia, ADR-0019). Wizard stránka aj jeho validácia už existujú
+    a sú otestované; plné uplatnenie zmenenej konfigurácie navyše vyžaduje **reštart appky**
+    (`ClientOptions` je DI singleton naplnený pri štarte procesu) — vyriešime s inštalačným
+    balíkom a "reštartuj teraz" UX.
 
 ## Offline read-only cache
 
@@ -69,12 +88,16 @@ Cache-aside per pohľad (ADR-0019 bod 5) — `Kyberware.Client.Offline`:
   z ADR-0019, keďže tá je zameraná na KEM/podpisy (server-to-server), nie na jednoduché
   at-rest šifrovanie jedného lokálneho súboru pre jedného používateľa.
 - `OfflineAwareApplicationInfoProvider` — cache-aside wrapper okolo `IKyberwareApiClient`: skúsi
-  živé dáta, pri `HttpRequestException`/timeoute padne na poslednú cachovanú hodnotu. UI (`Home.razor`)
-  zobrazí banner „Offline — dáta z [čas]", keď výsledok pochádza z cache.
+  živé dáta, pri `HttpRequestException`/timeoute padne na poslednú cachovanú hodnotu s príznakom
+  `IsFromCache` + `CachedAtUtc` (pre banner „Offline — dáta z [čas]" v budúcom dashboard UI).
 - **Žiadne zápisy offline** — cache je len pre čítanie, presne podľa ADR.
-- **Purge** — `IOfflineCache.PurgeAllAsync()` sa volá pri lokálnom odhlásení (`SignOutAsync`
-  v `Home.razor`). Server-side deaktivácia používateľa (GDPR, ADR-0011/ADR-0018) purge zatiaľ
+- **Purge** — `IOfflineCache.PurgeAllAsync()` je pripravená pre odhlásenie; UI odhlásenia sa zapojí
+  s dashboardom. Server-side deaktivácia používateľa (GDPR, ADR-0011/ADR-0018) purge zatiaľ
   nevynucuje vzdialene — klient cache vyprázdni pri najbližšom vlastnom odhlásení.
+
+Provider aj purge sú implementované a otestované (`Kyberware.UnitTests/Client/`); zobrazenie
+(offline banner, tlačidlo odhlásenia) sa zapojí, keď pribudne dashboard UI (aktuálne je koreň
+klienta loading screen).
 
 Nový pohľad, ktorý má fungovať offline, si zapojí vlastný `OfflineAwareXyzProvider` podľa
 rovnakého vzoru (cache kľúč + `IKyberwareApiClient` volanie + `IOfflineCache`).

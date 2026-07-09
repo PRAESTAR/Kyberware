@@ -157,14 +157,17 @@ tests/
     **Referuje:** Client, Shared.
     **NuGet:** Microsoft.Maui.Controls, Microsoft.AspNetCore.Components.WebView.Maui, Microsoft.Identity.Client (MSAL.NET), LiteDB, System.Security.Cryptography.ProtectedData.
 
-    Natívny MAUI Blazor Hybrid hostiteľ — holý shell (health check, prihlásenie, offline banner),
-    zámerne bez dashboard obrazoviek (dashboard UI sa rieši až vo finálnej verzii 1.0.0). Obsahuje:
+    Natívny MAUI Blazor Hybrid hostiteľ — zámerne bez dashboard obrazoviek (dashboard UI sa rieši
+    až vo finálnej verzii 1.0.0); vizuál v dizajnovom jazyku Claude appky (teplý canvas + koral,
+    light/dark). Obsahuje:
 
     - `MauiProgram.cs` — DI: `ClientOptions`, MSAL public client, HTTP handlery, offline cache.
+    - `App.xaml.cs` — okno + vlastný `TitleBar` (pripravený; renderuje sa až na zabalenom builde).
     - `Auth/MsalAccessTokenProvider.cs` — public client + PKCE (žiadny secret), silent + interaktívne prihlásenie.
     - `Configuration/ClientOptionsLoader.cs` — načíta/zapíše lokálnu konfiguráciu (`clientsettings.json` override v `FileSystem.AppDataDirectory`, bundlovaný placeholder ako fallback).
     - `Offline/LiteDbOfflineCache.cs`, `DpapiKeyProtector.cs` — LiteDB cache šifrovaná heslom chráneným Windows DPAPI.
-    - `Components/Pages/Home.razor` — konektivita/login shell.
+    - `Components/LoadingGlobe.razor` + `wwwroot/index.html` splash — loading screen (rotujúca zemeguľa), plynulý pred/po-boot prechod.
+    - `Components/Pages/Home.razor` — koreň klienta (zatiaľ loading screen, kým nebude dashboard).
     - `Components/Pages/SetupWizard.razor` — inštalačný wizard (uvítanie → licencia → adresa API servera → dokončenie).
 
     Detail: [Deployment → Natívny klient (desktop)](../deployment/desktop-client.md).

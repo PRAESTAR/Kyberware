@@ -208,3 +208,89 @@ label {
 .status-bar-safe-area {
     display: none;
 }
+
+/*
+  Loading screen — rotujúca drôtená zemeguľa + plniaci sa pruh. Používa sa ako pred-boot splash
+  (wwwroot/index.html) aj ako Blazor komponent (Components/LoadingGlobe.razor) — rovnaká obrazovka
+  pred aj po naštartovaní WebView, plynulý prechod. Všetky farby cez tokeny (light/dark automaticky).
+*/
+.kw-splash {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--kw-canvas);
+}
+
+.kw-scene {
+    width: 200px;
+    height: 200px;
+    perspective: 640px;
+    margin-bottom: 48px;
+}
+
+.kw-globe {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    transform-style: preserve-3d;
+    animation: kw-spin 9s linear infinite;
+}
+
+.kw-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 1.25px solid var(--kw-primary);
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+
+.kw-mer, .kw-eq {
+    width: 180px;
+    height: 180px;
+    margin: -90px 0 0 -90px;
+}
+
+.kw-par-t, .kw-par-b {
+    width: 138px;
+    height: 138px;
+    margin: -69px 0 0 -69px;
+    opacity: 0.6;
+}
+
+.kw-track {
+    width: 280px;
+    height: 6px;
+    background: var(--kw-hairline);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.kw-fill {
+    height: 100%;
+    width: 0;
+    background: var(--kw-primary);
+    border-radius: 999px;
+    animation: kw-fill 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.kw-caption {
+    margin-top: 22px;
+    font-size: 14px;
+    color: var(--kw-muted);
+    letter-spacing: 0.2px;
+}
+
+@keyframes kw-spin {
+    from { transform: rotateY(0); }
+    to { transform: rotateY(360deg); }
+}
+
+@keyframes kw-fill {
+    0% { width: 0; opacity: 1; }
+    64% { width: 100%; opacity: 1; }
+    82% { width: 100%; opacity: 1; }
+    100% { width: 100%; opacity: 0; }
+}

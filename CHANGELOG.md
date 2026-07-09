@@ -37,7 +37,12 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - **Verziovanie klienta** — vlastné SemVer nezávislé od platformy, kompatibilita cez `/api/v1`
   kontrakt + `Client:MinSupportedVersion` (hlavička `X-Client-Version`, staršia verzia dostane
   `426 Upgrade Required`).
-- Značková ikona (červená lebka, priehľadné pozadie) na `.exe`, splash screene aj MkDocs favicone.
+- **Vizuál v dizajnovom jazyku Claude appky** — teplý krémový canvas + koralový akcent + tmavý
+  charcoal (light/dark podľa systému, CSS tokeny) a **loading screen** s rotujúcou zemeguľou
+  (`LoadingGlobe` + pred-boot splash v `index.html`, plynulý prechod). Dashboard UI odložené
+  na finálnu 1.0.0.
+- Značková ikona (červená lebka, priehľadné pozadie) na `.exe`, splash screene, taskbare aj
+  MkDocs favicone.
 
 ### Bezpečnostné jadro — MCP (Master Control Program)
 - **MCP** ([ADR-0014](docs/architecture/decisions/0014-mcp-master-control-program.md)) — riadiace

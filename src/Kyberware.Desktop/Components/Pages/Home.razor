@@ -1,7 +1,9 @@
 @page "/"
 @*
-    Zámerne prázdna stránka (rovnaká doktrína ako Kyberware.Api — headless koreň, viď ADR-0010/
-    CLAUDE.md "Core 1.0.0 je headless"). Auth (MsalAccessTokenProvider), API klient
-    (IKyberwareApiClient) a offline cache sú zapojené v DI a plne otestované — UI ich zapojí
-    až s dashboard obrazovkami (finálna verzia 1.0.0).
+    Dashboard UI sa rieši až vo finálnej verzii 1.0.0 (ADR-0019). Dovtedy je koreň natívneho
+    klienta loading screen (rotujúca zemeguľa) — plynulo nadväzuje na pred-boot splash v index.html.
+    Auth (MsalAccessTokenProvider), API klient (IKyberwareApiClient) a offline cache sú zapojené
+    v DI a plne otestované; UI ich zapojí s dashboardom.
 *@
+
+<LoadingGlobe />

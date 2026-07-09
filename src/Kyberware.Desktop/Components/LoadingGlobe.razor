@@ -1,0 +1,22 @@
+@*
+    Loading screen — rotujúca drôtená zemeguľa + plniaci sa pruh (ADR-0019, natívny klient).
+    Štýly sú vo wwwroot/app.css (.kw-splash a spol.); rovnaká obrazovka je aj ako pred-boot splash
+    v wwwroot/index.html — pri zmene značky/rozloženia treba upraviť obe (plynulý prechod na boot).
+*@
+<div class="kw-splash">
+    <div class="kw-scene">
+        <div class="kw-globe">
+            <div class="kw-ring kw-mer" style="transform:rotateY(0deg)"></div>
+            <div class="kw-ring kw-mer" style="transform:rotateY(30deg)"></div>
+            <div class="kw-ring kw-mer" style="transform:rotateY(60deg)"></div>
+            <div class="kw-ring kw-mer" style="transform:rotateY(90deg)"></div>
+            <div class="kw-ring kw-mer" style="transform:rotateY(120deg)"></div>
+            <div class="kw-ring kw-mer" style="transform:rotateY(150deg)"></div>
+            <div class="kw-ring kw-eq" style="transform:rotateX(90deg)"></div>
+            <div class="kw-ring kw-par-t" style="transform:translateY(-58px) rotateX(90deg)"></div>
+            <div class="kw-ring kw-par-b" style="transform:translateY(58px) rotateX(90deg)"></div>
+        </div>
+    </div>
+    <div class="kw-track"><div class="kw-fill"></div></div>
+    <div class="kw-caption">Načítava sa…</div>
+</div>
