@@ -6,13 +6,13 @@
 
 **Agregátny koreň** — entita, ktorá je vstupný bod do agregátu. Repozitár pracuje iba s agregátnymi koreňmi (`IAggregateRoot` v Kyberware.Domain).
 
-**AOT** — *Ahead-of-Time* kompilácia. V kontexte WASM zrýchľuje runtime za cenu dlhšieho buildu.
+**AOT** — *Ahead-of-Time* kompilácia. V kontexte MAUI zrýchľuje štart natívneho klienta za cenu dlhšieho buildu.
 
-**ASP.NET Core** — webový framework Microsoftu pre .NET. Hostiteľ pre `Kyberware.Web` a `Kyberware.Api`.
+**ASP.NET Core** — webový framework Microsoftu pre .NET. Hostiteľ pre `Kyberware.Api`.
 
 ## B
 
-**Blazor WebAssembly (WASM)** — single-page application framework, ktorý beží C# kód v prehliadači cez WebAssembly. Použitý v `Kyberware.Web.Client`.
+**Blazor** — komponentový UI framework s C#. Pôvodne bežal ako browser WebAssembly SPA (`Kyberware.Web.Client`, zrušené ADR-0019); od ADR-0019 sa použije v natívnom desktop klientovi cez **MAUI Blazor Hybrid**.
 
 ## C
 
@@ -32,7 +32,7 @@
 
 **Domain entity** — objekt s identitou a životným cyklom. Bázová `Entity` v `Kyberware.Domain.Common`.
 
-**DTO** — *Data Transfer Object*. Objekt prepravujúci dáta medzi vrstvami / sieťou. V `Kyberware.Shared` ak ide medzi WASM a serverom.
+**DTO** — *Data Transfer Object*. Objekt prepravujúci dáta medzi vrstvami / sieťou. V `Kyberware.Shared` ak ide medzi natívnym klientom a serverom.
 
 ## E
 
@@ -41,8 +41,6 @@
 **Endpoint** — koncový bod HTTP API (controller action alebo minimal-API mapovanie).
 
 ## H
-
-**Hosted WASM** — Blazor WASM model, kde ASP.NET Core projekt servuje WASM bundle a poskytuje aj backend API.
 
 **HTTP klient** — `HttpClient` registrovaný cez `IHttpClientFactory`. Pre integrácie s Polly resilience.
 
@@ -64,7 +62,7 @@
 
 **Migration** — EF Core migrácia. C# trieda popisujúca zmenu schémy DB. Aplikuje sa cez `dotnet ef database update`.
 
-**Minimal API** — ASP.NET Core spôsob definovania endpointov bez controllerov, cez `app.MapGet(...)`. V projekte pre admin endpointy v `Kyberware.Web`.
+**Minimal API** — ASP.NET Core spôsob definovania endpointov bez controllerov, cez `app.MapGet(...)`. V projekte pre admin endpointy v `Kyberware.Api` (`/api/v1/admin/*`).
 
 **MongoDB** — dokumentová NoSQL databáza. V projekte pre raw payloady, eventy.
 
@@ -86,7 +84,7 @@
 
 ## R
 
-**Razor komponent** — `*.razor` súbor v Blazor. Kombinácia HTML šablóny a C# kódu.
+**Razor komponent** — `*.razor` súbor v Blazor. Kombinácia HTML šablóny a C# kódu. V natívnom desktop klientovi (MAUI Blazor Hybrid) sa renderuje v natívnom WebView, nie ako WASM v prehliadači.
 
 **Repository** — vzor pre abstrakciu prístupu k dátam. V projekte `IRepository<T>` v Domain, implementácie v Infrastructure.
 
@@ -98,7 +96,7 @@
 
 **SPA** — *Single Page Application*. Aplikácia, ktorá načíta jeden HTML dokument a ďalej interaktívne mení obsah cez JS / WASM.
 
-**SSR** — *Server-Side Rendering*. Generovanie HTML na serveri pred odoslaním klientovi. V projekte **nepoužívame** (čistý WASM).
+**SSR** — *Server-Side Rendering*. Generovanie HTML na serveri pred odoslaním klientovi. V projekte **nepoužívame** — `Kyberware.Api` je čisté REST API bez servrovaného UI (ADR-0019).
 
 ## T
 
@@ -116,7 +114,7 @@
 
 ## W
 
-**WASM** — *WebAssembly*. Bytecode pre prehliadače; v Blazor WASM beží .NET runtime + assembly.
+**WASM** — *WebAssembly*. Bytecode pre prehliadače; v Blazor WASM beží .NET runtime + assembly. Historicky použité v `Kyberware.Web.Client` (zrušené ADR-0019) — natívny klient (MAUI Blazor Hybrid) beží ako natívny proces, nie ako WASM v prehliadači.
 
 **Webhook** — HTTP POST endpoint, na ktorý partner posiela udalosť. Implementujeme v `Kyberware.Api/Controllers/Webhooks/`.
 

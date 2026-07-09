@@ -63,7 +63,7 @@ ukážkovými kľúčmi nájdeš v [`config/kyberware.Local.json.example`](https
 
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = "Production"
-dotnet run --project src\Kyberware.Web --configuration Release --urls "http://0.0.0.0:5000"
+dotnet run --project src\Kyberware.Api --configuration Release --urls "http://0.0.0.0:5000"
 ```
 
 Okno nechaj otvorené (kým beží, appka je dostupná; `Ctrl+C` zastaví).
@@ -73,18 +73,19 @@ Okno nechaj otvorené (kým beží, appka je dostupná; `Ctrl+C` zastaví).
 V **druhom** okne:
 
 ```powershell
-Invoke-RestMethod http://localhost:5000/api/admin/health
+Invoke-RestMethod http://localhost:5000/api/v1/health
 ```
 
 Očakávaná odpoveď:
 
 ```json
-{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0", "utcNow": "..." }
+{ "status": "ok", "service": "Kyberware.Api", "environment": "Production", "version": "1.0.0", "utcNow": "..." }
 ```
 
-!!! note "Core 1.0.0 je headless — prehliadač ukáže prázdnu stránku"
-    `http://<adresa-servera>:5000/` zámerne vracia **prázdne HTTP 200** — SPA admin UI sa v Core
-    verzii ešte neservuje (zapne sa v ďalšej verzii). Beh overuješ health endpointom vyššie.
+!!! note "`Kyberware.Api` je jediný hostiteľ"
+    Od [ADR-0019](../architecture/decisions/0019-desktop-client-architecture.md) je `Kyberware.Api`
+    jediná spustiteľná časť — obsluhuje verejné aj admin endpointy. Natívny klient (desktop, mobil)
+    sa naň pripája cez HTTPS. Beh overuješ health endpointom vyššie.
 
 ---
 

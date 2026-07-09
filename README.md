@@ -1,10 +1,10 @@
 # Kyberware
 
-Interný informačný systém postavený na **.NET 10**, hostovaný na **Windows Server 2019 + IIS**, s dátovou vrstvou nad kombináciou **MS SQL Server** a **MongoDB**. Frontend je moderný **SPA postavený na Blazor WebAssembly** s **vlastný odľahčeným CSS**. Externé integrácie sú vystavené ako samostatné REST **API**.
+Interný informačný systém postavený na **.NET 10**, hostovaný na **Windows Server 2019 + IIS**, s dátovou vrstvou nad kombináciou **MS SQL Server** a **MongoDB**. Podľa [ADR-0019](docs/architecture/decisions/0019-desktop-client-architecture.md) nemá systém browser web UI — pripája sa naň **natívny klient** (plánovaný desktop klient cez MAUI Blazor Hybrid, mobil neskôr). Všetka integrácia a administrácia ide cez jeden hardenený REST **API**.
 
 ## Architektúra
 
-Projekt používa Clean Architecture so štyrmi vrstvami a tromi hostiteľmi:
+Projekt používa Clean Architecture so štyrmi vrstvami a **jedným hostiteľom** (`Kyberware.Api`, ADR-0019):
 
 ```
 Kyberware.slnx
@@ -16,8 +16,6 @@ Kyberware.slnx
 │   ├── Kyberware.Security
 │   ├── Kyberware.Shared
 │   ├── Kyberware.Hosting
-│   ├── Kyberware.Web
-│   ├── Kyberware.Web.Client
 │   └── Kyberware.Api
 └── tests/
     ├── Kyberware.UnitTests
@@ -25,30 +23,24 @@ Kyberware.slnx
     └── Kyberware.Benchmarks       
 ```
 
-**Závislosti vrstiev:** Web/Api → Application → Domain ← Infrastructure → Application/Domain. Domain nemá žiadne externé závislosti. **Kyberware.Web.Client** (WASM) referencuje len `Kyberware.Shared` — nikdy nie Domain alebo Infrastructure (zaisťuje, že interná logika a connection stringy sa nikdy nedostanú do prehliadača).
+**Závislosti vrstiev:** Api → Application → Domain ← Infrastructure → Application/Domain. Domain nemá žiadne externé závislosti.
 
 **Bezpečnostné jadro — MCP (Master Control Program):** nad vrstvami stojí riadiace bezpečnostné jadro votkané do seamov každej vrstvy (nie samostatný modul), ktoré sleduje anomálie a vie blokovať priame zásahy. Prepína sa configom (`Off/Passive/Active`); ovládanie je mimo SSO cez jedno master heslo (sealed verifier, nikdy v zdrojáku). Detail: [`docs/architecture/mcp.md`](docs/architecture/mcp.md).
 
-## Frontend (Blazor WebAssembly SPA)
+## Klient (natívny, bez prehliadača)
 
-- Plnohodnotné single-page rozhranie napísané v C#
-- Build do statických súborov; servuje sa cez `Kyberware.Web` na IIS
-- Smerovanie cez `<Router>`)
-- HTTP klienti:
-  - **default** — volá host (`Kyberware.Web`) — admin endpointy
-  - **`Kyberware.Api`** — pomenovaný klient pre verejné integračné API
-- Stránky:
-  - `/` — prehľad (`Home.razor`)
-  - `/configuration` — interaktívny prehľad efektívnej konfigurácie s filtrovaním
+Podľa [ADR-0019](docs/architecture/decisions/0019-desktop-client-architecture.md) nahrádza browser
+web UI natívny klient — technológia **MAUI Blazor Hybrid**, verejný OAuth klient (PKCE, žiadny
+client secret v appke), komunikuje výlučne cez `Kyberware.Api`. Zatiaľ nezačaté (samostatná fáza);
+UI/dashboard sa rieši až vo finálnej verzii `1.0.0`.
 
 ## Technologický stack
 
 | Oblasť | Voľba |
 | --- | --- |
 | Runtime | .NET 10 (`net10.0`) |
-| SPA | Blazor WebAssembly (Microsoft.AspNetCore.Components.WebAssembly 10.0.7) |
-| CSS | Vlastný odľahčený systém |
 | API | ASP.NET Core + Microsoft.AspNetCore.OpenApi |
+| Klient (plánovaný) | MAUI Blazor Hybrid (ADR-0019) |
 | Relačná DB | MS SQL Server |
 | Dokumentová DB | MongoDB |
 | Logovanie | Serilog |
@@ -77,55 +69,49 @@ cd Kyberware
 dotnet restore Kyberware.slnx
 dotnet build   Kyberware.slnx
 
-# spustenie WASM SPA + hostiteľa
-dotnet run --project src/Kyberware.Web
-
-# spustenie API (samostatne kvôli škálovateľnosti)
+# spustenie API (jediný hostiteľ, ADR-0019)
 dotnet run --project src/Kyberware.Api
 
 # testy
 dotnet test Kyberware.slnx
 ```
 
-> **Core 1.0.0 je headless** — koreň webu zámerne vracia prázdne HTTP 200 (SPA admin UI sa zapne
-> v ďalšej verzii; WASM bundle je už súčasťou publish). Beh overíš cez `GET /api/admin/health`
-> (Web) a `GET /api/v1/health` (Api).
+Beh overíš cez `GET /api/v1/health`.
 
 ## Konfigurácia
 
-`Kyberware.Web` aj `Kyberware.Api` zdieľajú **jeden centrálny config `config/kyberware.json`** (typovaný a validovaný pri štarte):
+`Kyberware.Api` číta **jeden centrálny config `config/kyberware.json`** (typovaný a validovaný pri štarte):
 
 - `Database:SqlServer:ConnectionString` — MS SQL connection string
 - `Database:Mongo:ConnectionString`, `Database:Mongo:Database` — MongoDB
 - `Serilog` — logovanie do konzoly, súborov (`logs/`) a Windows Event Logu
+- `Client:MinSupportedVersion` — minimálna podporovaná verzia natívneho klienta (SemVer)
 
 Citlivé hodnoty v lokálnom prostredí dávame do `config/kyberware.Local.json` alebo cez environment variables.
 
-`Kyberware.Web.Client/wwwroot/appsettings.json` (voliteľné) môže obsahovať `ApiBaseUrl` na nasmerovanie WASM-a na verejné API z iného hostu.
-
 ## Prihlásenie (Microsoft SSO)
 
-`Kyberware.Web` má **interaktívny Microsoft Entra SSO login** cez server-side OpenID Connect ([ADR-0010](docs/architecture/decisions/0010-web-sso-oidc.md)). Riadi ho flag `Authentication:Enabled`:
+`Kyberware.Api` je **resource server** (JWT Bearer, `AddMicrosoftIdentityWebApi`, [ADR-0006](docs/architecture/decisions/0006-microsoft-entra-sso.md)). Natívny klient je **public client + PKCE** — rovnaký princíp ako mobil ([ADR-0016](docs/architecture/decisions/0016-api-versioning-mobile.md)), žiadny client secret v appke. Riadi ho flag `Authentication:Enabled`:
 
-- `false` (default) — web beží anonymne (prázdne 200).
-- `true` — pri otvorení webu presmeruje na **Microsoft login**, po prihlásení vráti prázdne 200. „Všetci môžu všetko" (žiadne roly), `/api/admin/health` ostáva anonymné.
+- `false` (default) — API beží anonymne.
+- `true` — vyžaduje platný Bearer token na chránených endpointoch; `/api/v1/health` ostáva anonymné.
 
-Zapnutie: zaregistruj Entra **web app** (redirect URI `…/signin-oidc`), daj `TenantId`/`ClientId` do configu a **`ClientSecret` do `config/kyberware.Local.json`** (nie do gitu), nastav `Authentication:Enabled = true`. Postup: [SSO návod](docs/development/sso-microsoft-entra.md).
+Zapnutie: zaregistruj Entru ako resource server + public client, daj `TenantId`/`ClientId`/`Audience` do configu, nastav `Authentication:Enabled = true`. Postup: [SSO návod](docs/development/sso-microsoft-entra.md).
 
 ## Admin endpointy
 
-Hostiteľ `Kyberware.Web` vystavuje minimal-API:
+Hostiteľ `Kyberware.Api` vystavuje minimal-API pod `/api/v1/admin`:
 
 | Metóda | Endpoint | Popis |
 | --- | --- | --- |
-| `GET` | `/api/admin/health` | Health check |
-| `GET` | `/api/admin/info` | Verzia, build, prostredie, stav SSO |
-| `GET` | `/api/admin/configuration` | Efektívna konfigurácia s maskovanými citlivými hodnotami |
-| `GET` | `/api/admin/mcp` | Stav MCP — režim, počítadlá, posledné signály |
+| `GET` | `/api/v1/health` | Health check (verejné, anonymné) |
+| `GET` | `/api/v1/admin/info` | Verzia, build, prostredie, stav SSO |
+| `GET` | `/api/v1/admin/configuration` | Efektívna konfigurácia s maskovanými citlivými hodnotami |
+| `GET` | `/api/v1/admin/mcp` | Stav MCP — režim, počítadlá, posledné signály |
 
-WASM SPA ich konzumuje cez typovaný klient (`IConfigurationClient`).
+Skupina `/api/v1/admin/*` sa mapuje za loginom keď je auth zapnutá, v Development anonymne, v produkcii bez auth vôbec (404).
 
-**Control plane MCP** (`/api/admin/mcp/control/*`) je **mimo SSO** — ovláda sa jedným **master heslom** (hlavička `X-Mcp-Master`, Argon2id verifier v `kyberware.Local.json`/ENV). Umožňuje beh-time prepnúť režim a (human-in-the-loop) zapnúť/zrušiť **lockdown**. Detail: [MCP](docs/architecture/mcp.md).
+**Control plane MCP** (`/api/v1/admin/mcp/control/*`) je **mimo SSO** — ovláda sa jedným **master heslom** (hlavička `X-Mcp-Master`, Argon2id verifier v `kyberware.Local.json`/ENV). Umožňuje beh-time prepnúť režim a (human-in-the-loop) zapnúť/zrušiť **lockdown**. Detail: [MCP](docs/architecture/mcp.md).
 
 ## Deployment na IIS (Windows Server 2019)
 
@@ -134,13 +120,11 @@ WASM SPA ich konzumuje cez typovaný klient (`IConfigurationClient`).
 > [`docs/deployment/windows-server-build-run.md`](docs/deployment/windows-server-build-run.md)
 
 1. Nainštalovať **ASP.NET Core 10.0 Hosting Bundle**.
-2. Publikovať každý hostiteľský projekt zvlášť:
+2. Publikovať jediný hostiteľský projekt:
    ```powershell
-   dotnet publish src/Kyberware.Web -c Release -o publish/web
    dotnet publish src/Kyberware.Api -c Release -o publish/api
    ```
-   Publish `Kyberware.Web` automaticky zabuduje WASM bundle z `Kyberware.Web.Client` cez project reference (`UseBlazorFrameworkFiles`).
-3. V IIS vytvoriť dva site-y (alebo aplikácie pod jedným site-om) s pool-om typu **No Managed Code**.
+3. V IIS vytvoriť **jeden site** s pool-om typu **No Managed Code**.
 4. Nastaviť identitu app pool-u tak, aby mala prístup k SQL / Mongo (Trusted_Connection alebo dedikovaný user).
 
 ## Vetvenie — Git-flow
@@ -177,8 +161,8 @@ SemVer** + kompatibilitný kontrakt s jadrom (`Min/MaxCoreVersion`).
 | Kryptografia | [CBOM](docs/reference/cbom.md) | zmena algoritmov (config-driven) |
 
 **Čo appka aktuálne v sebe má, reportuje sama** (verzie sa neudržiavajú ručne v configu):
-`GET /api/admin/info` (verzia, commit, build), `GET /api/admin/health`, DB `SystemInfo`;
-s prvým modulom pribudne `GET /api/admin/modules` — agregovaný zoznam modulov a ich verzií.
+`GET /api/v1/admin/info` (verzia, commit, build), `GET /api/v1/health`, DB `SystemInfo`;
+s prvým modulom pribudne `GET /api/v1/admin/modules` — agregovaný zoznam modulov a ich verzií.
 
 > 📐 **Záväzné pravidlá pre každého codera** (DoD, testy, bezpečnosť, verziovanie):
 > [`docs/development/guidelines.md`](docs/development/guidelines.md)
@@ -204,8 +188,7 @@ mkdocs build
 
 - `docs/index.md` — úvod a rýchla orientácia
 - `docs/architecture/` — Clean Architecture, vrstvy, projekty, ADR
-- `docs/frontend/` — Blazor WASM, routing, komponenty, štýly
-- `docs/backend/` — Web hostiteľ, API, Application, Domain
+- `docs/backend/` — API hostiteľ, Application, Domain
 - `docs/data/` — MS SQL (EF Core), MongoDB
 - `docs/integrations/` — vzory pre nové integrácie, HTTP klient s Polly
 - `docs/deployment/` — IIS runbook, publish, Windows Server 2019

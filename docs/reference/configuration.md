@@ -1,9 +1,8 @@
 # Konfigurácia — referenčný prehľad
 
-Kyberware má **jeden centrálny konfiguračný súbor** `config/kyberware.json`, ktorý je
-zdieľaný oboma hostiteľmi (`Kyberware.Web`, `Kyberware.Api`) — fyzicky jeden súbor,
-do projektov nalinkovaný cez MSBuild. Je to **jediný zdroj pravdy** pre nastavenia,
-ktoré určujú správanie aplikácie.
+Kyberware má **jeden centrálny konfiguračný súbor** `config/kyberware.json`, ktorý číta
+jediný hostiteľ `Kyberware.Api` ([ADR-0019](../architecture/decisions/0019-desktop-client-architecture.md)).
+Je to **jediný zdroj pravdy** pre nastavenia, ktoré určujú správanie aplikácie.
 
 !!! info "Pozri aj"
     Typovaný kontrakt `KyberwareOptions` a validátor sú v
@@ -93,8 +92,8 @@ Microsoft Entra SSO. Detail: [ADR-0006](../architecture/decisions/0006-microsoft
 | `Authentication:MicrosoftEntra:Audience` | Očakávaná audience v JWT (typicky `api://<clientId>`) |
 | `Authentication:MicrosoftEntra:DefaultScope` | Required scope (typicky `access_as_user`) |
 
-WASM klient má vlastnú konfiguráciu v `Kyberware.Web.Client/wwwroot/appsettings.json`
-(beží v prehliadači, nedá sa zdieľať serverový súbor) — pozri [SSO sprievodcu](../development/sso-microsoft-entra.md).
+Natívny klient (desktop, mobil) má vlastnú lokálnu konfiguráciu (nie `kyberware.json` — ten je
+serverový) — pozri [SSO sprievodcu](../development/sso-microsoft-entra.md).
 
 ### `Api`
 
@@ -109,8 +108,20 @@ WASM klient má vlastnú konfiguráciu v `Kyberware.Web.Client/wwwroot/appsettin
 
 | Kľúč | Popis |
 | --- | --- |
-| `Api:BaseUrl` | Voliteľná base URL verejného API (pre WASM klienta z iného hostu) |
-| `Api:Cors:AllowedOrigins` | Povolené originy pre CORS (verejné API) |
+| `Api:BaseUrl` | Voliteľná base URL verejného API (pre webview/hybrid klientov z iného hostu) |
+| `Api:Cors:AllowedOrigins` | Povolené originy pre CORS (natívne klienty CORS nepotrebujú, ADR-0016) |
+
+### `Client`
+
+Kompatibilita natívneho klienta (ADR-0019 bod 4).
+
+```json
+{ "Client": { "MinSupportedVersion": "" } }
+```
+
+| Kľúč | Popis |
+| --- | --- |
+| `Client:MinSupportedVersion` | Minimálna podporovaná SemVer verzia klienta. Prázdne = kontrola vypnutá. Klient posiela svoju verziu v hlavičke `X-Client-Version`; ak je staršia, API vráti `426 Upgrade Required` |
 
 ### `Features`
 
@@ -155,7 +166,7 @@ Riadiace bezpečnostné jadro **MCP** (ADR-0014). Detail: [MCP](../architecture/
 ### `Serilog`
 
 Logovanie (Console + File + EventLog). Meno aplikácie (`Application`) sa nastavuje
-**programovo** per hostiteľ (`Kyberware.Web` / `Kyberware.Api`), zvyšok je v configu.
+**programovo** v `Kyberware.Api`, zvyšok je v configu.
 
 ```json
 {
@@ -183,17 +194,18 @@ Verzia a build **nie sú v editovateľnom configu** — generujú sa pri builde 
 číta `BuildInfo` (`Kyberware.Shared`); ak `build-info.json` chýba, použije sa
 `AssemblyInformationalVersion`.
 
-Sprístupnené cez **`GET /api/admin/info`**:
+Sprístupnené cez **`GET /api/v1/admin/info`**:
 
 ```json
 {
   "application": "Kyberware",
   "environment": "Production",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "commit": "c7f2fd6",
   "builtUtc": "2026-06-21T18:51:54Z",
   "authenticationEnabled": false,
-  "serverTimeUtc": "..."
+  "serverTimeUtc": "...",
+  "minSupportedClientVersion": null
 }
 ```
 
@@ -211,15 +223,14 @@ Nested kľúče v env premenných sa oddeľujú **dvoma podčiarknikmi** (`__`).
 
 ## Ako si pozrieť efektívnu konfiguráciu
 
-- **`GET /api/admin/info`** — verzia, build, prostredie, stav SSO.
-- **`GET /api/admin/configuration`** — celý dump efektívnej konfigurácie (citlivé hodnoty maskované).
-- Web SPA má stránku **`/configuration`**, ktorá volá druhý endpoint.
+- **`GET /api/v1/admin/info`** — verzia, build, prostredie, stav SSO.
+- **`GET /api/v1/admin/configuration`** — celý dump efektívnej konfigurácie (citlivé hodnoty maskované).
 
 ## Maskovanie citlivých hodnôt
 
-`/api/admin/configuration` maskuje hodnoty kľúčov obsahujúcich `password`, `pwd`,
+`/api/v1/admin/configuration` maskuje hodnoty kľúčov obsahujúcich `password`, `pwd`,
 `secret`, `apikey`, `api_key`, `token`, `connectionstring` a `password=...` segmenty.
-Logika: `src/Kyberware.Web/Endpoints/AdminConfigurationEndpoints.cs`.
+Logika: `src/Kyberware.Api/Endpoints/AdminConfigurationEndpoints.cs`.
 
 ## Pravidlá
 

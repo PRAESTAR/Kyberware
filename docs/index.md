@@ -5,13 +5,16 @@ description: Integračná platforma postavená na .NET 10 — kompletná dokumen
 
 # Kyberware
 
-Integračná platforma pre prepojenie systémov s **plne klientským SPA admin rozhraním** a **REST API pre externé integrácie**, postavená na **.NET 10**, hostovaná na **Windows Server 2019 + IIS**.
+Integračná platforma pre prepojenie systémov s **jediným API hostiteľom** (`Kyberware.Api`) pre
+natívneho desktop klienta, mobilné appky a externé integrácie, postavená na **.NET 10**,
+hostovaná na **Windows Server 2019 + IIS**.
 
 !!! info "Stav projektu"
     **`1.0.0` — Core (základný kameň).** Jadro platformy je ucelene zostavené a pripravené
     na nasadenie na Windows Server 2019 + IIS: Clean Architecture, bezpečnostné jadro **MCP**,
-    crypto-agilita (post-quantum ready), úvodná MS SQL schéma a príprava API pre mobil. Ďalšie
-    biznis funkcie sa pridávajú na vetvu `develop`.
+    crypto-agilita (post-quantum ready), úvodná MS SQL schéma a jeden API hostiteľ pripravený pre
+    natívny desktop klienta aj mobil ([ADR-0019](architecture/decisions/0019-desktop-client-architecture.md)).
+    Ďalšie biznis funkcie sa pridávajú na vetvu `develop`.
 
 ## Kľúčové vlastnosti
 
@@ -21,13 +24,13 @@ Integračná platforma pre prepojenie systémov s **plne klientským SPA admin r
 
     ---
 
-    Frontend (Blazor WebAssembly) aj backend (ASP.NET Core) v jednom jazyku. Zdieľané DTO medzi klientom a serverom — typesafe end-to-end.
+    API (ASP.NET Core) aj natívny klient `Kyberware.Desktop` (MAUI Blazor Hybrid) v jednom jazyku. Zdieľané DTO medzi klientom a serverom — typesafe end-to-end.
 
-- :material-rocket-launch-outline: **Moderný SPA**
+- :material-shield-lock-outline: **Klient bez prehliadača**
 
     ---
 
-    Blazor WebAssembly s vlastným odľahčeným CSS (bez frameworku). Plnohodnotné single-page rozhranie bez postbackov, klientske routovanie.
+    Žiadne browser SPA — natívny desktop/mobilný klient (ADR-0019) sa pripája výhradne cez hardenené API, nikdy priamo na databázu.
 
 - :material-database: **Dvojitá dátová vrstva**
 
@@ -71,11 +74,9 @@ Integračná platforma pre prepojenie systémov s **plne klientským SPA admin r
 
 ```mermaid
 flowchart LR
-    Browser([Prehliadač])
+    Client[Desktop / mobil<br/>natívny klient]
     subgraph Server[Windows Server 2019 + IIS]
-        WebHost[Kyberware.Web<br/>WASM host + admin API]
-        WASM[Kyberware.Web.Client<br/>Blazor WebAssembly]
-        ApiHost[Kyberware.Api<br/>REST API]
+        ApiHost[Kyberware.Api<br/>jediný API hostiteľ]
         subgraph Layers[Doménové vrstvy]
             App[Application]
             Domain[Domain]
@@ -87,11 +88,7 @@ flowchart LR
     Mongo[(MongoDB)]
     External[Externé systémy]
 
-    Browser -- HTTPS --> WebHost
-    WebHost -- statické WASM bundle --> Browser
-    Browser <-. JSON / API .-> WebHost
-    Browser <-. JSON / API .-> ApiHost
-    WebHost --> App
+    Client <-. HTTPS / JSON .-> ApiHost
     ApiHost --> App
     App --> Domain
     App --> Shared
@@ -108,5 +105,5 @@ Detaily: [Architektúra → Prehľad](architecture/overview.md).
 
 - **ADR** = *Architecture Decision Record*. Každé významné rozhodnutie má vlastný číslovaný dokument v `docs/architecture/decisions/`.
 - Príklady kódu sú v **C# 13 / .NET 10** ak nie je uvedené inak.
-- Cesty k súborom sú relatívne k root-u repozitára (napr. `src/Kyberware.Web/Program.cs`).
+- Cesty k súborom sú relatívne k root-u repozitára (napr. `src/Kyberware.Api/Program.cs`).
 - Slovenský jazyk pre vysvetľujúci text, **anglické technické termíny** (entity, repository, controller, ...) ostávajú originálne.

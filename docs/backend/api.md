@@ -1,6 +1,8 @@
-# Kyberware.Api — verejné REST API
+# Kyberware.Api — jediný API hostiteľ
 
-Projekt `Kyberware.Api` slúži ako **REST API pre externé integračné rozhrania** vrátane **natívnych mobilných aplikácií** (iOS/Android). Beží ako samostatný IIS site / app, aby sme ho mohli škálovať nezávisle od admin webového rozhrania.
+Projekt `Kyberware.Api` je od [ADR-0019](../architecture/decisions/0019-desktop-client-architecture.md)
+**jediný API hostiteľ** platformy — verejné integračné REST API (`/api/v1/*`), admin API pre natívneho
+desktop klienta (`/api/v1/admin/*`) aj rozhranie pre **natívne mobilné aplikácie** (iOS/Android).
 
 !!! tip "Verzovanie a mobil"
     Verejné endpointy sú **verzované** pod `/api/v1` (napr. `/api/v1/health`), chyby sú **ProblemDetails**
@@ -48,7 +50,14 @@ V dev móde je dostupný na `/openapi/v1.json` (default cesta z `Microsoft.AspNe
 
 | Metóda | Cesta | Popis |
 | --- | --- | --- |
-| `GET` | `/api/v1/health` | Liveness check, vráti verziu (SemVer) a UTC čas |
+| `GET` | `/api/v1/health` | Liveness check, vráti verziu (SemVer) a UTC čas — anonymné |
+| `GET` | `/api/v1/admin/info` | Verzia, build, prostredie, stav SSO, `MinSupportedClientVersion` |
+| `GET` | `/api/v1/admin/configuration` | Efektívna konfigurácia s maskovanými citlivými hodnotami |
+| `GET` | `/api/v1/admin/mcp` | Stav MCP — režim, počítadlá, posledné signály (bez PII) |
+| `GET/POST` | `/api/v1/admin/mcp/control/*` | Control plane MCP — master heslo, mimo SSO ([MCP](../architecture/mcp.md)) |
+
+Admin skupina (`/api/v1/admin/*`, presunutá z bývalého `Kyberware.Web`, ADR-0019) sa mapuje za
+loginom keď je auth zapnutá, v Development anonymne, v produkcii bez auth vôbec.
 
 Pribudnú integračné endpointy ako `/api/integrations/{id}/messages`, `/api/webhooks/{partner}` a podobne.
 

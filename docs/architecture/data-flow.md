@@ -1,35 +1,38 @@
 # Tok dát
 
-Tento dokument popisuje, ako prechádza request systémom — od prehliadača cez WASM klienta, hostiteľa, Application a Infrastructure vrstvu až k databázam alebo externým systémom.
+Tento dokument popisuje, ako prechádza request systémom — od natívneho klienta cez hostiteľa,
+Application a Infrastructure vrstvu až k databázam alebo externým systémom.
 
-## Tok pre admin akciu (Web SPA)
+## Tok pre admin akciu (natívny klient, ADR-0019)
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant U as Používateľ
-    participant B as Prehliadač<br/>(WASM)
-    participant W as Kyberware.Web
+    participant C as Natívny klient<br/>(desktop / mobil)
+    participant Api as Kyberware.Api
     participant App as Application
     participant Inf as Infrastructure
     participant DB as MS SQL / Mongo
 
-    U->>B: navigácia / akcia
-    B->>W: HTTP GET /api/admin/...
-    W->>App: use-case (handler)
+    U->>C: akcia v appke
+    C->>Api: HTTPS GET /api/v1/admin/...<br/>(Bearer token, PKCE)
+    Api->>App: use-case (handler)
     App->>Inf: repozitár / služba (cez interface)
     Inf->>DB: SQL / Mongo dotaz
     DB-->>Inf: dáta
     Inf-->>App: doménové entity
-    App-->>W: DTO (Kyberware.Shared)
-    W-->>B: JSON
-    B-->>U: render Razor komponentu
+    App-->>Api: DTO (Kyberware.Shared)
+    Api-->>C: JSON
+    C-->>U: render UI
 ```
 
 **Dôležité body:**
 
-- WASM klient nikdy nevolá databázu priamo. Komunikuje len cez HTTP.
-- Web hostiteľ vystavuje **iba admin endpointy** (`/api/admin/*`). Nikdy neobsahuje verejné integračné API.
+- Natívny klient **nikdy** nevolá databázu priamo — komunikuje výlučne cez HTTPS na `Kyberware.Api`
+  (DB zostáva plne interná, ADR-0019).
+- `Kyberware.Api` vystavuje verejné integračné API (`/api/v1/*`) **aj** admin endpointy
+  (`/api/v1/admin/*`) — jeden hardenený vstup pre všetkých klientov.
 - DTO sú definované v `Kyberware.Shared/Configuration/...` — rovnaký typ na strane servera aj klienta. Žiadne ručné mapovanie JSON.
 
 ## Tok pre externú integráciu (REST API)
@@ -63,7 +66,7 @@ sequenceDiagram
 
 ### 1. Závislosti smerujú dovnútra
 
-Hostitelia (Web, Api) → Application → Domain. Infrastructure implementuje rozhrania definované v Application/Domain. Zobrazené ako [Architektúra → Prehľad](overview.md).
+Hostiteľ (`Kyberware.Api`) → Application → Domain. Infrastructure implementuje rozhrania definované v Application/Domain. Zobrazené ako [Architektúra → Prehľad](overview.md).
 
 ### 2. Žiadna domáca logika v controlleroch ani endpointoch
 

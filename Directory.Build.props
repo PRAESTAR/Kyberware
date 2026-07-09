@@ -39,7 +39,7 @@
   -->
   <Target Name="GenerateKyberwareBuildInfo"
           BeforeTargets="AssignTargetPaths"
-          Condition="'$(MSBuildProjectName)' == 'Kyberware.Web' Or '$(MSBuildProjectName)' == 'Kyberware.Api'">
+          Condition="'$(MSBuildProjectName)' == 'Kyberware.Api'">
     <Exec Command="git rev-parse --short HEAD"
           WorkingDirectory="$(MSBuildProjectDirectory)"
           ConsoleToMSBuild="true"

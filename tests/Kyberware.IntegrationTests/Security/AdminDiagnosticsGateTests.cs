@@ -1,6 +1,6 @@
 using System.Net;
 using FluentAssertions;
-using Kyberware.Web.Authentication;
+using Kyberware.Api.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Hosting;
@@ -8,25 +8,26 @@ using Microsoft.Extensions.Hosting;
 namespace Kyberware.IntegrationTests.Security;
 
 /// <summary>
-/// Audit testy diagnostických admin endpointov proti **reálnemu** hostiteľovi Kyberware.Web
-/// (WebApplicationFactory, skutočný Program.cs pipeline). Invarianty:
+/// Audit testy diagnostických admin endpointov proti **reálnemu** hostiteľovi Kyberware.Api
+/// (WebApplicationFactory, skutočný Program.cs pipeline; ADR-0019 — presunuté z bývalého
+/// Kyberware.Web). Invarianty:
 /// (1) v Development bez auth sú diagnostiky anonymne **funkčné** — 200 + dáta, nie 500
 ///     (regresia: authorization metadáta na endpointe bez UseAuthorization middleware);
-/// (2) v produkcii bez auth sa diagnostiky **nemapujú** — fallback vráti prázdne telo,
-///     žiadny únik configu/buildu/stavu MCP.
+/// (2) v produkcii bez auth sa diagnostiky **nemapujú** — 404, žiadny únik
+///     configu/buildu/stavu MCP.
 /// </summary>
 public sealed class AdminDiagnosticsGateTests
 {
-    // Marker typ z Kyberware.Web assembly — trieda Program existuje vo Web aj Api hoste,
-    // takže WebApplicationFactory<Program> by bola nejednoznačná referencia (a endpointy sú statické).
+    // Marker typ z Kyberware.Api assembly (trieda Program je zdieľaná/nejednoznačná pre
+    // WebApplicationFactory<Program>, keďže je partial a interná v hostiteľskom projekte).
     private static WebApplicationFactory<AuthenticationOptions> CreateFactory(string environment) =>
         new WebApplicationFactory<AuthenticationOptions>()
             .WithWebHostBuilder(builder => builder.UseEnvironment(environment));
 
     [Theory]
-    [InlineData("/api/admin/info")]
-    [InlineData("/api/admin/configuration")]
-    [InlineData("/api/admin/mcp")]
+    [InlineData("/api/v1/admin/info")]
+    [InlineData("/api/v1/admin/configuration")]
+    [InlineData("/api/v1/admin/mcp")]
     public async Task Development_bez_auth_diagnostika_je_funkcna(string path)
     {
         using var factory = CreateFactory(Environments.Development);
@@ -41,9 +42,9 @@ public sealed class AdminDiagnosticsGateTests
     }
 
     [Theory]
-    [InlineData("/api/admin/info")]
-    [InlineData("/api/admin/configuration")]
-    [InlineData("/api/admin/mcp")]
+    [InlineData("/api/v1/admin/info")]
+    [InlineData("/api/v1/admin/configuration")]
+    [InlineData("/api/v1/admin/mcp")]
     public async Task Produkcia_bez_auth_diagnostika_sa_nemapuje(string path)
     {
         using var factory = CreateFactory(Environments.Production);
@@ -51,8 +52,11 @@ public sealed class AdminDiagnosticsGateTests
 
         using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
 
-        // Nenamapovaná cesta spadne do prázdneho fallbacku — podstatné je, že NEuniknú žiadne dáta.
-        (await response.Content.ReadAsStringAsync()).Should().BeEmpty(
-            "v produkcii s vypnutou auth nesmie diagnostika vrátiť žiadne dáta");
+        // Kyberware.Api nemá (na rozdiel od bývalého Web) univerzálny MapFallback — nenamapovaná
+        // cesta padne na štandardné 404 smerovania. Podstatné je, že NEuniknú žiadne dáta.
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound,
+            "v produkcii s vypnutou auth sa diagnostika nemapuje vôbec");
+        (await response.Content.ReadAsStringAsync()).Should().NotContain("mode",
+            "žiadne dáta configu/MCP nesmú uniknúť ani v tele 404 odpovede");
     }
 }

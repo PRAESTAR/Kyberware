@@ -1,8 +1,13 @@
 # ADR-0010: Web SSO cez server-side OIDC (interaktívny login)
 
-* **Status:** prijaté
+* **Status:** supersedované [ADR-0019](0019-desktop-client-architecture.md)
 * **Dátum:** 2026-06-24
 * **Autor:** MAGØRS, organisation.
+
+!!! warning "Rozhodnutie už neplatí"
+    `Kyberware.Web` (interaktívny OIDC web-app login popísaný nižšie) bol zrušený —
+    [ADR-0019](0019-desktop-client-architecture.md) ho nahrádza natívnym desktop klientom
+    s public client + PKCE modelom (rovnaký ako mobil, ADR-0016). Dokument ostáva ako historický záznam.
 
 ## Kontext
 
