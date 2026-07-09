@@ -7,11 +7,11 @@
 Rozhodnutie: [ADR-0014](decisions/0014-mcp-master-control-program.md).
 
 !!! success "Stav — F1–F5 implementované (Passive)"
-    Jadro `Kyberware.Core` + edge seam je hotové a votkané v oboch hostiteľoch; default beží v
+    Jadro `Kyberware.Core` + edge seam je hotové a votkané v hostiteľovi (`Kyberware.Api`); default beží v
     `Passive` (pozoruje, deteguje known-bad + honeypoty/canary, vedie baseline a **odporúča**
     throttle/block — žiadne zasahovanie). Reverzibilné odpovede sa **aplikujú len v `Active`**;
     **nezvratné (lockdown) nikdy automaticky** — len cez human-in-the-loop. Stav cez
-    `GET /api/admin/mcp`; **ovládanie cez control plane** (master heslo, mimo SSO). Ďalší krok:
+    `GET /api/v1/admin/mcp`; **ovládanie cez control plane** (master heslo, mimo SSO). Ďalší krok:
     ML.NET model (keď budú dáta).
 
 ## Prečo „v jadre" a nie modul
@@ -101,16 +101,16 @@ riadi **jedno fixné master heslo** (break-glass / root) — žiadne SSO, žiadn
 
 ### Implementované (control plane)
 
-Endpointy `/api/admin/mcp/control/*` sú **mimo SSO** a vyžadujú master heslo v hlavičke
+Endpointy `/api/v1/admin/mcp/control/*` sú **mimo SSO** a vyžadujú master heslo v hlavičke
 `X-Mcp-Master` (overené **Argon2id** cez `Kyberware.Security` proti `Mcp:Control:Verifier`). Sú
 **vyňaté z MCP edge seamu** (aby sa dal lockdown zrušiť); ak verifier nie je nastavený, control plane
 je **vypnutý**.
 
 | Endpoint | Účel |
 | --- | --- |
-| `GET /api/admin/mcp/control/status` | efektívny režim + override + stav lockdownu |
-| `POST /api/admin/mcp/control/mode` `{ "mode": "Active" }` | beh-time prepnúť režim (override configu) |
-| `POST /api/admin/mcp/control/lockdown` `{ "enabled": true }` | **human-in-the-loop** — zapnúť/zrušiť lockdown |
+| `GET /api/v1/admin/mcp/control/status` | efektívny režim + override + stav lockdownu |
+| `POST /api/v1/admin/mcp/control/mode` `{ "mode": "Active" }` | beh-time prepnúť režim (override configu) |
+| `POST /api/v1/admin/mcp/control/lockdown` `{ "enabled": true }` | **human-in-the-loop** — zapnúť/zrušiť lockdown |
 
 Lockdown (`IMcpControlState.IsLockedDown`) → jadro **blokuje všetko** (403) okrem control plane a health.
 
@@ -171,12 +171,12 @@ Projekt **`Kyberware.Core`** (jadro, **nie modul**) obsahuje:
   (`CanaryRule`) → maximálne riziko (100) pri zásahu; **integrity self-check** (`McpIntegrityMonitor`,
   opt-in `IntegrityEnabled` — periodický SHA-256 hash kritických súborov, zmena = alert); **dashboard**
   dáta cez `IMcpStatus` / `InMemoryMcpStatus` (počítadlá + posledné signály) a endpoint
-  **`GET /api/admin/mcp`** (za loginom).
+  **`GET /api/v1/admin/mcp`** (za loginom).
 
 **Edge seam** (`UseKyberwareMcp` v `Kyberware.Hosting`) je **dvojfázový**: pri `Off` sa **vôbec nepridá**
 (nulová réžia); inak na vstupe pre-screen-uje baseline subjektu (v `Active` throttle → **429**, block → **403**)
 a na výstupe pozoruje request (metóda, cesta, status — bez PII), vyhodnotí pravidlá, alertuje a aktualizuje
-baseline. Zapojené v `Kyberware.Web` aj `Kyberware.Api`. Pokryté unit testami (pravidlá, engine, baseline,
+baseline. Zapojené v `Kyberware.Api` (jedinom API hostiteľovi, ADR-0019). Pokryté unit testami (pravidlá, engine, baseline,
 detektor, governor/screen) a audit testami (Passive nemení odpoveď, `Off` no-op).
 
 !!! note "ML.NET — zámerne odložené"

@@ -1,13 +1,13 @@
 using Kyberware.Shared.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace Kyberware.Web.Endpoints;
+namespace Kyberware.Api.Endpoints;
 
 /// <summary>
 /// Admin endpoint s verziou, buildom a základným runtime info o aplikácii. Odhaľuje commit,
 /// prostredie a stav auth → prístup riadi hostiteľ na úrovni skupiny (<c>Program.cs</c>):
 /// za loginom keď je auth zapnutá; v Development bez auth anonymne; v produkcii bez auth
-/// sa nemapuje. Pre verejnú liveness slúži <c>/api/admin/health</c>.
+/// sa nemapuje. Pre verejnú liveness slúži <c>/api/v1/health</c>.
 /// </summary>
 public static class AdminInfoEndpoints
 {
@@ -27,7 +27,8 @@ public static class AdminInfoEndpoints
                 Commit: build.Commit,
                 BuiltUtc: build.BuiltUtc,
                 AuthenticationEnabled: configuration.GetValue<bool>("Authentication:Enabled"),
-                ServerTimeUtc: DateTimeOffset.UtcNow));
+                ServerTimeUtc: DateTimeOffset.UtcNow,
+                MinSupportedClientVersion: configuration["Client:MinSupportedVersion"] is { Length: > 0 } min ? min : null));
         })
         .WithTags("admin", "info")
         .WithName("GetApplicationInfo")

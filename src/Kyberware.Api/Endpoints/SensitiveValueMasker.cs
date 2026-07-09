@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Kyberware.Web.Endpoints;
+namespace Kyberware.Api.Endpoints;
 
 /// <summary>
 /// Maskovanie citlivých konfiguračných hodnôt pred odoslaním klientovi (admin config view).

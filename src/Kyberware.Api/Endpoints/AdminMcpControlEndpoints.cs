@@ -2,7 +2,7 @@ using Kyberware.Core.Mcp;
 using Kyberware.Security.Passwords;
 using Microsoft.Extensions.Options;
 
-namespace Kyberware.Web.Endpoints;
+namespace Kyberware.Api.Endpoints;
 
 /// <summary>
 /// Control plane MCP (ADR-0014) — ovládanie MCP **mimo SSO**, cez jedno **master heslo** (hlavička

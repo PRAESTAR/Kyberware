@@ -1,5 +1,5 @@
 using FluentAssertions;
-using Kyberware.Web.Endpoints;
+using Kyberware.Api.Endpoints;
 
 namespace Kyberware.IntegrationTests.Security;
 

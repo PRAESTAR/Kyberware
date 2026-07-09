@@ -8,8 +8,6 @@
     <Project Path="src/Kyberware.Infrastructure/Kyberware.Infrastructure.csproj" />
     <Project Path="src/Kyberware.Security/Kyberware.Security.csproj" />
     <Project Path="src/Kyberware.Shared/Kyberware.Shared.csproj" />
-    <Project Path="src/Kyberware.Web.Client/Kyberware.Web.Client.csproj" />
-    <Project Path="src/Kyberware.Web/Kyberware.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Kyberware.Benchmarks/Kyberware.Benchmarks.csproj" />

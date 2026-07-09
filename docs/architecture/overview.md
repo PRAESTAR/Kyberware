@@ -1,31 +1,32 @@
 # Architektúra — prehľad
 
-Kyberware používa **Clean Architecture** so štyrmi vrstvami a **tromi hostiteľmi**. Cieľ je oddeliť doménovú logiku od infraštruktúry a UI tak, aby sa dali nezávisle meniť, testovať a nasadzovať.
+Kyberware používa **Clean Architecture** so štyrmi vrstvami a **jedným API hostiteľom**
+([ADR-0019](decisions/0019-desktop-client-architecture.md) — natívny desktop klient nahradil
+browser web UI, `Kyberware.Web`/`Web.Client` boli zrušené). Cieľ je oddeliť doménovú logiku od
+infraštruktúry a klientov tak, aby sa dali nezávisle meniť, testovať a nasadzovať.
 
 ## Systémový kontext
 
 Zatiaľ je to samotný systém **Kyberware** (s [MCP](mcp.md) jadrom vnútri), vedľa **dve databázy**
-(MS SQL + MongoDB) a **verejné API**. Keď pribudnú moduly, dokreslíme ich sem ako súčasti vnútri
-Kyberware.
+(MS SQL + MongoDB, plne interné — nikdy priamo dostupné klientom) a **jeden API hostiteľ**
+(`Kyberware.Api`), ktorému hovoria natívny desktop klient (budúci `Kyberware.Desktop`, MAUI
+Blazor Hybrid), budúca mobilná appka aj externí partneri. Keď pribudnú moduly, dokreslíme ich
+sem ako súčasti vnútri Kyberware.
 
 ```mermaid
 flowchart LR
-    Admin["Admin / klient<br/>Blazor WASM"]
+    Client["Desktop klient / mobil<br/>(natívny, public client + PKCE)"]
     Partner["Externý partner<br/>integrácie"]
     subgraph KW["Kyberware — Windows Server 2019 + IIS"]
         direction TB
-        Web["Kyberware.Web<br/>admin host + SPA"]
-        Api["Kyberware.Api<br/>verejné REST API"]
+        Api["Kyberware.Api<br/>jediný API hostiteľ<br/>(admin + verejné REST)"]
         MCP{{"MCP — riadiace<br/>bezpečnostné jadro"}}
-        Web -. cez MCP .- MCP
         Api -. cez MCP .- MCP
     end
     SQL[("MS SQL<br/>transakčné dáta")]
     Mongo[("MongoDB<br/>payloady · audit")]
-    Admin --> Web
+    Client --> Api
     Partner --> Api
-    Web --> SQL
-    Web --> Mongo
     Api --> SQL
     Api --> Mongo
 ```
@@ -34,7 +35,7 @@ flowchart LR
 
 ```mermaid
 graph TD
-    UI[UI / Hosts<br/>Web, Web.Client, Api]
+    UI[Hosts<br/>Api]
     APP[Application<br/>use-cases, services, DTO, validácie]
     DOM[Domain<br/>entity, hodnotové objekty]
     INF[Infrastructure<br/>EF Core, MongoDB, integrácie]
@@ -71,16 +72,16 @@ graph TD
 ### 4. Shared (`Kyberware.Shared`)
 
 - **Bez závislostí** na žiadnej inej Kyberware vrstve.
-- Obsahuje primitívy zdieľané všade vrátane Blazor WASM klienta: `Result`, `Result<T>`, `AppError`, `AppErrorKind`, DTO posielané po sieti (`ConfigurationViewDto`, ...).
-- Dôležité: **nikdy** sem nepridávaj entity ani EF Core typy — kompiloval by sa do WASM bundle a vyniesol by databázové schémy do prehliadača.
+- Obsahuje primitívy zdieľané naprieč hostiteľom a natívnymi klientmi: `Result`, `Result<T>`,
+  `AppError`, `AppErrorKind`, DTO posielané po sieti (`ApplicationInfoDto`, `ConfigurationViewDto`, ...).
+- Dôležité: **nikdy** sem nepridávaj entity ani EF Core typy — tieto DTO putujú aj do natívneho
+  desktop klienta (`Kyberware.Desktop`, MAUI Blazor Hybrid), takže by vyniesli databázové schémy mimo servera.
 
 ## Hostitelia
 
 | Projekt | Port (dev) | Účel |
 | --- | --- | --- |
-| `Kyberware.Web` | 1337 / 7114 | ASP.NET Core hostiteľ — serveruje Blazor WASM + admin minimal-API |
-| `Kyberware.Web.Client` | — | Blazor WebAssembly SPA (bundle servuje `Kyberware.Web`) |
-| `Kyberware.Api` | 5084 / 7100 | REST API pre externé integračné rozhrania |
+| `Kyberware.Api` | 5084 / 7100 | **Jediný API hostiteľ** — verejné integračné REST API (`/api/v1`) aj admin API (`/api/v1/admin`) pre desktop klienta, mobil a partnerov (ADR-0019) |
 
 Detail jednotlivých projektov: [Projekty](projects.md).
 
@@ -88,11 +89,10 @@ Detail jednotlivých projektov: [Projekty](projects.md).
 
 !!! warning "Pravidlá referencií medzi projektmi"
     - **Domain** nesmie referencovať nikoho.
-    - **Shared** nesmie referencovať Domain ani Application (aby ostal použiteľný v WASM klientovi).
+    - **Shared** nesmie referencovať Domain ani Application (aby ostal použiteľný aj v natívnom klientovi).
     - **Application** referencuje Domain + Shared.
     - **Infrastructure** referencuje Application + Domain + Shared.
-    - **Hostitelia** (Web, Api) referencujú Application + Infrastructure + Shared.
-    - **Web.Client** (WASM) referencuje **iba Shared** — nikdy nie Domain ani Infrastructure.
+    - **Hostiteľ** (`Kyberware.Api`) referencuje Application + Infrastructure + Security + Shared.
 
 ## Princípy
 

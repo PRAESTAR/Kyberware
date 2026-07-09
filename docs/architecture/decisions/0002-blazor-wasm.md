@@ -1,7 +1,13 @@
 # ADR-0002: Blazor WebAssembly pre admin SPA
 
-* **Status:** prijaté
+* **Status:** čiastočne supersedované [ADR-0019](0019-desktop-client-architecture.md)
 * **Dátum:** 2026-04-29
+
+!!! info "Čiastočne supersedované"
+    Browser Blazor WebAssembly (`Kyberware.Web`/`Web.Client`) bol zrušený —
+    [ADR-0019](0019-desktop-client-architecture.md) nahrádza ho natívnym desktop klientom
+    (MAUI Blazor Hybrid). Dôvod „prečo Blazor" (typovosť, zdieľané DTO, C# naprieč vrstvami)
+    nižšie **ostáva platný** — mení sa len spôsob doručenia (natívny Hybrid namiesto browser WASM).
 
 ## Kontext
 

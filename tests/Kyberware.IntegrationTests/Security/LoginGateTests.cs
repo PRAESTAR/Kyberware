@@ -2,7 +2,7 @@ using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using FluentAssertions;
-using Kyberware.Web.Authentication;
+using Kyberware.Api.Authentication;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -18,10 +18,12 @@ using Microsoft.Extensions.Options;
 namespace Kyberware.IntegrationTests.Security;
 
 /// <summary>
-/// Audit testy login gate (ADR-0010): pri vypnutej auth beží web anonymne; pri zapnutej
-/// musí byť každá stránka za prihlásením (FallbackPolicy = RequireAuthenticatedUser), iba
-/// health ostáva anonymné. Gate sa testuje cez in-memory <see cref="TestServer"/> so stub
-/// schémou — overuje rovnaký autorizačný invariant ako produkcia, bez reálnej Entry/OIDC.
+/// Audit testy resource-server gate (ADR-0006, ADR-0019): pri vypnutej auth beží API anonymne;
+/// pri zapnutej musí byť každá cesta bez explicitného <c>[AllowAnonymous]</c> za prihlásením
+/// (FallbackPolicy = RequireAuthenticatedUser) — platí aj pre úplne nenamapované cesty (ASP.NET
+/// Core aplikuje FallbackPolicy aj keď nenájde endpoint). Gate sa testuje cez in-memory
+/// <see cref="TestServer"/> so stub schémou — overuje rovnaký autorizačný invariant ako
+/// produkcia, bez reálnej Entra/OIDC.
 /// </summary>
 public sealed class LoginGateTests
 {
@@ -37,7 +39,7 @@ public sealed class LoginGateTests
 
         var enabled = new ServiceCollection().AddKyberwareAuthentication(configuration);
 
-        enabled.Should().BeFalse("pri Enabled=false sa auth neregistruje a web beží anonymne");
+        enabled.Should().BeFalse("pri Enabled=false sa auth neregistruje a API beží anonymne");
     }
 
     [Fact]
@@ -46,7 +48,7 @@ public sealed class LoginGateTests
         using var host = await StartGatedHostAsync();
         using var client = host.GetTestServer().CreateClient();
 
-        using var response = await client.GetAsync(new Uri("/api/admin/health", UriKind.Relative));
+        using var response = await client.GetAsync(new Uri("/api/v1/health", UriKind.Relative));
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
@@ -105,7 +107,7 @@ public sealed class LoginGateTests
                         app.UseAuthorization();
                         app.UseEndpoints(endpoints =>
                         {
-                            endpoints.MapGet("/api/admin/health", () => Results.Ok("ok")).AllowAnonymous();
+                            endpoints.MapGet("/api/v1/health", () => Results.Ok("ok")).AllowAnonymous();
                             endpoints.MapFallback(() => Results.Ok());
                         });
                     });

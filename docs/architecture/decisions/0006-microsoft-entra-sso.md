@@ -1,7 +1,14 @@
 # ADR-0006: Microsoft Entra SSO ako jediný spôsob prihlásenia
 
-* **Status:** prijaté (infraštruktúra pripravená, vypnutá v configu)
+* **Status:** čiastočne supersedované [ADR-0019](0019-desktop-client-architecture.md)
 * **Dátum:** 2026-04-29
+
+!!! info "Čiastočne supersedované"
+    Entra SSO ako jediný spôsob prihlásenia **ostáva platný**. Architektúra nižšie (Web.Client
+    s MSAL.js, samostatný `Kyberware.Web` resource server, 3 app registrations Api/Web/SPA) je
+    zrušená — [ADR-0019](0019-desktop-client-architecture.md) nahrádza ju **public client + PKCE**
+    modelom pre natívny klient (rovnaký princíp ako mobil, ADR-0016), jediným resource serverom
+    `Kyberware.Api`.
 
 ## Kontext
 

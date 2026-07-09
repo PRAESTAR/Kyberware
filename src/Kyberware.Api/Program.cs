@@ -1,8 +1,11 @@
 using Kyberware.Api.Authentication;
+using Kyberware.Api.ClientCompatibility;
+using Kyberware.Api.Endpoints;
 using Kyberware.Application;
 using Kyberware.Core.Mcp;
 using Kyberware.Hosting;
 using Kyberware.Infrastructure;
+using Kyberware.Security;
 using Kyberware.Shared.Configuration;
 using Microsoft.Extensions.Options;
 using Serilog;
@@ -58,6 +61,9 @@ builder.Services.AddKyberwareRateLimiting();
 // MCP — riadiace bezpečnostné jadro (ADR-0014). Vždy zapojené; správanie riadi Mcp:Mode. F1: pozoruje.
 builder.Services.AddKyberwareMcpCore(builder.Configuration);
 
+// Krypto vrstva (ADR-0009) — sprístupní okrem iného Argon2id hasher pre master heslo control plane MCP.
+builder.Services.AddKyberwareCryptography();
+
 builder.Services.AddOpenApi("v1", options =>
 {
     options.AddDocumentTransformer((document, _, _) =>
@@ -89,6 +95,10 @@ app.UseKyberwareSecurityHeaders();
 // MCP edge seam — pozoruje každý request (Off = nepridá sa). F1: žiadny vplyv na odpoveď.
 app.UseKyberwareMcp();
 
+// Kompatibilita natívneho klienta (desktop/mobil, ADR-0019 bod 4) — vypnutá, kým nie je
+// nastavená Client:MinSupportedVersion; bez hlavičky X-Client-Version sa nedotýka iných volaní.
+app.UseKyberwareClientCompatibility(builder.Configuration["Client:MinSupportedVersion"]);
+
 app.UseHttpsRedirection();
 
 app.UseRouting();
@@ -100,6 +110,31 @@ if (authEnabled)
 }
 
 app.MapControllers();
+
+// Admin endpointy (ADR-0019: presunuté z Kyberware.Web, verzované pod /api/v1/admin —
+// Kyberware.Api je odteraz jediný API hostiteľ pre desktop klienta, mobil aj integrácie).
+var adminGroup = app.MapGroup("/api/v1/admin");
+
+// Control plane MCP — mimo SSO (master heslo), vždy namapované. Vypnutý ak Mcp:Control:Verifier prázdny.
+adminGroup.MapAdminMcpControlEndpoints();
+
+// Diagnostické endpointy (efektívny config + detailné info + stav MCP) odhaľujú citlivé veci
+// (config strom, commit, stav auth) → mapujú sa IBA keď je zapnutá auth (za loginom) alebo
+// v Development (tam anonymne — lokálny vývoj bez SSO). V produkcii s vypnutou auth sa nemapujú.
+if (authEnabled || app.Environment.IsDevelopment())
+{
+    var diagnostics = adminGroup.MapGroup(string.Empty);
+    if (authEnabled)
+    {
+        // Gate sa aplikuje na celú skupinu tu (nie v endpointoch) — endpoint s authorization
+        // metadátami bez UseAuthorization middleware (auth vypnutá) by inak padal na 500.
+        diagnostics.RequireAuthorization();
+    }
+
+    diagnostics.MapAdminConfigurationEndpoints();
+    diagnostics.MapAdminInfoEndpoints();
+    diagnostics.MapAdminMcpEndpoints();
+}
 
 app.Run();
 

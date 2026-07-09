@@ -6,7 +6,22 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 
 ## [Unreleased]
 
-> Zatiaľ žiadne zmeny nad `1.0.0`.
+> **Natívny klient nahrádza browser web UI** ([ADR-0019](docs/architecture/decisions/0019-desktop-client-architecture.md)) — prvá fáza (backbone migrácia).
+
+### Zmenené
+- **`Kyberware.Web` a `Kyberware.Web.Client` zrušené** — celý solution má odteraz **jediný hostiteľ**, `Kyberware.Api`.
+- Admin endpointy (`configuration`, `info`, `mcp`, `mcp/control/*`) presunuté z `Kyberware.Web` do
+  `Kyberware.Api` pod **`/api/v1/admin/*`** — jeden hardenený vstupný bod pre verejné aj admin API.
+- Health check zjednotený na `GET /api/v1/health` (starý `/api/admin/health` z `Kyberware.Web` zaniká).
+- `ApplicationInfoDto` rozšírené o `MinSupportedClientVersion`.
+
+### Pridané
+- **`Client:MinSupportedVersion`** config + middleware — natívny klient posiela svoju verziu
+  v hlavičke `X-Client-Version`; staršia verzia dostane `426 Upgrade Required`.
+
+### Odstránené
+- Blazor WebAssembly SPA a súvisiace balíčky (`Microsoft.AspNetCore.Components.WebAssembly`,
+  `Microsoft.Authentication.WebAssembly.Msal`) z `Directory.Packages.props`.
 
 ## [1.0.0] - 2026-07-02
 

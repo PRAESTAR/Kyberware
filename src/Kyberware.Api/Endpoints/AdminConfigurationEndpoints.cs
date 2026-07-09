@@ -1,6 +1,6 @@
 using Kyberware.Shared.Configuration;
 
-namespace Kyberware.Web.Endpoints;
+namespace Kyberware.Api.Endpoints;
 
 /// <summary>
 /// Admin endpoint pre prehľad efektívnej konfigurácie aplikácie. Citlivé hodnoty sa **úplne

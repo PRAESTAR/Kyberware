@@ -21,14 +21,14 @@ CI pipeline ani znalosť projektu. Všetky príkazy sú v **PowerShell** (spúš
 5. **Spustíme** — najprv rýchlo cez Kestrel (na overenie), potom voliteľne cez IIS (produkcia).
 6. **Overíme**, že beží.
 
-Kyberware sa skladá z dvoch samostatne spustiteľných častí:
+Kyberware je od [ADR-0019](../architecture/decisions/0019-desktop-client-architecture.md) **jeden
+samostatne spustiteľný hostiteľ**:
 
 | Časť | Čo robí | Default HTTP port (dev) |
 | --- | --- | --- |
-| **`Kyberware.Web`** | Hostí Blazor WASM SPA (admin UI) + admin API | `1337` |
-| **`Kyberware.Api`** | REST API pre externé integrácie | `5084` |
+| **`Kyberware.Api`** | REST API pre externé integrácie aj admin endpointy (`/api/v1/admin/*`) | `5084` |
 
-Pre základné otestovanie stačí spustiť **`Kyberware.Web`** — to je hlavné používateľské rozhranie.
+Natívny klient (desktop, mobil) sa naň pripája cez HTTPS — na tomto serveri sa nespúšťa.
 
 ---
 
@@ -175,21 +175,23 @@ Hlavné kľúče (`config/kyberware.json`):
     `Database__SqlServer__ConnectionString=...` (nested kľúče oddeľuje `__`). Šablónu s ukážkovými
     kľúčmi nájdeš v [`config/kyberware.Local.json.example`](https://github.com/PRAESTAR/Kyberware/blob/develop/config/kyberware.Local.json.example).
 
-!!! tip "Verziu a build nasadenia zistíš cez `GET /api/admin/info`"
+!!! tip "Verziu a build nasadenia zistíš cez `GET /api/v1/admin/info`"
     Vráti verziu, git commit a čas buildu — užitočné na overenie, čo presne beží.
 
-### Zapnutie SSO loginu (Microsoft Entra) — voliteľné
+### Zapnutie SSO overenia (Microsoft Entra) — voliteľné
 
-Web štandardne beží anonymne. Na zapnutie prihlasovania ([ADR-0010](../architecture/decisions/0010-web-sso-oidc.md)):
+`Kyberware.Api` štandardne beží anonymne (resource server, JWT Bearer). Na zapnutie overenia
+([ADR-0006](../architecture/decisions/0006-microsoft-entra-sso.md)):
 
-1. V Entra zaregistruj **web app** s redirect URI **`https://<tvoj-host>/signin-oidc`** a vytvor **client secret**.
-2. Do **`config/kyberware.Local.json`** (alebo ENV) daj `TenantId`, `ClientId`, **`ClientSecret`**
-   a nastav `Authentication:Enabled = true`. Secret **nikdy** do `kyberware.json` v gite.
-3. Po reštarte IIS app poolu web pri otvorení presmeruje na **Microsoft login**; po prihlásení
-   vráti prázdne 200. `/api/admin/health` ostáva anonymné (pre probes).
+1. V Entra zaregistruj **`Kyberware.Api`** ako resource server (`Expose an API`, scope `access_as_user`) —
+   žiadny redirect URI, žiadny client secret.
+2. Do **`config/kyberware.Local.json`** (alebo ENV) daj `TenantId`, `ClientId`, `Audience`
+   a nastav `Authentication:Enabled = true`.
+3. Po reštarte IIS app poolu bude `/api/v1/admin/*` vyžadovať platný Bearer token; `/api/v1/health`
+   ostáva anonymné (pre probes).
 
-Pri IIS in-process nezabudni mať redirect URI presne podľa verejnej URL (`https://…/signin-oidc`).
-Plný postup (registrácia, scopes): [SSO návod](../development/sso-microsoft-entra.md).
+Natívny klient (desktop/mobil) sa registruje samostatne ako **public client + PKCE**.
+Plný postup (obe registrácie, scopes): [SSO návod](../development/sso-microsoft-entra.md).
 
 ---
 
@@ -205,9 +207,9 @@ Najjednoduchší spôsob — priamo zo zdrojákov (SDK už máš):
 ```powershell
 cd C:\Kyberware
 
-# Hlavná aplikácia (SPA + admin API) na všetkých sieťových rozhraniach, port 5000
+# Kyberware.Api na všetkých sieťových rozhraniach, port 5000
 $env:ASPNETCORE_ENVIRONMENT = "Production"
-dotnet run --project src\Kyberware.Web --configuration Release --urls "http://0.0.0.0:5000"
+dotnet run --project src\Kyberware.Api --configuration Release --urls "http://0.0.0.0:5000"
 ```
 
 - `--urls "http://0.0.0.0:5000"` — počúva na všetkých adresách (dostupné aj z iných strojov v sieti).
@@ -218,17 +220,17 @@ dotnet run --project src\Kyberware.Web --configuration Release --urls "http://0.
 
 ```powershell
 cd C:\Kyberware
-dotnet publish src\Kyberware.Web\Kyberware.Web.csproj -c Release -o C:\Kyberware\publish\web
+dotnet publish src\Kyberware.Api\Kyberware.Api.csproj -c Release -o C:\Kyberware\publish\api
 
-cd C:\Kyberware\publish\web
+cd C:\Kyberware\publish\api
 $env:ASPNETCORE_ENVIRONMENT = "Production"
-dotnet .\Kyberware.Web.dll --urls "http://0.0.0.0:5000"
+dotnet .\Kyberware.Api.dll --urls "http://0.0.0.0:5000"
 ```
 
 Ak chceš sprístupniť port zvonku, otvor ho vo firewalle:
 
 ```powershell
-New-NetFirewallRule -DisplayName "Kyberware Web 5000" -Direction Inbound `
+New-NetFirewallRule -DisplayName "Kyberware Api 5000" -Direction Inbound `
     -LocalPort 5000 -Protocol TCP -Action Allow
 ```
 
@@ -244,18 +246,9 @@ v samostatnom runbooku: **[IIS — konfigurácia a runbook](iis.md)**.
 V skratke:
 
 1. Nainštaluj **ASP.NET Core 10.0 Hosting Bundle** (`https://aka.ms/dotnet/10.0/dotnet-hosting-win.exe`) + `iisreset`.
-2. `dotnet publish` oboch hostiteľov (`Kyberware.Web`, `Kyberware.Api`) do `C:\inetpub\kyberware\web` a `...\api`.
-3. Vytvor app pooly typu **No Managed Code** a IIS sites s HTTPS certifikátom.
-4. Skopíruj `appsettings.Production.json` a nastav `ASPNETCORE_ENVIRONMENT=Production`.
-
-### (Voliteľné) Spustenie aj REST API
-
-`Kyberware.Api` je samostatná aplikácia — spustíš ju rovnako, len iný projekt a port:
-
-```powershell
-$env:ASPNETCORE_ENVIRONMENT = "Production"
-dotnet run --project src\Kyberware.Api --configuration Release --urls "http://0.0.0.0:5001"
-```
+2. `dotnet publish src\Kyberware.Api\Kyberware.Api.csproj` do `C:\inetpub\kyberware\api`.
+3. Vytvor app pool typu **No Managed Code** a IIS site s HTTPS certifikátom.
+4. Skopíruj `kyberware.Production.json` a nastav `ASPNETCORE_ENVIRONMENT=Production`.
 
 ---
 
@@ -264,30 +257,24 @@ dotnet run --project src\Kyberware.Api --configuration Release --urls "http://0.
 Kým aplikácia beží, otvor **druhé** PowerShell okno a over health endpoint:
 
 ```powershell
-# Kyberware.Web (port z kroku 5)
-Invoke-RestMethod http://localhost:5000/api/admin/health
+Invoke-RestMethod http://localhost:5000/api/v1/health
 ```
 
 Očakávaná odpoveď:
 
 ```json
-{ "status": "ok", "service": "Kyberware.Web", "environment": "Production", "version": "1.0.0", "utcNow": "..." }
+{ "status": "ok", "service": "Kyberware.Api", "environment": "Production", "version": "1.0.0", "utcNow": "..." }
 ```
 
-Ďalšie kontroly:
+V Development prostredí (alebo za zapnutou auth) over aj admin diagnostiku:
 
 ```powershell
-# Admin konfigurácia (citlivé hodnoty sú maskované)
-Invoke-RestMethod http://localhost:5000/api/admin/configuration
-
-# Ak beží aj API (port 5001) — verejné endpointy sú verzované pod /api/v1
-Invoke-RestMethod http://localhost:5001/api/v1/health
+Invoke-RestMethod http://localhost:5000/api/v1/admin/configuration
 ```
 
-!!! note "Core 1.0.0 je headless — prehliadač ukáže prázdnu stránku"
-    Koreň (`http://<adresa-servera>:5000/`) zámerne vracia **prázdne HTTP 200** — SPA admin UI
-    sa v Core verzii ešte neservuje (zapne sa v ďalšej verzii; WASM bundle je už súčasťou
-    publish artefaktov). Beh systému overuješ cez health endpointy vyššie.
+!!! note "`/api/v1/admin/*` v produkcii bez auth vracia 404"
+    Diagnostická skupina sa v produkcii bez zapnutej `Authentication:Enabled` zámerne
+    nemapuje — to je očakávané správanie, nie chyba. Beh systému overuješ cez `/api/v1/health`.
 
 ---
 
@@ -302,13 +289,12 @@ Invoke-RestMethod http://localhost:5001/api/v1/health
 | `Address already in use` / port obsadený | Iný proces drží port | Zmeň `--urls` na iný port, alebo nájdi proces: `Get-NetTCPConnection -LocalPort 5000` |
 | Nedostupné z iného stroja | Firewall / binding na localhost | Použi `--urls http://0.0.0.0:PORT` + firewall pravidlo (krok 5A) |
 | Cez IIS chyba `502.5` | Chýba Hosting Bundle / zlé prostredie | Nainštaluj Hosting Bundle, `iisreset`, pozri Event Viewer → Application |
-| WASM SPA sa nenačíta (404 na `_framework`) | Zlé permissions na statické súbory | `icacls` na `wwwroot\_framework\`; pri IIS over app pool identitu |
 
 ### Kde sú logy
 
 - **Konzola** — pri Kestrel quick-run priamo v okne.
-- **Súborové logy** — `logs\kyberware-web-YYYYMMDD.log` v adresári aplikácie.
-- **Windows Event Log** — Event Viewer → Windows Logs → Application → zdroj `Kyberware.Web` / `Kyberware.Api`.
+- **Súborové logy** — `logs\kyberware-YYYYMMDD.log` v adresári aplikácie.
+- **Windows Event Log** — Event Viewer → Windows Logs → Application → zdroj `Kyberware.Api`.
 
 ---
 
@@ -316,5 +302,5 @@ Invoke-RestMethod http://localhost:5001/api/v1/health
 
 - [Deployment — prehľad](overview.md) — architektúra nasadenia, checklist.
 - [IIS — konfigurácia a runbook](iis.md) — detailné produkčné hostovanie.
-- [Publish — build a balenie](publish.md) — publish skripty, CI návrh, AOT.
+- [Publish — build a balenie](publish.md) — publish skripty, CI návrh.
 - [Referencia → Konfigurácia](../reference/configuration.md) — všetky konfiguračné kľúče.

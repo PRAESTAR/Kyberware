@@ -1,12 +1,13 @@
 using Kyberware.Core.Mcp;
 
-namespace Kyberware.Web.Endpoints;
+namespace Kyberware.Api.Endpoints;
 
 /// <summary>
 /// Admin endpoint pre stav MCP (dashboard dáta, fáza F5) — režim, počítadlá a posledné signály
 /// (**bez PII**). Prístup riadi hostiteľ na úrovni skupiny (<c>Program.cs</c>): za loginom keď je
 /// auth zapnutá; v Development bez auth anonymne; v produkcii bez auth sa nemapuje.
-/// Vizuálny dashboard pribudne so SPA; toto je dátový endpoint.
+/// Vizuálny dashboard je mimo scope tejto verzie (rieši sa v desktop klientovi, ADR-0019);
+/// toto je dátový endpoint.
 /// </summary>
 public static class AdminMcpEndpoints
 {
