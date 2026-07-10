@@ -38,9 +38,8 @@ pripojenia aspoň na čítanie, a budúci modul napojený na externé zdroje (na
   code flow, žiadny client secret v appke.
 - `Kyberware.Api` funguje ako čistý **resource server** (JWT Bearer) pre všetkých klientov
   rovnako (desktop, mobil, partner).
-- JIT provisioning (ADR-0018 — správa používateľov, zatiaľ na vetve `feature/user-administration`)
-  beží bezo zmeny — token nesie
-  rovnaké `oid`.
+- JIT provisioning ([ADR-0018](0018-user-administration.md) — správa používateľov) beží bezo
+  zmeny — token nesie rovnaké `oid`.
 
 ### 3. Technológia a balenie klienta
 
@@ -75,7 +74,7 @@ pripojenia aspoň na čítanie, a budúci modul napojený na externé zdroje (na
 - Bez pripojenia: banner „Offline — dáta z [čas]", servovanie z cache. **Žiadne zápisy offline**
   — tie vždy vyžadujú živé spojenie a čerstvý token.
 - Cache sa purge-uje pri deaktivácii používateľa (nadväzuje na GDPR retenciu,
-  [ADR-0011](0011-data-protection-gdpr.md)/ADR-0018).
+  [ADR-0011](0011-data-protection-gdpr.md)/[ADR-0018](0018-user-administration.md)).
 - Offline zápis (fronta zmien, riešenie konfliktov) je **zámerne mimo scope** — doplní sa až pri
   konkrétnom workflowe, ktorý to reálne vyžaduje.
 
@@ -94,10 +93,11 @@ pripojenia aspoň na čítanie, a budúci modul napojený na externé zdroje (na
 ### 7. Prístup obchodného partnera — Entra B2B guest invite
 
 - Jeden partner zatiaľ — rieši sa **hosťovským pozvaním** do existujúceho Entra tenantu, žiadna
-  zmena kódu. JIT provisioning (ADR-0018) beží nezmenene, hosťovský účet má tiež stabilné `oid`.
+  zmena kódu. JIT provisioning ([ADR-0018](0018-user-administration.md)) beží nezmenene,
+  hosťovský účet má tiež stabilné `oid`.
 - **Rola: zatiaľ každý prihlásený (vrátane partnera) = `SuperAdmin`** — vedomé rozhodnutie pre
   malý dôveryhodný okruh (zakladatelia + jeden partner). Granulárne role ostávajú odložené
-  (ADR-0018) — teraz nie sú potrebné.
+  ([ADR-0018](0018-user-administration.md)) — teraz nie sú potrebné.
 
 ### 8. Distribúcia — dôraz na mobil príde neskôr
 

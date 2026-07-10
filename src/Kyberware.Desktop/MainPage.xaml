@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Kyberware.Desktop"
              xmlns:components="clr-namespace:Kyberware.Desktop.Components"
-             x:Class="Kyberware.Desktop.MainPage">
+             x:Class="Kyberware.Desktop.MainPage"
+             BackgroundColor="{AppThemeBinding Light=#FAF9F5, Dark=#181715}">
 
     <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
         <BlazorWebView.RootComponents>

@@ -159,6 +159,7 @@ nav:
           - architecture/decisions/0015-ef-core-performance-baseline.md
           - architecture/decisions/0016-api-versioning-mobile.md
           - architecture/decisions/0017-module-versioning.md
+          - architecture/decisions/0018-user-administration.md
           - architecture/decisions/0019-desktop-client-architecture.md
   - Backend:
       - backend/api.md

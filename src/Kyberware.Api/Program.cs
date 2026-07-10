@@ -16,7 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 // IIS in-process treba navyše removeServerHeader vo web.config (IIS 10+).
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
-// Centrálny config (kyberware.json) — rovnaký súbor zdieľaný s Kyberware.Web.
+// Centrálny config (kyberware.json).
 // ENV premenné a command-line sa pridávajú nakoniec kvôli prednosti (override).
 var configDir = AppContext.BaseDirectory;
 // reloadOnChange len v Develop — v produkcii nepotrebujeme FileSystemWatcher vlákna (config sa mení reštartom).
@@ -134,6 +134,7 @@ if (authEnabled || app.Environment.IsDevelopment())
     diagnostics.MapAdminConfigurationEndpoints();
     diagnostics.MapAdminInfoEndpoints();
     diagnostics.MapAdminMcpEndpoints();
+    diagnostics.MapAdminUsersEndpoints();
 }
 
 app.Run();

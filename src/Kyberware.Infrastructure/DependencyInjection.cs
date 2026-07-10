@@ -1,8 +1,10 @@
 using Kyberware.Application.Abstractions;
+using Kyberware.Infrastructure.Identity;
 using Kyberware.Infrastructure.Persistence.Mongo;
 using Kyberware.Infrastructure.Persistence.Sql;
 using Kyberware.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -38,6 +40,15 @@ public static class DependencyInjection
 
         // Čas
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+
+        // Identita — JIT provisioning používateľov pri SSO logine (ADR-0018). Pri JWT Bearer
+        // (ADR-0019) beží pri každom requeste s tokenom → krátkodobá cache, aby každé API volanie
+        // nerobilo SELECT + UPDATE (viď CachedUserProvisioningService).
+        services.AddMemoryCache();
+        services.AddScoped<UserProvisioningService>();
+        services.AddScoped<IUserProvisioningService>(sp => new CachedUserProvisioningService(
+            sp.GetRequiredService<UserProvisioningService>(),
+            sp.GetRequiredService<IMemoryCache>()));
 
         // HTTP klient s Polly pre externé integrácie (príprava — handlery a klienti sa pridajú podľa integrácií)
         services.AddHttpClient();

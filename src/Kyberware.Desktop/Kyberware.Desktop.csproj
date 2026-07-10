@@ -33,8 +33,11 @@
                <MauiXaml Update="MyPage.xaml" Inflator="Runtime" /> (force runtime inflation) -->
         <MauiXamlInflator>SourceGen</MauiXamlInflator>
 
-        <!-- Display name -->
+        <!-- Display name — AssemblyTitle ovplyvňuje FileDescription v .exe verzii, ktorú WinUI 3
+             titulok okna zobrazuje namiesto Window.Title pri unpackaged builde (bez tohto by
+             ostal fallback na názov assembly, "Kyberware.Desktop"). -->
         <ApplicationTitle>Kyberware</ApplicationTitle>
+        <AssemblyTitle>Kyberware</AssemblyTitle>
 
         <!-- App Identifier -->
         <ApplicationId>com.magors.kyberware.desktop</ApplicationId>
@@ -60,15 +63,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <!-- App Icon -->
-        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+        <!-- App Icon + Splash — značkový Kyberware asset (zdroj pravdy: assets/branding/, žiadna
+             duplicitná kópia), nie MAUI template placeholder. -->
+        <MauiIcon Include="..\..\assets\branding\kyberware.png" Link="Resources\AppIcon\appicon.png" Color="Transparent" />
+        <MauiSplashScreen Include="..\..\assets\branding\kyberware.png" Link="Resources\Splash\splash.png" Color="Transparent" BaseSize="256,256" />
 
-        <!-- Splash Screen -->
-        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
-
-        <!-- Images -->
-        <MauiImage Include="Resources\Images\*" />
-        <MauiImage Update="Resources\Images\dotnet_bot.svg" BaseSize="168,208" />
+        <!-- Malá značková ikona pre vlastný horný panel (TitleBar v App.xaml.cs) — crisp v malej veľkosti. -->
+        <MauiImage Include="..\..\assets\branding\kyberware.png" Link="Resources\Images\titlebar_logo.png" BaseSize="22,22" />
 
         <!-- Custom Fonts -->
         <MauiFont Include="Resources\Fonts\*" />

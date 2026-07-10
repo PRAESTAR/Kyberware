@@ -14,7 +14,29 @@
 
     <div class="status-bar-safe-area"></div>
 
-    <div id="app">Loading...</div>
+    <!--
+        Pred-boot splash (zhoduje sa s Components/LoadingGlobe.razor, aby prechod na Blazor bol
+        plynulý — rovnaká loading obrazovka pred aj po naštartovaní WebView).
+    -->
+    <div id="app">
+        <div class="kw-splash">
+            <div class="kw-scene">
+                <div class="kw-globe">
+                    <div class="kw-ring kw-mer" style="transform:rotateY(0deg)"></div>
+                    <div class="kw-ring kw-mer" style="transform:rotateY(30deg)"></div>
+                    <div class="kw-ring kw-mer" style="transform:rotateY(60deg)"></div>
+                    <div class="kw-ring kw-mer" style="transform:rotateY(90deg)"></div>
+                    <div class="kw-ring kw-mer" style="transform:rotateY(120deg)"></div>
+                    <div class="kw-ring kw-mer" style="transform:rotateY(150deg)"></div>
+                    <div class="kw-ring kw-eq" style="transform:rotateX(90deg)"></div>
+                    <div class="kw-ring kw-par-t" style="transform:translateY(-58px) rotateX(90deg)"></div>
+                    <div class="kw-ring kw-par-b" style="transform:translateY(58px) rotateX(90deg)"></div>
+                </div>
+            </div>
+            <div class="kw-track"><div class="kw-fill"></div></div>
+            <div class="kw-caption">Načítava sa…</div>
+        </div>
+    </div>
 
     <div id="blazor-error-ui" data-nosnippet>
         An unhandled error has occurred.

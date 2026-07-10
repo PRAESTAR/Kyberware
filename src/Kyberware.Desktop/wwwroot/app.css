@@ -1,61 +1,194 @@
+/*
+  Kyberware desktop klient — vizuálny jazyk inšpirovaný Claude aplikáciou (Anthropic):
+  teplý krémový canvas + koralový akcent + tmavý teplý charcoal v dark režime.
+  Tokeny prevzaté ako dizajnový jazyk (nie brand identita — žiadne logá/wordmark).
+*/
+
+:root {
+    /* Light — krémový canvas */
+    --kw-canvas: #faf9f5;
+    --kw-surface-soft: #f5f0e8;
+    --kw-surface-card: #efe9de;
+    --kw-ink: #141413;
+    --kw-body: #3d3d3a;
+    --kw-muted: #6c6a64;
+    --kw-hairline: #e6dfd8;
+    --kw-primary: #cc785c;
+    --kw-primary-active: #a9583e;
+    --kw-primary-disabled: #e6dfd8;
+    --kw-on-primary: #ffffff;
+    --kw-success-bg: #e6f2e8;
+    --kw-success-fg: #3e7a4c;
+    --kw-error-bg: #f7e6e4;
+    --kw-error-fg: #c64545;
+    --kw-offline-bg: #f7eedd;
+    --kw-offline-fg: #8a6a1f;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        /* Dark — teplý charcoal (nie studená čierna) */
+        --kw-canvas: #181715;
+        --kw-surface-soft: #1f1e1b;
+        --kw-surface-card: #252320;
+        --kw-ink: #faf9f5;
+        --kw-body: #d8d5cd;
+        --kw-muted: #a09d96;
+        --kw-hairline: #34322d;
+        --kw-primary: #cc785c;
+        --kw-primary-active: #a9583e;
+        --kw-primary-disabled: #34322d;
+        --kw-on-primary: #ffffff;
+        --kw-success-bg: #1e2f22;
+        --kw-success-fg: #5db872;
+        --kw-error-bg: #33201e;
+        --kw-error-fg: #e07a6d;
+        --kw-offline-bg: #2e2717;
+        --kw-offline-fg: #e8a55a;
+    }
+}
+
 html, body {
-    font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: var(--kw-canvas);
+    color: var(--kw-body);
+    font-family: Inter, "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
     margin: 0;
 }
 
+/* Nadpisy nesú editoriálny serif hlas (Copernicus/Tiempos fallback stack). */
+h1, h2, h3, .kw-display {
+    font-family: "Tiempos Headline", Georgia, Garamond, "Times New Roman", serif;
+    font-weight: 400;
+    color: var(--kw-ink);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+h1 { font-size: 36px; }
+h2 { font-size: 28px; }
+h3 { font-size: 22px; }
+
 a {
-    color: #006bb7;
+    color: var(--kw-primary);
+    text-decoration: none;
 }
 
-.kw-btn {
-    display: inline-block;
-    padding: 0.5rem 1.25rem;
-    border: 1px solid #1861ac;
-    border-radius: 0.25rem;
-    background-color: #1b6ec2;
-    color: #fff;
-    cursor: pointer;
-}
-
-.kw-btn:disabled {
-    opacity: 0.6;
-    cursor: default;
+a:active {
+    color: var(--kw-primary-active);
 }
 
 .content {
-    padding: 1.1rem;
+    padding: 24px 32px;
 }
 
 h1:focus {
     outline: none;
 }
 
+/* Primárne tlačidlo — koralové CTA (výška 40px, 8px radius, 14px/500). */
+.kw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--kw-primary);
+    color: var(--kw-on-primary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.kw-btn:active {
+    background-color: var(--kw-primary-active);
+}
+
+.kw-btn:disabled {
+    background-color: var(--kw-primary-disabled);
+    color: var(--kw-muted);
+    cursor: default;
+}
+
+/* Textové vstupy — canvas pozadie, hairline okraj, koralový focus ring. */
+input[type="text"], input:not([type]) {
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--kw-hairline);
+    border-radius: 8px;
+    background-color: var(--kw-canvas);
+    color: var(--kw-ink);
+    font-family: inherit;
+    font-size: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 480px;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--kw-primary);
+    box-shadow: 0 0 0 3px rgb(204 120 92 / 15%);
+}
+
+label {
+    display: block;
+    margin: 12px 0 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--kw-ink);
+}
+
+/* Stavové pásiky. */
 .kw-status {
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.25rem;
-    margin-top: 0.75rem;
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-top: 12px;
 }
 
 .kw-status--ok {
-    background: #e6f4ea;
-    color: #1e7e34;
+    background: var(--kw-success-bg);
+    color: var(--kw-success-fg);
 }
 
 .kw-status--error {
-    background: #fdecea;
-    color: #b32121;
+    background: var(--kw-error-bg);
+    color: var(--kw-error-fg);
 }
 
 .kw-status--offline {
-    background: lightyellow;
-    color: #7a6a00;
+    background: var(--kw-offline-bg);
+    color: var(--kw-offline-fg);
+}
+
+/* Licencia vo wizarde — karta o stupeň tmavšia než canvas, monospace obsah. */
+.kw-license {
+    max-height: 320px;
+    overflow: auto;
+    padding: 24px;
+    border: 1px solid var(--kw-hairline);
+    border-radius: 12px;
+    background: var(--kw-surface-card);
+    color: var(--kw-body);
+    font-family: "JetBrains Mono", Consolas, ui-monospace, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
 }
 
 #blazor-error-ui {
     color-scheme: light only;
-    background: lightyellow;
+    background: var(--kw-offline-bg);
+    color: var(--kw-offline-fg);
     bottom: 0;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 -1px 3px rgb(20 20 19 / 8%);
     box-sizing: border-box;
     display: none;
     left: 0;
@@ -74,4 +207,90 @@ h1:focus {
 
 .status-bar-safe-area {
     display: none;
+}
+
+/*
+  Loading screen — rotujúca drôtená zemeguľa + plniaci sa pruh. Používa sa ako pred-boot splash
+  (wwwroot/index.html) aj ako Blazor komponent (Components/LoadingGlobe.razor) — rovnaká obrazovka
+  pred aj po naštartovaní WebView, plynulý prechod. Všetky farby cez tokeny (light/dark automaticky).
+*/
+.kw-splash {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--kw-canvas);
+}
+
+.kw-scene {
+    width: 200px;
+    height: 200px;
+    perspective: 640px;
+    margin-bottom: 48px;
+}
+
+.kw-globe {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    transform-style: preserve-3d;
+    animation: kw-spin 9s linear infinite;
+}
+
+.kw-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 1.25px solid var(--kw-primary);
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+
+.kw-mer, .kw-eq {
+    width: 180px;
+    height: 180px;
+    margin: -90px 0 0 -90px;
+}
+
+.kw-par-t, .kw-par-b {
+    width: 138px;
+    height: 138px;
+    margin: -69px 0 0 -69px;
+    opacity: 0.6;
+}
+
+.kw-track {
+    width: 280px;
+    height: 6px;
+    background: var(--kw-hairline);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.kw-fill {
+    height: 100%;
+    width: 0;
+    background: var(--kw-primary);
+    border-radius: 999px;
+    animation: kw-fill 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.kw-caption {
+    margin-top: 22px;
+    font-size: 14px;
+    color: var(--kw-muted);
+    letter-spacing: 0.2px;
+}
+
+@keyframes kw-spin {
+    from { transform: rotateY(0); }
+    to { transform: rotateY(360deg); }
+}
+
+@keyframes kw-fill {
+    0% { width: 0; opacity: 1; }
+    64% { width: 100%; opacity: 1; }
+    82% { width: 100%; opacity: 1; }
+    100% { width: 100%; opacity: 0; }
 }

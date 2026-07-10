@@ -1,90 +1,9 @@
 @page "/"
-@using Kyberware.Client.Api
-@using Kyberware.Client.Configuration
-@using Kyberware.Client.Offline
-@using Kyberware.Desktop.Auth
-@using Kyberware.Shared.Configuration
-@inject IKyberwareApiClient ApiClient
-@inject MsalAccessTokenProvider AuthProvider
-@inject OfflineAwareApplicationInfoProvider InfoProvider
-@inject IOfflineCache OfflineCache
-@inject ClientOptions Options
-@inject NavigationManager Navigation
+@*
+    Dashboard UI sa rieši až vo finálnej verzii 1.0.0 (ADR-0019). Dovtedy je koreň natívneho
+    klienta loading screen (rotujúca zemeguľa) — plynulo nadväzuje na pred-boot splash v index.html.
+    Auth (MsalAccessTokenProvider), API klient (IKyberwareApiClient) a offline cache sú zapojené
+    v DI a plne otestované; UI ich zapojí s dashboardom.
+*@
 
-<h1>Kyberware</h1>
-<p>Natívny klient — pripojenie na <code>Kyberware.Api</code> (ADR-0019).</p>
-
-<p>
-    API pripojenie:
-    @if (_healthChecked)
-    {
-        <span class="kw-status @(_healthy ? "kw-status--ok" : "kw-status--error")">
-            @(_healthy ? "OK" : "nedostupné")
-        </span>
-    }
-    else
-    {
-        <span>overujem…</span>
-    }
-</p>
-
-@if (_appInfo is null)
-{
-    <button class="kw-btn" @onclick="SignInAsync" disabled="@_signingIn">Prihlásiť sa</button>
-}
-else
-{
-    @if (_isFromCache)
-    {
-        <p class="kw-status kw-status--offline">
-            Offline — dáta z @_cachedAtUtc?.ToLocalTime().ToString("g")
-        </p>
-    }
-    <p class="kw-status kw-status--ok">
-        Prihlásené — verzia @_appInfo.Version (@_appInfo.Environment), commit @_appInfo.Commit
-    </p>
-    <button class="kw-btn" @onclick="SignOutAsync">Odhlásiť sa</button>
-}
-
-@code {
-    private bool _healthChecked;
-    private bool _healthy;
-    private bool _signingIn;
-    private bool _isFromCache;
-    private DateTimeOffset? _cachedAtUtc;
-    private ApplicationInfoDto? _appInfo;
-
-    protected override async Task OnInitializedAsync()
-    {
-        if (!Options.IsConfigured)
-        {
-            Navigation.NavigateTo("/setup");
-            return;
-        }
-
-        _healthy = await ApiClient.CheckHealthAsync(CancellationToken.None);
-        _healthChecked = true;
-    }
-
-    private async Task SignInAsync()
-    {
-        _signingIn = true;
-        var signedIn = await AuthProvider.SignInAsync(CancellationToken.None);
-        if (signedIn)
-        {
-            var result = await InfoProvider.GetAsync(CancellationToken.None);
-            _appInfo = result.Value;
-            _isFromCache = result.IsFromCache;
-            _cachedAtUtc = result.CachedAtUtc;
-        }
-
-        _signingIn = false;
-    }
-
-    private async Task SignOutAsync()
-    {
-        await AuthProvider.SignOutAsync(CancellationToken.None);
-        await OfflineCache.PurgeAllAsync(CancellationToken.None);
-        _appInfo = null;
-    }
-}
+<LoadingGlobe />
