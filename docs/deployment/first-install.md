@@ -94,6 +94,7 @@ Očakávaná odpoveď:
 | Chcem... | Pozri |
 | --- | --- |
 | Trvalú prevádzku (HTTPS, auto-štart, app pool) | [IIS — runbook](iis.md) |
+| Nainštalovať desktop klienta používateľom | [Natívny klient](desktop-client.md) · [Delivery klienta](client-delivery.md) (Setup.exe + auto-update feed) |
 | Pripojiť MS SQL / MongoDB | [Konfigurácia](../reference/configuration.md), [Dáta](../data/overview.md) |
 | Zapnúť Microsoft SSO login | [Microsoft Entra SSO](../development/sso-microsoft-entra.md) |
 | Zapnúť a ovládať bezpečnostné jadro | [MCP — riadiace jadro](../architecture/mcp.md) |
