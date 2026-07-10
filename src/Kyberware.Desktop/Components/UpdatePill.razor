@@ -1,0 +1,40 @@
+@using Kyberware.Client.Update
+@implements IDisposable
+@inject ClientUpdateService Updates
+
+@*
+  Chip auto-update (ADR-0020) — UX presne ako Claude appka: nič neruší prácu, chip sa objaví
+  až keď je nová verzia ticho stiahnutá; klik reštartuje appku do novej verzie. Štýly
+  (.kw-update-pill) sú v app.css pri ostatných kw tokenoch.
+*@
+
+@if (Updates.State == ClientUpdateState.Ready)
+{
+    <button class="kw-update-pill" @onclick="RestartAsync" disabled="@_restarting"
+            title="Nová verzia @Updates.AvailableVersion je pripravená">
+        <span class="kw-update-dot"></span>
+        @(_restarting ? "Reštartujem do novej verzie…" : "Aktualizácia pripravená · Reštartovať")
+    </button>
+}
+
+@code {
+    private bool _restarting;
+
+    protected override void OnInitialized()
+    {
+        Updates.StateChanged += OnUpdatesChanged;
+        Updates.Start();
+    }
+
+    private void OnUpdatesChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private async Task RestartAsync()
+    {
+        _restarting = true;
+        StateHasChanged();
+        await Task.Yield(); // nech sa stihne prekresliť text chipu pred reštartom
+        Updates.ApplyAndRestart();
+    }
+
+    public void Dispose() => Updates.StateChanged -= OnUpdatesChanged;
+}

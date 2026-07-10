@@ -37,6 +37,11 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - **Verziovanie klienta** — vlastné SemVer nezávislé od platformy, kompatibilita cez `/api/v1`
   kontrakt + `Client:MinSupportedVersion` (hlavička `X-Client-Version`, staršia verzia dostane
   `426 Upgrade Required`).
+- **Auto-update cez Velopack** ([ADR-0020](docs/architecture/decisions/0020-client-auto-update-velopack.md)) —
+  UX presne ako Claude appka: feed (interný IIS priečinok, `UpdateFeedUrl` v `clientsettings.json`)
+  sa kontroluje pri štarte + každé 4 h, nová verzia sa **ticho stiahne na pozadí** a až potom sa
+  vpravo hore objaví chip „Aktualizácia pripravená · Reštartovať" — apply výhradne kliknutím,
+  nikdy automaticky. Fail-open (nedostupný feed appku nezhodí); pri vývoji/bez feedu vypnuté.
 - **Vizuál v dizajnovom jazyku Claude appky** — teplý krémový canvas + koralový akcent + tmavý
   charcoal (light/dark podľa systému, CSS tokeny) a **loading screen** s rotujúcou zemeguľou
   (`LoadingGlobe` + pred-boot splash v `index.html`, plynulý prechod). Dashboard UI odložené
