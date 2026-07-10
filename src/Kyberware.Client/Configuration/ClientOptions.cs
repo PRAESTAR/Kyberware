@@ -6,7 +6,15 @@ namespace Kyberware.Client.Configuration;
 /// </summary>
 /// <param name="ApiBaseUrl">Base URL <c>Kyberware.Api</c> (on-prem adresa zákazníckeho servera).</param>
 /// <param name="Authentication">Konfigurácia public client + PKCE prihlásenia.</param>
-public sealed record ClientOptions(string ApiBaseUrl, ClientAuthenticationOptions Authentication)
+/// <param name="UpdateFeedUrl">
+/// Velopack update feed (ADR-0020) — URL/UNC na interný IIS priečinok s vydaniami klienta.
+/// Prázdne/<c>null</c> = auto-update vypnutý (napr. testovacia inštalácia). Voliteľné pole —
+/// staršie <c>clientsettings.json</c> bez neho sa načítajú bez zmeny.
+/// </param>
+public sealed record ClientOptions(
+    string ApiBaseUrl,
+    ClientAuthenticationOptions Authentication,
+    string? UpdateFeedUrl = null)
 {
     /// <summary>Prázdna konfigurácia (placeholder pred prvým nastavením wizardom).</summary>
     public static ClientOptions Empty { get; } = new(

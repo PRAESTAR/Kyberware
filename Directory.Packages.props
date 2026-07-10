@@ -37,6 +37,8 @@
     <PackageVersion Include="LiteDB" Version="5.0.21" />
     <!-- DPAPI (Windows) na ochranu šifrovacieho kľúča cache — alternatíva ku Kyberware.Security podľa ADR-0019. -->
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.9" />
+    <!-- Velopack — balenie + auto-update klienta (ADR-0020): tichý download na pozadí, apply pri reštarte. -->
+    <PackageVersion Include="Velopack" Version="1.2.0" />
   </ItemGroup>
 
   <ItemGroup Label="Entity Framework Core (MS SQL)">
