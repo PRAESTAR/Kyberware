@@ -129,12 +129,10 @@ vymeniť); prázdny `UpdateFeedUrl` update vypína (testovacie inštalácie); ne
 
 ### Vydanie novej verzie klienta
 
-```powershell
-dotnet publish src/Kyberware.Desktop -c Release -o artifacts/desktop-publish
-vpk pack --packId Kyberware.Desktop --packVersion <verzia> `
-         --packDir artifacts/desktop-publish --mainExe Kyberware.Desktop.exe
-# vystup (Releases priecinok) skopiruj do update feed priecinka na internom IIS
-```
+Celý delivery proces (tag `klient-X.Y.Z` → CI zostava → GitHub Release → IIS feed → klient)
+je automatizovaný a popísaný v [Delivery klienta](client-delivery.md). V skratke: bump
+`<Version>` v csproj, tag `klient-X.Y.Z`, po CI spusti na serveri
+`scripts/publish-client-feed.ps1`.
 
 !!! warning "Podpisový certifikát"
     Pred širokým rolloutom treba **code-signing certifikát organizácie** (vstup, ktorý musí

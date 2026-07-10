@@ -1,0 +1,65 @@
+name: klient-release
+
+# Delivery pipeline desktop klienta (ADR-0020, docs/deployment/client-delivery.md):
+# tag `klient-X.Y.Z` na commite -> CI skompiluje presne ten commit, zabali Velopackom
+# (vratane delta balicka oproti predchadzajucemu vydaniu) a publikuje GitHub Release.
+# Na interny IIS update feed ho potom prenesie admin skriptom scripts/publish-client-feed.ps1.
+
+on:
+  push:
+    tags: ['klient-*']
+
+permissions:
+  contents: write   # vpk upload github vytvara GitHub Release s assetmi
+
+concurrency:
+  group: klient-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install MAUI workload (Kyberware.Desktop)
+        run: dotnet workload install maui-windows
+
+      # Verzia balicka = verzia z tagu; musi sediet s <Version> v csproj (bump sa robi
+      # v release vetve klienta pred tagovanim). Nesulad = zly commit pod tagom -> fail.
+      - name: Over zhodu verzie tagu a csproj
+        shell: pwsh
+        run: |
+          $tagVersion = $env:GITHUB_REF_NAME -replace '^klient-', ''
+          $xml = New-Object System.Xml.XmlDocument
+          $xml.Load("$env:GITHUB_WORKSPACE/src/Kyberware.Desktop/Kyberware.Desktop.csproj")
+          $csprojVersion = ($xml.SelectNodes('//Version') | Select-Object -First 1).InnerText
+          if ($csprojVersion -ne $tagVersion) {
+            throw "Tag klient-$tagVersion nesedi s <Version>$csprojVersion</Version> v Kyberware.Desktop.csproj."
+          }
+          "KLIENT_VERSION=$tagVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Publish klienta (win-x64)
+        run: dotnet publish src/Kyberware.Desktop/Kyberware.Desktop.csproj -c Release -r win-x64 -o artifacts/desktop-publish
+
+      - name: Install vpk (Velopack CLI)
+        run: dotnet tool install --global vpk
+
+      # Predchadzajuce vydanie kvoli delta balicku; pri uplne prvom vydani ziadne
+      # neexistuje a krok smie zlyhat (vznikne len full balicek).
+      - name: Stiahni predchadzajuce vydanie (delta)
+        continue-on-error: true
+        run: vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} --pre
+
+      - name: Zabal vydanie (vpk pack)
+        run: vpk pack --packId Kyberware.Desktop --packVersion ${{ env.KLIENT_VERSION }} --packDir artifacts/desktop-publish --mainExe Kyberware.Desktop.exe --packTitle Kyberware --packAuthors MAGORS
+
+      - name: Publikuj GitHub Release (assety feedu)
+        run: vpk upload github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} --publish --releaseName "Kyberware klient ${{ env.KLIENT_VERSION }}" --tag ${{ github.ref_name }} --pre

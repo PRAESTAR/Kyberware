@@ -29,6 +29,17 @@ Bump verzie sa robí **výhradne v `release/` alebo `hotfix/` vetve**.
    - `release/X.Y.Z` → `develop` (back-merge).
 7. **Nikdy:** `git push --force` na `master`/`develop`; commit/push bez pokynu používateľa.
 
+## Vydanie desktop klienta (nezávislé od platformy)
+
+Klient má vlastné SemVer (ADR-0017/0019) a vlastný delivery proces (ADR-0020,
+docs/deployment/client-delivery.md):
+
+1. Bump `<Version>` v `src/Kyberware.Desktop/Kyberware.Desktop.csproj` (jediné miesto).
+2. DoD brány ako pri platforme; merge do `master`.
+3. Tag `klient-X.Y.Z` na merge commit + push tagu → CI (`klient-release.yml`) zabalí
+   Velopackom a publikuje GitHub Release.
+4. Admin na IIS serveri: `scripts/publish-client-feed.ps1` → klienti sa aktualizujú sami.
+
 ## Kontrola konzistencie verzií
 
 Po bumpe over, že nikde nezostala stará verzia:
