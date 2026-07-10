@@ -162,6 +162,11 @@ Projekt **`Kyberware.Core`** (jadro, **nie modul**) obsahuje:
   **akumulované riziko** v rolling okne; subjekt = pseudonymný hash IP, krátka TTL, **nelogovaný**).
   Keď subjekt prekročí `SoftActionThreshold`, governor odporučí **throttle** (`McpAction.Throttle`);
   v `Active` ho aj aplikuje (429), v `Passive` len odporúča. `McpDecision` nesie `McpAction`.
+  Store má **sweeper** (časovač, interval = okno, ohraničený na 30 s – 5 min), ktorý uvoľňuje
+  subjekty s celým expirovaným oknom — inak by každá IP, ktorá raz spustila pravidlo (scanner,
+  5xx, honeypot), držala záznam do reštartu procesu. Horná hranica pamäte je tak „počet unikátnych
+  rizikových IP za jeden sweep interval"; tvrdý strop zámerne nemáme (zahadzovanie nových subjektov
+  by útočníkovi umožnilo vypadnúť zo sledovania). Diagnostika: `TrackedSubjects`.
 - **F4 behaviorálny detektor + hard block** — `IMcpBehavioralDetector` / `StatisticalBehavioralDetector`
   (eskalácia podľa akumulovaného rizika: `Allow` → `Throttle` ≥ `SoftActionThreshold` → `Block` ≥
   `BlockThreshold`). V `Active` sa **block** aplikuje ako **403** (reverzibilný, per-subjekt).
