@@ -25,7 +25,19 @@ public sealed class LiteDbOfflineCache : IOfflineCache, IDisposable
             Directory.CreateDirectory(directory);
         }
 
-        _database = new LiteDatabase(new ConnectionString { Filename = databaseFilePath, Password = password });
+        var connection = new ConnectionString { Filename = databaseFilePath, Password = password };
+        try
+        {
+            _database = new LiteDatabase(connection);
+        }
+        catch (LiteException)
+        {
+            // Súbor sa nedá otvoriť — poškodený, alebo zašifrovaný starým kľúčom (DPAPI kľúč sa
+            // medzitým regeneroval, viď DpapiKeyProtector). Cache sú odvodené dáta bez zdroja
+            // pravdy, takže ju bezpečne zahodíme a založíme nanovo; cenou je jedno online načítanie.
+            File.Delete(databaseFilePath);
+            _database = new LiteDatabase(connection);
+        }
     }
 
     public Task<CachedValue<T>?> TryGetAsync<T>(string key, CancellationToken cancellationToken) =>

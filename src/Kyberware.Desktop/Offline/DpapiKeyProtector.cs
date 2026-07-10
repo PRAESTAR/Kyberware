@@ -11,17 +11,41 @@ internal static class DpapiKeyProtector
 {
     private const int KeySizeBytes = 32;
 
+    /// <summary>
+    /// Načíta existujúci kľúč, alebo vytvorí nový. Ak je súbor s kľúčom **nečitateľný**
+    /// (poškodený, skopírovaný z iného profilu/stroja, orezaný pri páde), kľúč sa **regeneruje**
+    /// namiesto pádu appky pri štarte — cache je odvodené dáta (cache-aside), nie zdroj pravdy,
+    /// takže jej strata znamená len jedno online načítanie navyše. Volajúci musí počítať s tým,
+    /// že po regenerácii sa starý šifrovaný súbor cache už nedá otvoriť
+    /// (<see cref="LiteDbOfflineCache"/> ho v takom prípade zahodí a založí nanovo).
+    /// </summary>
     public static string GetOrCreateDataKey(string keyFilePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyFilePath);
 
         if (File.Exists(keyFilePath))
         {
-            var protectedBytes = File.ReadAllBytes(keyFilePath);
-            var unprotected = ProtectedData.Unprotect(protectedBytes, optionalEntropy: null, DataProtectionScope.CurrentUser);
-            return Convert.ToBase64String(unprotected);
+            try
+            {
+                var protectedBytes = File.ReadAllBytes(keyFilePath);
+                var unprotected = ProtectedData.Unprotect(protectedBytes, optionalEntropy: null, DataProtectionScope.CurrentUser);
+                return Convert.ToBase64String(unprotected);
+            }
+            catch (CryptographicException)
+            {
+                // Poškodený kľúč alebo iný Windows profil — prepíšeme novým nižšie.
+            }
+            catch (IOException)
+            {
+                // Nečitateľný súbor (napr. orezaný pri neočakávanom vypnutí) — regenerujeme.
+            }
         }
 
+        return CreateAndPersistKey(keyFilePath);
+    }
+
+    private static string CreateAndPersistKey(string keyFilePath)
+    {
         var key = RandomNumberGenerator.GetBytes(KeySizeBytes);
         var protectedKey = ProtectedData.Protect(key, optionalEntropy: null, DataProtectionScope.CurrentUser);
 
