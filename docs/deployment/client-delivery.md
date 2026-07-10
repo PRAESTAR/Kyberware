@@ -1,6 +1,7 @@
 # Delivery klienta — od tagu po chip „Reštartovať"
 
-Kompletný proces doručovania desktop klienta ([ADR-0020](../architecture/decisions/0020-client-auto-update-velopack.md)).
+Kompletný proces doručovania desktop klienta ([ADR-0020](../architecture/decisions/0020-client-auto-update-velopack.md));
+prehľad všetkých pipeline v [CI/CD — automatizácia delivery](ci-cd.md).
 Mechanizmus je zámerne rovnaký ako v Claude desktop appke: klient sa **sám dopytuje** na feed,
 novú verziu si **ticho stiahne** a používateľovi ukáže len chip „Aktualizácia pripravená ·
 Reštartovať".
