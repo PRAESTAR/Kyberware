@@ -44,7 +44,23 @@ public sealed class InitialSchemaTests
 
         seed["Id"].Should().Be(1);
         seed["AppVersion"].Should().Be("1.0.0");
-        seed["SchemaVersion"].Should().Be("2", "migrácia AddUsers zvýšila verziu schémy");
+        seed["SchemaVersion"].Should().Be("3", "migrácia AddUserDisplayNameIndex zvýšila verziu schémy");
+    }
+
+    [Fact]
+    public void Users_maju_index_na_DisplayName_pre_triedeny_vypis()
+    {
+        using var ctx = CreateContext();
+
+        var indexes = ctx.GetService<IDesignTimeModel>().Model
+            .FindEntityType(typeof(Kyberware.Domain.Identity.User))!
+            .GetIndexes()
+            .Select(i => string.Join("+", i.Properties.Select(p => p.Name)))
+            .ToList();
+
+        indexes.Should().Contain("DisplayName",
+            "admin výpis triedi ORDER BY DisplayName — bez indexu by pri raste registrácií robil full sort (ADR-0008)");
+        indexes.Should().Contain("EntraObjectId", "kotva identity musí ostať unikátne indexovaná");
     }
 
     [Fact]

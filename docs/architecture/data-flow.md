@@ -72,15 +72,14 @@ Hostiteľ (`Kyberware.Api`) → Application → Domain. Infrastructure implement
 
 Controller / minimal-API endpoint je **iba HTTP adapter**. Validácia, autorizácia, business pravidlá → patria do Application vrstvy.
 
-```csharp title="Príklad: tenký endpoint"
-adminGroup.MapGet("/configuration", async (
-    IAdminConfigurationQuery query,
-    CancellationToken ct) =>
-{
-    var view = await query.GetAsync(ct);
-    return Results.Ok(view);
-});
+```csharp title="Príklad: tenký endpoint (skutočný kód — AdminUsersEndpoints)"
+group.MapGet("/", async (IUserAdminService users, CancellationToken cancellationToken,
+        int page = 1, int pageSize = 25) =>
+    Results.Ok(await users.GetPageAsync(page, pageSize, cancellationToken)));
 ```
+
+Abstrakcia (`IUserAdminService`) žije v Application, implementácia (dotazy, clamp stránkovania,
+projekcie do DTO) v Infrastructure — endpoint nevie nič o EF Core ani DbContexte.
 
 ### 3. Result pattern namiesto výnimiek pre business chyby
 

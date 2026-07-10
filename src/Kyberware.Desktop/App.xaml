@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Kyberware.Desktop"
@@ -7,10 +7,15 @@
         <ResourceDictionary>
 
             <!--
-                For information about styling .NET MAUI pages
-                please refer to the documentation:
-                https://go.microsoft.com/fwlink/?linkid=2282329
+                Farebné tokeny natívnej vrstvy — JEDINÝ zdroj pre XAML/C# stranu (TitleBar,
+                pozadie okna). Zrkadlia CSS tokeny v wwwroot/app.css (odlišný runtime, preto
+                dve kópie): KwCanvas* = ~~kw-canvas, KwInk* = ~~kw-ink. Pri zmene palety uprav
+                oba súbory.
             -->
+            <Color x:Key="KwCanvasLight">#FAF9F5</Color>
+            <Color x:Key="KwCanvasDark">#181715</Color>
+            <Color x:Key="KwInkLight">#141413</Color>
+            <Color x:Key="KwInkDark">#FAF9F5</Color>
 
         </ResourceDictionary>
     </Application.Resources>

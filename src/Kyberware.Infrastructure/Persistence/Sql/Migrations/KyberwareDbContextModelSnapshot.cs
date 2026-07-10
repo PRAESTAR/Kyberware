@@ -69,6 +69,8 @@ namespace Kyberware.Infrastructure.Persistence.Sql.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DisplayName");
+
                     b.HasIndex("Email");
 
                     b.HasIndex("EntraObjectId")
@@ -266,7 +268,7 @@ namespace Kyberware.Infrastructure.Persistence.Sql.Migrations
                             Id = 1,
                             AppVersion = "1.0.0",
                             InstalledAtUtc = new DateTimeOffset(new DateTime(2026, 6, 24, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            SchemaVersion = "2"
+                            SchemaVersion = "3"
                         });
                 });
 

@@ -106,6 +106,17 @@ Endpointy `/api/v1/admin/mcp/control/*` sú **mimo SSO** a vyžadujú master hes
 **vyňaté z MCP edge seamu** (aby sa dal lockdown zrušiť); ak verifier nie je nastavený, control plane
 je **vypnutý**.
 
+!!! warning "Strop súbežnosti — Argon2id na anonymnom endpointe"
+    Overenie master hesla je zámerne **memory-hard** (Argon2id, 64 MB na jeden výpočet) a endpoint je
+    anonymný. Bez stropu **súbežnosti** by distribuovaný útok (veľa IP × zlé heslo) vyrobil desiatky
+    GB alokácií a zhodil proces — globálny per-IP rate limiter proti tomu nepomôže, ten ohraničuje len
+    rýchlosť jednej adresy. Preto je skupina priviazaná na politiku
+    `RateLimitingExtensions.McpControlPolicy` (concurrency limiter: 2 súbežné overenia + krátka fronta,
+    aby break-glass zásah operátora nedostal 429 len preto, že útočník drží sloty). Kryté audit testom
+    `McpControlPlaneRateLimitTests` — `RequireRateLimiting` bez `UseRateLimiter` totiž **ticho nič
+    nevynúti** (na rozdiel od authorization, ktoré vyhodí výnimku), takže odstránenie politiky by inak
+    prešlo bez povšimnutia.
+
 | Endpoint | Účel |
 | --- | --- |
 | `GET /api/v1/admin/mcp/control/status` | efektívny režim + override + stav lockdownu |
@@ -132,6 +143,53 @@ katastrofy je **self-DoS** — falošný poplach zamkne legitímnych userov aleb
 - **Allow-list + circuit breaker** proti kaskáde blokov.
 - **Žiadne PII v logoch MCP** (GDPR, ADR-0011); integrita auditu cez hash-chain + ML-DSA podpis.
 
+## Výkon na hot pathe {: #vykon-na-hot-pathe }
+
+Edge seam beží na **každom** requeste, kým MCP nie je `Off`. Pri cieli 1M registrovaných používateľov
+na jednom serveri (ADR-0008) je preto hot path písaný tak, aby na request nepridával ani alokáciu
+navyše, ani zdieľaný zámok. Merané cez `tests/Kyberware.Benchmarks` (`McpHotPathBenchmarks`,
+BenchmarkDotNet + `MemoryDiagnoser`):
+
+| Operácia (raz na request) | Pred | Po |
+| --- | ---: | ---: |
+| `McpSubjectKey.From` (pseudonymizácia IP) | 652 ns / **304 B** | 516 ns / **56 B** |
+| `InMemoryMcpStatus.RecordAsync` | 41 ns | **26 ns** |
+| … to isté pod 64 vláknami | 19 697 ns | **9 530 ns** |
+| `InMemoryMcpBaselineStore.GetAccumulatedRisk` | 83 ns / **96 B** | 47 ns / **0 B** |
+| `InMemoryMcpBaselineStore.Observe` | **174 561 ns** / 32 B | **54 ns** / 0 B |
+
+Čo za tým je:
+
+- **Baseline bol kvadratický.** `Observe` prechádzal a prepisoval celé okno pri každom príspevku
+  (`List.RemoveAll` s uzáverom), takže cena rástla s tým, koľko rizika už subjekt nazbieral — presne
+  vtedy, keď je pod útokom. Dnes je okno **front 1-sekundových bucketov** s priebežným súčtom:
+  zápis aj čítanie sú amortizovane O(1) a bez alokácie.
+- **Pamäť subjektu je ohraničená.** Edge seam pozoruje request **pred** rate limiterom (MCP musí
+  vidieť aj zamietnutý traffic), takže bez agregácie by jedna IP pri 10k rps a 60 s okne držala
+  státisíce položiek. Bucketing dáva strop `okno + 1` položiek na subjekt bez ohľadu na rýchlosť
+  útoku. **Cena:** expirácia sa zaokrúhľuje na sekundu — bucket žije, kým jeho *koniec* nespadne
+  z okna, takže riziko sa drží nanajvýš o sekundu dlhšie, **nikdy nie kratšie** (konzervatívny smer).
+- **Status už neserializuje requesty.** `InMemoryMcpStatus` mal jeden zámok na *každom* zázname —
+  pri miliónoch requestov serializačný bod celej aplikácie. Dnes sú počítadlá `Interlocked` a posledné
+  signály ležia v ring bufferi s atomickým posunom indexu. Snímka pre dashboard je tým *best-effort*
+  (pri súbežnom zápise môže byť najnovší slot rozpísaný) — pre diagnostiku postačuje a nikdy to nebol
+  konzistentný bod v čase.
+- **Pravidlá skenujú jedným prechodom.** `SuspiciousPathRule` robil 14 samostatných `Contains`
+  skenov na request; dnes je to jeden vektorizovaný `SearchValues` prechod (SIMD) a konkrétna
+  signatúra sa dohľadáva až pri zásahu — dôvod nálezu ostáva rovnaký. To isté `HoneypotRule` a `CanaryRule`.
+- **Bez medzialokácií v middleware.** IP sa formátuje do zásobníka (`IPAddress.TryFormat`), hash ide
+  cez `stackalloc`, bežné stavové kódy sú literály. `LoggerMcpAuditSink` používa zdrojovo generované
+  `[LoggerMessage]` — žiadne `params object[]`, žiadne boxovanie enumu/int.
+
+!!! warning "Zmena v logoch: bežný request je `Debug`, nie `Information`"
+    Signál **bez nálezu** (riziko 0) sa loguje na úrovni `Debug`. Hostiteľ už jeden `Information`
+    riadok na request píše cez `UseSerilogRequestLogging()`, takže MCP ten istý request logoval
+    druhýkrát — dva synchrónne zápisy (console + rolling file) na request boli pri vysokej prevádzke
+    dominantná cena celého seamu a druhý riadok nenesie informáciu navyše.
+    **Bezpečnostne relevantné signály (riziko > 0) sa logujú naďalej.** Kto chce plnú stopu, zapne
+    `Debug` pre `Kyberware.Core.Mcp`; nezávisle od logov drží posledné signály `IMcpStatus`
+    (endpoint `/api/v1/admin/mcp`).
+
 ## Persona
 
 MCP má jednotný **systémový hlas** v logoch a alertoch (úsečný: *„MCP: anomália A-417, relácia
@@ -154,7 +212,9 @@ Projekt **`Kyberware.Core`** (jadro, **nie modul**) obsahuje:
 
 - **`McpMode`** (`Off / Passive / Active`) + **`McpOptions`** (sekcia `Mcp`: `Mode`, `FailMode`, `AlertThreshold`, `BaselineWindowSeconds`, `SoftActionThreshold`, `BlockThreshold`).
 - **`IMcpGovernor`** + **`PassiveMcpGovernor`** — pozoruje, skóruje pravidlami, vedie baseline a eskaluje (throttle/block); v `Passive` **nikdy nezasahuje** (dry-run), v `Active` aplikuje reverzibilné akcie; `Off` = no-op.
-- **`McpSignal`** (bez PII) + **`IMcpAuditSink`** / **`LoggerMcpAuditSink`** (Serilog; pri riziku ≥ `AlertThreshold` loguje **alert**/Warning).
+- **`McpSignal`** (bez PII) + **`IMcpAuditSink`** / **`LoggerMcpAuditSink`** (Serilog). Úrovne:
+  **Warning** pri riziku ≥ `AlertThreshold` (alert), **Information** pri nenulovom riziku pod prahom,
+  **Debug** pri bežnom requeste bez nálezu (pozri [Výkon na hot pathe](#vykon-na-hot-pathe)).
 - **`McpExecutionContext`** (AsyncLocal korelácia).
 - **F2 rule engine** — `IMcpRule` + `McpRuleEngine` (agregácia rizika, strop 100) a known-bad pravidlá:
   `SuspiciousPathRule` (path traversal / scanner / secrets / SQLi / XSS), `ServerErrorRule` (5xx), `AuthProbeRule` (401/403).
@@ -162,6 +222,13 @@ Projekt **`Kyberware.Core`** (jadro, **nie modul**) obsahuje:
   **akumulované riziko** v rolling okne; subjekt = pseudonymný hash IP, krátka TTL, **nelogovaný**).
   Keď subjekt prekročí `SoftActionThreshold`, governor odporučí **throttle** (`McpAction.Throttle`);
   v `Active` ho aj aplikuje (429), v `Passive` len odporúča. `McpDecision` nesie `McpAction`.
+  Store má **sweeper** (časovač, interval = okno, ohraničený na 30 s – 5 min), ktorý uvoľňuje
+  subjekty s celým expirovaným oknom — inak by každá IP, ktorá raz spustila pravidlo (scanner,
+  5xx, honeypot), držala záznam do reštartu procesu. Horná hranica pamäte je tak „počet unikátnych
+  rizikových IP za jeden sweep interval"; tvrdý strop zámerne nemáme (zahadzovanie nových subjektov
+  by útočníkovi umožnilo vypadnúť zo sledovania). Diagnostika: `TrackedSubjects`.
+  Okno **jedného** subjektu je ohraničené agregáciou do 1-sekundových bucketov (pozri
+  [Výkon na hot pathe](#vykon-na-hot-pathe)).
 - **F4 behaviorálny detektor + hard block** — `IMcpBehavioralDetector` / `StatisticalBehavioralDetector`
   (eskalácia podľa akumulovaného rizika: `Allow` → `Throttle` ≥ `SoftActionThreshold` → `Block` ≥
   `BlockThreshold`). V `Active` sa **block** aplikuje ako **403** (reverzibilný, per-subjekt).

@@ -50,6 +50,9 @@ public static class DependencyInjection
             sp.GetRequiredService<UserProvisioningService>(),
             sp.GetRequiredService<IMemoryCache>()));
 
+        // Administrácia používateľov pre admin API (endpointy sú tenké adaptéry, ADR-0018).
+        services.AddScoped<IUserAdminService, UserAdminService>();
+
         // HTTP klient s Polly pre externé integrácie (príprava — handlery a klienti sa pridajú podľa integrácií)
         services.AddHttpClient();
 

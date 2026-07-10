@@ -14,8 +14,26 @@ namespace Kyberware.Hosting;
 public static class RateLimitingExtensions
 {
     /// <summary>
+    /// Politika pre control plane MCP (ADR-0014). Overenie master hesla je **Argon2id** —
+    /// zámerne memory-hard (64 MB na jeden výpočet). Endpoint je anonymný (mimo SSO), takže bez
+    /// ohraničenia **súbežnosti** by distribuovaný útok (veľa IP × zlé heslo) vyrobil desiatky GB
+    /// alokácií a zhodil proces — globálny per-IP limiter proti tomu nepomôže, ten ohraničuje
+    /// len rýchlosť jednej adresy. Concurrency limiter stropuje pamäť bez ohľadu na počet zdrojov.
+    /// </summary>
+    public const string McpControlPolicy = "kyberware-mcp-control";
+
+    /// <summary>Koľko overení master hesla smie bežať naraz (2 × 64 MB ≈ 128 MB strop).</summary>
+    private const int McpControlConcurrency = 2;
+
+    /// <summary>
+    /// Krátka fronta, aby break-glass zásah operátora nedostal 429 len preto, že útočník
+    /// práve drží oba sloty — počká si, útočník nad rámec fronty je odmietnutý bez hashovania.
+    /// </summary>
+    private const int McpControlQueue = 4;
+
+    /// <summary>
     /// Zaregistruje globálny per-IP rate limiter, ktorý pri prekročení vráti
-    /// HTTP <c>429 Too Many Requests</c>.
+    /// HTTP <c>429 Too Many Requests</c>, a politiku pre control plane MCP.
     /// </summary>
     /// <param name="services">DI kolekcia.</param>
     /// <param name="permitLimit">Počet povolených requestov na okno (default 100).</param>
@@ -43,6 +61,15 @@ public static class RateLimitingExtensions
                     QueueLimit = 0,
                 });
             });
+
+            // Jedna spoločná partícia (nie per-IP) — strop platí naprieč všetkými zdrojmi.
+            options.AddPolicy(McpControlPolicy, _ =>
+                RateLimitPartition.GetConcurrencyLimiter(McpControlPolicy, _ => new ConcurrencyLimiterOptions
+                {
+                    PermitLimit = McpControlConcurrency,
+                    QueueLimit = McpControlQueue,
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                }));
         });
 
         return services;

@@ -87,6 +87,10 @@ Cache-aside per pohľad (ADR-0019 bod 5) — `Kyberware.Client.Offline`:
   **Windows DPAPI** (`DataProtectionScope.CurrentUser`) — alternatíva ku `Kyberware.Security`
   z ADR-0019, keďže tá je zameraná na KEM/podpisy (server-to-server), nie na jednoduché
   at-rest šifrovanie jedného lokálneho súboru pre jedného používateľa.
+- **Samoopravné pri poškodení** — ak sa kľúč nedá odšifrovať (poškodený súbor, skopírovaný profil
+  z iného stroja) alebo sa cache nedá otvoriť (poškodená, zašifrovaná starým kľúčom), appka
+  **nespadne pri štarte**: kľúč sa regeneruje a súbor cache sa zahodí a založí nanovo. Cache sú
+  odvodené dáta bez zdroja pravdy (cache-aside), takže cenou je jedno online načítanie navyše.
 - `OfflineAwareApplicationInfoProvider` — cache-aside wrapper okolo `IKyberwareApiClient`: skúsi
   živé dáta, pri `HttpRequestException`/timeoute padne na poslednú cachovanú hodnotu s príznakom
   `IsFromCache` + `CachedAtUtc` (pre banner „Offline — dáta z [čas]" v budúcom dashboard UI).
