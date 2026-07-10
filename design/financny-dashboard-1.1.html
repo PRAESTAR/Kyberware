@@ -1,0 +1,958 @@
+<meta charset="utf-8">
+<title>Kyberware — Financie (návrh 1.1)</title>
+<style>
+  /* ==== Kyberware dizajnové tokeny (zhodné s Kyberware.Desktop/wwwroot/app.css) ==== */
+  :root {
+    --kw-canvas: #faf9f5;
+    --kw-surface-soft: #f5f0e8;
+    --kw-surface-card: #efe9de;
+    --kw-ink: #141413;
+    --kw-body: #3d3d3a;
+    --kw-muted: #6c6a64;
+    --kw-hairline: #e6dfd8;
+    --kw-primary: #cc785c;
+    --kw-primary-active: #a9583e;
+    --kw-on-primary: #ffffff;
+    --kw-success-fg: #3e7a4c;
+    --kw-error-fg: #c64545;
+    /* grafové série — validované na krémovej ploche (dataviz kontrola CVD) */
+    --c-mzdy: #2a78d6;
+    --c-prevadzka: #1baf7a;
+    --c-material: #eda100;
+    --c-it: #008300;
+    --c-marketing: #4a3aa7;
+    --c-ostatne: #a5a29a;
+    --c-naklady: #8a867d;      /* neutrálne náklady (zámerná de-emfáza vedľa koralových výnosov) */
+    --grid: #eae5dc;
+    --shadow: 0 1px 2px rgba(20, 20, 19, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --kw-canvas: #181715;
+      --kw-surface-soft: #1f1e1b;
+      --kw-surface-card: #252320;
+      --kw-ink: #faf9f5;
+      --kw-body: #d8d5cd;
+      --kw-muted: #a09d96;
+      --kw-hairline: #34322d;
+      --kw-success-fg: #5db872;
+      --kw-error-fg: #e07a6d;
+      --c-mzdy: #3987e5;
+      --c-prevadzka: #199e70;
+      --c-material: #c98500;
+      --c-it: #008300;
+      --c-marketing: #9085e9;
+      --c-ostatne: #6c6a64;
+      --c-naklady: #7d7a72;
+      --grid: #262420;
+      --shadow: none;
+    }
+  }
+  /* Prepínač témy prehliadača artefaktov musí prebiť media query v oboch smeroch. */
+  :root[data-theme="dark"] {
+    --kw-canvas: #181715; --kw-surface-soft: #1f1e1b; --kw-surface-card: #252320;
+    --kw-ink: #faf9f5; --kw-body: #d8d5cd; --kw-muted: #a09d96; --kw-hairline: #34322d;
+    --kw-success-fg: #5db872; --kw-error-fg: #e07a6d;
+    --c-mzdy: #3987e5; --c-prevadzka: #199e70; --c-material: #c98500; --c-it: #008300;
+    --c-marketing: #9085e9; --c-ostatne: #6c6a64; --c-naklady: #7d7a72;
+    --grid: #262420; --shadow: none;
+  }
+  :root[data-theme="light"] {
+    --kw-canvas: #faf9f5; --kw-surface-soft: #f5f0e8; --kw-surface-card: #efe9de;
+    --kw-ink: #141413; --kw-body: #3d3d3a; --kw-muted: #6c6a64; --kw-hairline: #e6dfd8;
+    --kw-success-fg: #3e7a4c; --kw-error-fg: #c64545;
+    --c-mzdy: #2a78d6; --c-prevadzka: #1baf7a; --c-material: #eda100; --c-it: #008300;
+    --c-marketing: #4a3aa7; --c-ostatne: #a5a29a; --c-naklady: #8a867d;
+    --grid: #eae5dc; --shadow: 0 1px 2px rgba(20, 20, 19, 0.05);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--kw-canvas);
+    color: var(--kw-body);
+    font-family: Inter, "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  h1, h2 {
+    font-family: "Tiempos Headline", Georgia, Garamond, "Times New Roman", serif;
+    font-weight: 400;
+    color: var(--kw-ink);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 0;
+  }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--kw-primary); outline-offset: 2px; border-radius: 6px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* ==== horný panel ==== */
+  .topbar {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--kw-hairline);
+    position: sticky; top: 0; background: var(--kw-canvas); z-index: 20;
+  }
+  .wordmark { font-family: "Tiempos Headline", Georgia, serif; font-size: 21px; color: var(--kw-ink); }
+  .topbar .crumb { color: var(--kw-muted); font-size: 13px; }
+  .topbar .spacer { flex: 1; }
+  .pill {
+    border: 1px solid var(--kw-hairline); background: var(--kw-surface-soft);
+    color: var(--kw-body); border-radius: 999px; padding: 5px 14px; font-size: 13px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--kw-primary); color: var(--kw-on-primary);
+    display: grid; place-items: center; font-size: 12px; font-weight: 600;
+  }
+
+  .page { max-width: 1180px; margin: 0 auto; padding: 26px 28px 60px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--kw-primary); font-weight: 600;
+  }
+  .page-head { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+  .page-head h1 { font-size: 32px; }
+  .page-head .sub { color: var(--kw-muted); font-size: 13px; margin-top: 4px; }
+
+  /* jeden riadok filtrov nad všetkým, čo ovláda */
+  .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .chip {
+    border: 1px solid var(--kw-hairline); background: transparent; color: var(--kw-body);
+    border-radius: 999px; padding: 7px 16px; font-size: 13px; transition: background .15s, border-color .15s;
+  }
+  .chip:hover { background: var(--kw-surface-soft); }
+  .chip[aria-pressed="true"] {
+    background: var(--kw-ink); border-color: var(--kw-ink); color: var(--kw-canvas); font-weight: 600;
+  }
+  .filters .note { color: var(--kw-muted); font-size: 12px; margin-left: auto; }
+
+  /* ==== KPI dlaždice ==== */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .kpi {
+    background: var(--kw-surface-soft); border: 1px solid var(--kw-hairline);
+    border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .kpi .label { font-size: 12px; color: var(--kw-muted); }
+  .kpi .value { font-size: 26px; color: var(--kw-ink); font-weight: 600; margin-top: 2px; }
+  .kpi .delta { font-size: 12px; margin-top: 4px; }
+  .delta.up   { color: var(--kw-success-fg); }
+  .delta.down { color: var(--kw-error-fg); }
+
+  /* ==== karty grafov ==== */
+  .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--kw-surface-soft); border: 1px solid var(--kw-hairline);
+    border-radius: 14px; padding: 18px 20px 14px; box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .grid2 .card { margin-bottom: 0; }
+  .card-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .card-head h2 { font-size: 19px; }
+  .card-head .hint { color: var(--kw-muted); font-size: 12px; }
+  .card-head .tools { margin-left: auto; display: flex; gap: 6px; }
+  .ghost-btn {
+    border: 1px solid var(--kw-hairline); background: transparent; color: var(--kw-muted);
+    border-radius: 8px; padding: 4px 10px; font-size: 12px;
+  }
+  .ghost-btn:hover { background: var(--kw-surface-card); color: var(--kw-body); }
+  .ghost-btn[aria-pressed="true"] { background: var(--kw-surface-card); color: var(--kw-ink); }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--kw-muted); padding: 6px 0 2px; }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .legend .swatch.line { height: 0; width: 16px; border-radius: 0; border-top: 2.5px solid; }
+  .legend .swatch.dash { border-top-style: dashed; }
+
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: inherit; font-size: 11px; fill: var(--kw-muted); }
+  svg .val { fill: var(--kw-body); font-weight: 600; }
+  svg .gridline { stroke: var(--grid); stroke-width: 1; }
+  svg .axisline { stroke: var(--kw-hairline); stroke-width: 1; }
+
+  /* tabuľkový pohľad (dvojička grafu) */
+  table.data { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  table.data th {
+    text-align: left; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--kw-muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--kw-hairline);
+  }
+  table.data td { padding: 8px 10px; border-bottom: 1px solid var(--kw-hairline); color: var(--kw-body); }
+  table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .hidden { display: none; }
+
+  /* štruktúra nákladov — horizontálne pruhy */
+  .hbar-row { display: grid; grid-template-columns: 150px 1fr 70px; gap: 10px; align-items: center; padding: 7px 0; }
+  .hbar-row .name { font-size: 13px; color: var(--kw-body); }
+  .hbar-track { height: 14px; border-radius: 4px; background: var(--kw-surface-card); overflow: hidden; }
+  .hbar-fill { height: 100%; border-radius: 4px; transition: width .3s ease; }
+  .hbar-row .num { font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; color: var(--kw-body); }
+
+  /* ==== forecast — „dnes" šev ==== */
+  .seam-label { font-size: 10px; letter-spacing: 0.12em; fill: var(--kw-primary); font-weight: 700; }
+
+  /* ==== zákazky ==== */
+  .orders-table td .prob { color: var(--kw-muted); font-size: 12px; }
+  .add-order { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; margin-top: 12px; }
+  @media (max-width: 700px) { .add-order { grid-template-columns: 1fr 1fr; } }
+  .add-order input, .add-order select {
+    font: inherit; font-size: 13px; color: var(--kw-body);
+    background: var(--kw-canvas); border: 1px solid var(--kw-hairline); border-radius: 8px; padding: 7px 10px;
+  }
+  .primary-btn {
+    background: var(--kw-primary); color: var(--kw-on-primary); border: none;
+    border-radius: 8px; padding: 7px 16px; font-size: 13px; font-weight: 600;
+  }
+  .primary-btn:hover { background: var(--kw-primary-active); }
+  .remove-btn { border: none; background: none; color: var(--kw-muted); font-size: 15px; padding: 2px 6px; }
+  .remove-btn:hover { color: var(--kw-error-fg); }
+
+  /* ==== integrácie ==== */
+  .integrations { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .integration {
+    border: 1px dashed var(--kw-hairline); border-radius: 14px; padding: 14px 16px;
+    background: transparent;
+  }
+  .integration .name { color: var(--kw-ink); font-weight: 600; font-size: 14px; }
+  .integration .desc { color: var(--kw-muted); font-size: 12px; margin-top: 2px; }
+  .badge {
+    display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 600;
+    border-radius: 999px; padding: 2px 10px;
+    background: var(--kw-surface-card); color: var(--kw-muted);
+  }
+  .badge.active { background: var(--kw-primary); color: var(--kw-on-primary); }
+
+  /* ==== update pill (UX presne ako Claude appka — nenápadný chip v hornom paneli) ==== */
+  .update-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--kw-primary); color: var(--kw-on-primary);
+    border: none; border-radius: 999px; padding: 6px 14px;
+    font-size: 12.5px; font-weight: 600; transition: background .15s;
+  }
+  .update-pill:hover { background: var(--kw-primary-active); }
+  .update-pill .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--kw-on-primary);
+    animation: kw-pulse 2s ease-in-out infinite;
+  }
+  @keyframes kw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* ==== majetok ==== */
+  .asset-total { text-align: right; }
+  .asset-total .label { font-size: 12px; color: var(--kw-muted); }
+  .asset-total .value { font-size: 24px; font-weight: 600; color: var(--kw-ink); }
+  .asset-row td .sub { color: var(--kw-muted); font-size: 12px; }
+  .price-badge {
+    display: inline-block; font-size: 11px; border-radius: 999px; padding: 1px 8px;
+    background: var(--kw-surface-card); color: var(--kw-muted); margin-left: 6px;
+  }
+  td .chg { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chg.up { color: var(--kw-success-fg); }
+  .chg.down { color: var(--kw-error-fg); }
+  .api-note { color: var(--kw-muted); font-size: 12px; margin-top: 10px; }
+
+  /* tooltip vrstva */
+  #tip {
+    position: fixed; pointer-events: none; z-index: 50;
+    background: var(--kw-ink); color: var(--kw-canvas);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; line-height: 1.4;
+    opacity: 0; transition: opacity .12s; max-width: 240px;
+  }
+  #tip .t-title { font-weight: 600; }
+</style>
+
+<header class="topbar">
+  <span class="wordmark">Kyberware</span>
+  <span class="crumb">Financie · prehľad skupiny</span>
+  <span class="spacer"></span>
+  <button class="update-pill" id="update-pill" title="Ukážka: v produkcii sa aktualizácia stiahne na pozadí a tento chip sa objaví, keď je pripravená">
+    <span class="dot"></span>Aktualizácia pripravená · Reštartovať
+  </button>
+  <span class="pill">Obdobie: 2026</span>
+  <span class="pill">Mena: EUR</span>
+  <span class="avatar" title="Matej Langsfeld">ML</span>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Finančný prehľad</div>
+      <h1 id="page-title">Skupina MAGØRS</h1>
+      <div class="sub" id="page-sub">Konsolidovaný pohľad · 2 spoločnosti · dáta z databázy (import), konektory pripravené nižšie</div>
+    </div>
+  </div>
+
+  <!-- jeden riadok filtrov — ovláda všetky karty pod ním -->
+  <div class="filters" role="group" aria-label="Výber spoločnosti">
+    <button class="chip" data-firm="group" aria-pressed="true">Skupina (konsolidované)</button>
+    <button class="chip" data-firm="magors" aria-pressed="false">MAGØRS s.r.o.</button>
+    <button class="chip" data-firm="kyber" aria-pressed="false">Kyberware s.r.o.</button>
+    <span class="note">Dnes: 10. júl 2026 · skutočnosť po jún, od júla plán</span>
+  </div>
+
+  <!-- KPI -->
+  <section class="kpis" id="kpis" aria-label="Kľúčové ukazovatele"></section>
+
+  <!-- ročné výsledky + štruktúra nákladov -->
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head">
+        <h2>Účtovné výsledky po rokoch</h2>
+        <span class="hint">2021 – 2025, tis. €</span>
+        <div class="tools">
+          <button class="ghost-btn" id="yearly-table-toggle" aria-pressed="false">Tabuľka</button>
+        </div>
+      </div>
+      <div id="yearly-chart" role="img" aria-label="Stĺpcový graf výnosov a nákladov po rokoch"></div>
+      <div id="yearly-table" class="hidden"></div>
+      <div class="legend">
+        <span class="key"><span class="swatch" style="background:var(--kw-primary)"></span>Výnosy</span>
+        <span class="key"><span class="swatch" style="background:var(--c-naklady)"></span>Náklady</span>
+        <span class="key">Zisk je popísaný nad každým rokom</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Štruktúra nákladov</h2>
+        <span class="hint">tento rok, tis. €</span>
+      </div>
+      <div id="structure-chart"></div>
+    </section>
+  </div>
+
+  <!-- mesačné náklady -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Mesačné náklady podľa kategórií</h2>
+      <span class="hint">posledných 12 mesiacov, tis. €</span>
+    </div>
+    <div id="monthly-chart" role="img" aria-label="Skladaný stĺpcový graf mesačných nákladov podľa kategórií"></div>
+    <div class="legend" id="monthly-legend"></div>
+  </section>
+
+  <!-- forecast + zákazky -->
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head">
+        <h2>Budget a forecast 2026</h2>
+        <span class="hint">príjmy mesačne, tis. €</span>
+      </div>
+      <div id="forecast-chart" role="img" aria-label="Priebeh príjmov: skutočnosť po jún, plán od júla vrátane plánovaných zákaziek"></div>
+      <div class="legend">
+        <span class="key"><span class="swatch line" style="border-color:var(--kw-ink)"></span>Skutočnosť</span>
+        <span class="key"><span class="swatch line dash" style="border-color:var(--kw-primary)"></span>Plán + zákazky (vážené pravdepodobnosťou)</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Plánované zákazky</h2>
+        <span class="hint">vstupujú do plánu</span>
+      </div>
+      <table class="data orders-table">
+        <thead>
+          <tr><th>Zákazka</th><th class="num">Hodnota</th><th class="num">Pravdep.</th><th>Od</th><th></th></tr>
+        </thead>
+        <tbody id="orders-body"></tbody>
+      </table>
+      <form class="add-order" id="add-order-form">
+        <input type="text" id="o-name" placeholder="Názov zákazky" required aria-label="Názov zákazky">
+        <input type="number" id="o-value" placeholder="€" min="1" required aria-label="Hodnota v eurách">
+        <select id="o-prob" aria-label="Pravdepodobnosť">
+          <option value="100">100 %</option><option value="75" selected>75 %</option>
+          <option value="50">50 %</option><option value="25">25 %</option>
+        </select>
+        <select id="o-month" aria-label="Mesiac začiatku"></select>
+        <button type="submit" class="primary-btn">Pridať zákazku</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- majetok -->
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head">
+        <h2>Celkový majetok</h2>
+        <span class="hint">stav k dnešku, tis. €</span>
+        <div class="tools asset-total">
+          <div>
+            <div class="label">Spolu</div>
+            <div class="value" id="asset-total-value">—</div>
+          </div>
+        </div>
+      </div>
+      <table class="data">
+        <thead>
+          <tr><th>Trieda majetku</th><th class="num">Hodnota</th><th class="num">Zmena 24 h</th></tr>
+        </thead>
+        <tbody id="assets-body"></tbody>
+      </table>
+      <div class="api-note">Kurzy kryptomien a FX sa preceňujú denne z trhového API — hodnota majetku sa mení bez zásahu do účtovníctva.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Vývoj hodnoty majetku</h2>
+        <span class="hint">posledných 12 mesiacov, tis. €</span>
+      </div>
+      <div id="asset-trend" role="img" aria-label="Čiarový graf vývoja celkovej hodnoty majetku za posledných 12 mesiacov"></div>
+    </section>
+  </div>
+
+  <!-- integrácie -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Zdroje dát</h2>
+      <span class="hint">konektory na účtovné softvéry — pripravené rozhranie, napojenie v ďalšej fáze</span>
+    </div>
+    <div class="integrations">
+      <div class="integration">
+        <div class="name">Databáza Kyberware</div>
+        <div class="desc">Účtovné dáta importované do MS SQL — aktuálny zdroj všetkých prehľadov.</div>
+        <span class="badge active">Aktívny zdroj</span>
+      </div>
+      <div class="integration">
+        <div class="name">POHODA</div>
+        <div class="desc">mServer / XML komunikácia — účtovný denník, faktúry, saldo.</div>
+        <span class="badge">Pripravené na napojenie</span>
+      </div>
+      <div class="integration">
+        <div class="name">Money / iný ERP</div>
+        <div class="desc">Generický konektor cez rovnaké rozhranie ako POHODA.</div>
+        <span class="badge">Pripravené na napojenie</span>
+      </div>
+      <div class="integration">
+        <div class="name">Banka (API)</div>
+        <div class="desc">Pohyby na účtoch pre cash-flow — PSD2 / bankové API.</div>
+        <span class="badge">Pripravené na napojenie</span>
+      </div>
+      <div class="integration">
+        <div class="name">Trhové kurzy (krypto / FX)</div>
+        <div class="desc">Denné preceňovanie držaného krypta a cudzích mien pre kartu Celkový majetok.</div>
+        <span class="badge">Pripravené na napojenie</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="tip" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===================== mock dáta (v implementácii: DB cez /api/v1/finance) ===================== */
+  // hodnoty v tis. €
+  const FIRMS = {
+    magors: {
+      name: "MAGØRS s.r.o.",
+      years: { // rok: [výnosy, náklady]
+        2021: [612, 548], 2022: [701, 615], 2023: [829, 700], 2024: [911, 762], 2025: [1043, 858],
+      },
+      monthlyCosts: [ // posledných 12 mesiacov × kategórie [mzdy, prevádzka, materiál, IT, marketing, ostatné]
+        [34, 11, 16, 6, 4, 3], [34, 11, 14, 6, 5, 2], [35, 12, 18, 6, 4, 3], [35, 11, 15, 7, 6, 2],
+        [35, 12, 17, 7, 4, 3], [36, 12, 20, 7, 5, 2], [36, 11, 16, 7, 4, 3], [36, 12, 14, 7, 7, 2],
+        [37, 12, 19, 8, 5, 3], [37, 13, 17, 8, 4, 2], [38, 12, 21, 8, 6, 3], [38, 13, 18, 8, 5, 3],
+      ],
+      actual2026: [88, 92, 97, 90, 101, 106], // príjmy jan–jún
+      baselinePlan: 97, // mesačný základ plánu od júla (kontrakty/opakované príjmy)
+      assets: {
+        cash: 182, receivables: 96, fixed: 240,
+        crypto: [{ sym: "BTC", qty: 1.5 }],
+        trend: [455, 462, 471, 468, 480, 492, 488, 501, 512, 508, 521, 534], // 12 mes., tis. €
+      },
+    },
+    kyber: {
+      name: "Kyberware s.r.o.",
+      years: {
+        2021: [148, 176], 2022: [219, 228], 2023: [318, 301], 2024: [447, 398], 2025: [589, 501],
+      },
+      monthlyCosts: [
+        [21, 6, 4, 9, 3, 2], [21, 6, 3, 9, 4, 1], [22, 7, 5, 9, 3, 2], [22, 6, 4, 10, 5, 1],
+        [23, 7, 4, 10, 3, 2], [23, 7, 6, 10, 4, 1], [23, 6, 4, 10, 3, 2], [24, 7, 3, 11, 5, 1],
+        [24, 7, 5, 11, 4, 2], [25, 7, 4, 11, 3, 1], [25, 8, 6, 12, 5, 2], [26, 8, 5, 12, 4, 2],
+      ],
+      actual2026: [52, 55, 61, 58, 66, 71],
+      baselinePlan: 63,
+      assets: {
+        cash: 121, receivables: 64, fixed: 58,
+        crypto: [{ sym: "BTC", qty: 0.8 }, { sym: "ETH", qty: 12 }],
+        trend: [268, 275, 284, 280, 293, 301, 297, 309, 318, 314, 327, 338],
+      },
+    },
+  };
+  // trhové kurzy — v implementácii denne z API (mock: cena v tis. €, zmena za 24 h v %)
+  const CRYPTO = {
+    BTC: { name: "Bitcoin",  price: 62.4, change: 2.1 },
+    ETH: { name: "Ethereum", price: 3.1,  change: -1.4 },
+  };
+  const CATEGORIES = [
+    { key: "mzdy",      name: "Mzdy a odvody",          color: "var(--c-mzdy)" },
+    { key: "prevadzka", name: "Prevádzka a nájmy",      color: "var(--c-prevadzka)" },
+    { key: "material",  name: "Materiál a subdodávky",  color: "var(--c-material)" },
+    { key: "it",        name: "IT a licencie",          color: "var(--c-it)" },
+    { key: "marketing", name: "Marketing",              color: "var(--c-marketing)" },
+    { key: "ostatne",   name: "Ostatné",                color: "var(--c-ostatne)" },
+  ];
+  const MONTH_LABELS_12 = ["07/25","08/25","09/25","10/25","11/25","12/25","01/26","02/26","03/26","04/26","05/26","06/26"];
+  const MONTHS_2026 = ["jan","feb","mar","apr","máj","jún","júl","aug","sep","okt","nov","dec"];
+  const TODAY_INDEX = 6; // skutočnosť po jún (index 0–5), plán od júla
+
+  // plánované zákazky: hodnota v tis. €, pravdepodobnosť %, mesiac začiatku (index), trvanie mes.
+  let orders = [
+    { name: "Integrácia skladu — Alfa Trade", value: 42, prob: 100, month: 7, span: 3, firm: "magors" },
+    { name: "Portál zákazníkov — Beta Group", value: 60, prob: 75,  month: 8, span: 4, firm: "kyber" },
+    { name: "Migrácia ERP — Gamma Logistik",  value: 35, prob: 50,  month: 9, span: 2, firm: "magors" },
+  ];
+  let firm = "group";
+
+  /* ===================== pomocníci ===================== */
+  const $ = (sel) => document.querySelector(sel);
+  const fmt = (v) => v.toLocaleString("sk-SK", { maximumFractionDigits: 0 });
+  const eur = (v) => fmt(v) + " tis. €";
+  const NS = "http://www.w3.org/2000/svg";
+
+  function firmData() {
+    if (firm !== "group") { return [FIRMS[firm]]; }
+    return [FIRMS.magors, FIRMS.kyber];
+  }
+  function sumYears() {
+    const out = {};
+    for (const f of firmData()) {
+      for (const [y, [rev, cost]] of Object.entries(f.years)) {
+        (out[y] ??= [0, 0]); out[y][0] += rev; out[y][1] += cost;
+      }
+    }
+    return out;
+  }
+  function sumMonthlyCosts() {
+    const out = Array.from({ length: 12 }, () => CATEGORIES.map(() => 0));
+    for (const f of firmData()) {
+      f.monthlyCosts.forEach((m, i) => m.forEach((v, c) => { out[i][c] += v; }));
+    }
+    return out;
+  }
+  function sumActual2026() {
+    const out = [0, 0, 0, 0, 0, 0];
+    for (const f of firmData()) { f.actual2026.forEach((v, i) => { out[i] += v; }); }
+    return out;
+  }
+  function planMonths() {
+    // základ plánu + zákazky rozložené od mesiaca začiatku, vážené pravdepodobnosťou
+    const base = firmData().reduce((s, f) => s + f.baselinePlan, 0);
+    const plan = Array.from({ length: 12 - TODAY_INDEX }, () => base);
+    for (const o of orders) {
+      if (firm !== "group" && o.firm !== firm) { continue; }
+      const weighted = o.value * (o.prob / 100);
+      for (let m = 0; m < o.span; m++) {
+        const idx = o.month + m - TODAY_INDEX;
+        if (idx >= 0 && idx < plan.length) { plan[idx] += weighted / o.span; }
+      }
+    }
+    return plan;
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) { el.setAttribute(k, v); }
+    return el;
+  }
+  function tipOn(el, html) {
+    el.addEventListener("mousemove", (e) => {
+      const tip = $("#tip");
+      tip.innerHTML = html;
+      tip.style.opacity = "1";
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 250) + "px";
+      tip.style.top = (e.clientY + 14) + "px";
+    });
+    el.addEventListener("mouseleave", () => { $("#tip").style.opacity = "0"; });
+  }
+
+  /* ===================== KPI ===================== */
+  function renderKpis() {
+    const years = sumYears();
+    const [rev25, cost25] = years[2025];
+    const [rev24, cost24] = years[2024];
+    const actual = sumActual2026();
+    const revYtd = actual.reduce((a, b) => a + b, 0);
+    const costsYtd = sumMonthlyCosts().slice(6).reduce((s, m) => s + m.reduce((a, b) => a + b, 0), 0);
+    const profitYtd = revYtd - costsYtd;
+    const margin = (profitYtd / revYtd) * 100;
+    const planTotal = planMonths().reduce((a, b) => a + b, 0);
+    const outlook = revYtd + planTotal;
+    const growth = ((outlook - rev25) / rev25) * 100;
+    const profit25 = rev25 - cost25;
+    const profit24 = rev24 - cost24;
+
+    const tiles = [
+      { label: "Výnosy 2026 (skutočnosť do júna)", value: eur(revYtd), delta: null },
+      { label: "Náklady 2026 (do júna)", value: eur(costsYtd), delta: null },
+      { label: "Zisk 2026 (do júna)", value: eur(profitYtd), delta: { v: margin, text: "marža " + margin.toFixed(1) + " %" , dir: profitYtd >= 0 ? "up" : "down" } },
+      { label: "Výhľad výnosov 2026 (so zákazkami)", value: eur(Math.round(outlook)), delta: { v: growth, text: (growth >= 0 ? "↑ " : "↓ ") + Math.abs(growth).toFixed(1) + " % oproti 2025", dir: growth >= 0 ? "up" : "down" } },
+      { label: "Zisk 2025 (celý rok)", value: eur(profit25), delta: { v: profit25 - profit24, text: (profit25 >= profit24 ? "↑ " : "↓ ") + eur(Math.abs(profit25 - profit24)) + " oproti 2024", dir: profit25 >= profit24 ? "up" : "down" } },
+    ];
+    $("#kpis").innerHTML = tiles.map((t) => `
+      <div class="kpi">
+        <div class="label">${t.label}</div>
+        <div class="value">${t.value}</div>
+        ${t.delta ? `<div class="delta ${t.delta.dir}">${t.delta.text}</div>` : ""}
+      </div>`).join("");
+  }
+
+  /* ===================== ročné výsledky ===================== */
+  function renderYearly() {
+    const years = sumYears();
+    const entries = Object.entries(years);
+    const W = 560, H = 260, padL = 44, padB = 26, padT = 30;
+    const plotW = W - padL - 12, plotH = H - padT - padB;
+    const maxV = Math.max(...entries.map(([, v]) => Math.max(v[0], v[1]))) * 1.12;
+    const groupW = plotW / entries.length;
+    const barW = Math.min(26, groupW * 0.28);
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    // mriežka (plné vlásočnice)
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + plotH - (plotH * i) / 4;
+      svg.append(svgEl("line", { x1: padL, x2: W - 12, y1: y, y2: y, class: "gridline" }));
+      const lbl = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end" });
+      lbl.textContent = fmt((maxV * i) / 4);
+      svg.append(lbl);
+    }
+    svg.append(svgEl("line", { x1: padL, x2: W - 12, y1: padT + plotH, y2: padT + plotH, class: "axisline" }));
+
+    entries.forEach(([year, [rev, cost]], i) => {
+      const cx = padL + groupW * i + groupW / 2;
+      const hRev = (rev / maxV) * plotH, hCost = (cost / maxV) * plotH;
+      const rBar = svgEl("rect", {
+        x: cx - barW - 1, y: padT + plotH - hRev, width: barW, height: hRev,
+        rx: 4, fill: "var(--kw-primary)",
+      });
+      const cBar = svgEl("rect", {
+        x: cx + 1, y: padT + plotH - hCost, width: barW, height: hCost,
+        rx: 4, fill: "var(--c-naklady)",
+      });
+      tipOn(rBar, `<div class="t-title">${year} · Výnosy</div>${eur(rev)}`);
+      tipOn(cBar, `<div class="t-title">${year} · Náklady</div>${eur(cost)}`);
+      svg.append(rBar, cBar);
+      // zisk — selektívny priamy popisok nad skupinou
+      const profit = rev - cost;
+      const pl = svgEl("text", {
+        x: cx, y: padT + plotH - Math.max(hRev, hCost) - 8, "text-anchor": "middle", class: "val",
+      });
+      pl.textContent = (profit >= 0 ? "+" : "−") + fmt(Math.abs(profit));
+      svg.append(pl);
+      const xl = svgEl("text", { x: cx, y: H - 8, "text-anchor": "middle" });
+      xl.textContent = year;
+      svg.append(xl);
+    });
+    const host = $("#yearly-chart");
+    host.replaceChildren(svg);
+
+    // tabuľková dvojička
+    $("#yearly-table").innerHTML = `
+      <table class="data">
+        <thead><tr><th>Rok</th><th class="num">Výnosy</th><th class="num">Náklady</th><th class="num">Zisk</th></tr></thead>
+        <tbody>${entries.map(([y, [r, c]]) =>
+          `<tr><td>${y}</td><td class="num">${fmt(r)}</td><td class="num">${fmt(c)}</td><td class="num">${fmt(r - c)}</td></tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+
+  /* ===================== štruktúra nákladov ===================== */
+  function renderStructure() {
+    const months = sumMonthlyCosts().slice(6); // tento rok = 01–06/26
+    const totals = CATEGORIES.map((_, c) => months.reduce((s, m) => s + m[c], 0));
+    const max = Math.max(...totals);
+    $("#structure-chart").innerHTML = CATEGORIES.map((cat, c) => `
+      <div class="hbar-row">
+        <span class="name">${cat.name}</span>
+        <div class="hbar-track"><div class="hbar-fill" style="width:${(totals[c] / max) * 100}%;background:${cat.color}"></div></div>
+        <span class="num">${fmt(totals[c])}</span>
+      </div>`).join("");
+  }
+
+  /* ===================== mesačné náklady (skladané) ===================== */
+  function renderMonthly() {
+    const data = sumMonthlyCosts();
+    const W = 960, H = 240, padL = 40, padB = 24, padT = 14;
+    const plotW = W - padL - 10, plotH = H - padT - padB;
+    const maxV = Math.max(...data.map((m) => m.reduce((a, b) => a + b, 0))) * 1.1;
+    const slotW = plotW / 12, barW = Math.min(38, slotW * 0.58);
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + plotH - (plotH * i) / 3;
+      svg.append(svgEl("line", { x1: padL, x2: W - 10, y1: y, y2: y, class: "gridline" }));
+      const lbl = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end" });
+      lbl.textContent = fmt((maxV * i) / 3);
+      svg.append(lbl);
+    }
+    data.forEach((m, i) => {
+      const x = padL + slotW * i + (slotW - barW) / 2;
+      let acc = 0;
+      const total = m.reduce((a, b) => a + b, 0);
+      m.forEach((v, c) => {
+        const h = (v / maxV) * plotH;
+        const y = padT + plotH - ((acc + v) / maxV) * plotH;
+        // 2px medzera medzi segmentmi (medzera nesie oddelenie, nie obrys)
+        const seg = svgEl("rect", {
+          x, y: y + 1, width: barW, height: Math.max(h - 2, 1),
+          rx: c === m.length - 1 ? 0 : 0, fill: CATEGORIES[c].color,
+        });
+        if (acc + v === total) { seg.setAttribute("rx", 3); }
+        tipOn(seg, `<div class="t-title">${MONTH_LABELS_12[i]} · ${CATEGORIES[c].name}</div>${eur(v)} z ${eur(total)}`);
+        svg.append(seg);
+        acc += v;
+      });
+      const xl = svgEl("text", { x: x + barW / 2, y: H - 6, "text-anchor": "middle" });
+      xl.textContent = MONTH_LABELS_12[i];
+      svg.append(xl);
+    });
+    svg.append(svgEl("line", { x1: padL, x2: W - 10, y1: padT + plotH, y2: padT + plotH, class: "axisline" }));
+    $("#monthly-chart").replaceChildren(svg);
+    $("#monthly-legend").innerHTML = CATEGORIES.map((c) =>
+      `<span class="key"><span class="swatch" style="background:${c.color}"></span>${c.name}</span>`).join("");
+  }
+
+  /* ===================== forecast — „dnes" šev ===================== */
+  function renderForecast() {
+    const actual = sumActual2026();
+    const plan = planMonths();
+    const W = 560, H = 260, padL = 44, padB = 26, padT = 18;
+    const plotW = W - padL - 14, plotH = H - padT - padB;
+    const all = [...actual, ...plan];
+    const maxV = Math.max(...all) * 1.18;
+    const xAt = (i) => padL + (plotW * i) / 11;
+    const yAt = (v) => padT + plotH - (v / maxV) * plotH;
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + plotH - (plotH * i) / 4;
+      svg.append(svgEl("line", { x1: padL, x2: W - 14, y1: y, y2: y, class: "gridline" }));
+      const lbl = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end" });
+      lbl.textContent = fmt((maxV * i) / 4);
+      svg.append(lbl);
+    }
+
+    // „dnes" šev — jediný akcentovaný zvislý prvok
+    const seamX = xAt(TODAY_INDEX - 0.5);
+    svg.append(svgEl("line", { x1: seamX, x2: seamX, y1: padT - 4, y2: padT + plotH, stroke: "var(--kw-primary)", "stroke-width": 1.5 }));
+    const seamLbl = svgEl("text", { x: seamX, y: padT - 8, "text-anchor": "middle", class: "seam-label" });
+    seamLbl.textContent = "DNES";
+    svg.append(seamLbl);
+
+    // skutočnosť — plná čiara + jemná plocha
+    const actualPts = actual.map((v, i) => `${xAt(i)},${yAt(v)}`);
+    svg.append(svgEl("polygon", {
+      points: `${padL},${padT + plotH} ${actualPts.join(" ")} ${xAt(actual.length - 1)},${padT + plotH}`,
+      fill: "var(--kw-ink)", opacity: 0.06,
+    }));
+    svg.append(svgEl("polyline", {
+      points: actualPts.join(" "), fill: "none", stroke: "var(--kw-ink)", "stroke-width": 2.5, "stroke-linejoin": "round",
+    }));
+
+    // plán — prerušovaná koralová od švu (nadväzuje na posledný skutočný bod)
+    const planPts = [ `${xAt(TODAY_INDEX - 1)},${yAt(actual[TODAY_INDEX - 1])}`,
+      ...plan.map((v, i) => `${xAt(TODAY_INDEX + i)},${yAt(v)}`) ];
+    svg.append(svgEl("polyline", {
+      points: planPts.join(" "), fill: "none", stroke: "var(--kw-primary)",
+      "stroke-width": 2.5, "stroke-dasharray": "6 5", "stroke-linejoin": "round",
+    }));
+
+    // body s hover vrstvou (väčší neviditeľný terč)
+    MONTHS_2026.forEach((m, i) => {
+      const isActual = i < TODAY_INDEX;
+      const v = isActual ? actual[i] : plan[i - TODAY_INDEX];
+      const dot = svgEl("circle", {
+        cx: xAt(i), cy: yAt(v), r: 3.5,
+        fill: isActual ? "var(--kw-ink)" : "var(--kw-primary)",
+        stroke: "var(--kw-canvas)", "stroke-width": 2,
+      });
+      const hit = svgEl("circle", { cx: xAt(i), cy: yAt(v), r: 14, fill: "transparent" });
+      tipOn(hit, `<div class="t-title">${m} 2026 · ${isActual ? "skutočnosť" : "plán"}</div>${eur(Math.round(v))}`);
+      svg.append(dot, hit);
+      const xl = svgEl("text", { x: xAt(i), y: H - 8, "text-anchor": "middle" });
+      xl.textContent = m;
+      svg.append(xl);
+    });
+    svg.append(svgEl("line", { x1: padL, x2: W - 14, y1: padT + plotH, y2: padT + plotH, class: "axisline" }));
+    $("#forecast-chart").replaceChildren(svg);
+  }
+
+  /* ===================== majetok ===================== */
+  function renderAssets() {
+    const firms = firmData();
+    const cash = firms.reduce((s, f) => s + f.assets.cash, 0);
+    const receivables = firms.reduce((s, f) => s + f.assets.receivables, 0);
+    const fixed = firms.reduce((s, f) => s + f.assets.fixed, 0);
+
+    // krypto agregované podľa symbolu naprieč vybranými firmami
+    const holdings = {};
+    for (const f of firms) {
+      for (const h of f.assets.crypto) { holdings[h.sym] = (holdings[h.sym] ?? 0) + h.qty; }
+    }
+    const cryptoRows = Object.entries(holdings).map(([sym, qty]) => {
+      const c = CRYPTO[sym];
+      const value = qty * c.price;
+      const dir = c.change >= 0 ? "up" : "down";
+      const sign = c.change >= 0 ? "↑ +" : "↓ ";
+      return {
+        html: `<tr class="asset-row">
+          <td>${c.name} <span class="price-badge">${qty} ${sym} · kurz z API</span>
+            <div class="sub">${fmt(c.price * 1000)} € / ${sym}</div></td>
+          <td class="num">${fmt(value)}</td>
+          <td class="num"><span class="chg ${dir}">${sign}${Math.abs(c.change).toFixed(1)} %</span></td>
+        </tr>`,
+        value,
+      };
+    });
+    const cryptoTotal = cryptoRows.reduce((s, r) => s + r.value, 0);
+    const total = cash + receivables + fixed + cryptoTotal;
+
+    $("#assets-body").innerHTML = `
+      <tr class="asset-row"><td>Peniaze na účtoch<div class="sub">banka + pokladňa</div></td>
+        <td class="num">${fmt(cash)}</td><td class="num"><span class="chg">—</span></td></tr>
+      <tr class="asset-row"><td>Pohľadávky<div class="sub">neuhradené faktúry</div></td>
+        <td class="num">${fmt(receivables)}</td><td class="num"><span class="chg">—</span></td></tr>
+      <tr class="asset-row"><td>Hmotný a nehmotný majetok<div class="sub">účtovná zostatková hodnota</div></td>
+        <td class="num">${fmt(fixed)}</td><td class="num"><span class="chg">—</span></td></tr>
+      ${cryptoRows.map((r) => r.html).join("")}`;
+    $("#asset-total-value").textContent = eur(Math.round(total));
+  }
+
+  function renderAssetTrend() {
+    const firms = firmData();
+    const trend = Array.from({ length: 12 }, (_, i) => firms.reduce((s, f) => s + f.assets.trend[i], 0));
+    const W = 560, H = 220, padL = 44, padB = 26, padT = 16;
+    const plotW = W - padL - 14, plotH = H - padT - padB;
+    const min = Math.min(...trend) * 0.96, max = Math.max(...trend) * 1.04;
+    const xAt = (i) => padL + (plotW * i) / 11;
+    const yAt = (v) => padT + plotH - ((v - min) / (max - min)) * plotH;
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + plotH - (plotH * i) / 3;
+      svg.append(svgEl("line", { x1: padL, x2: W - 14, y1: y, y2: y, class: "gridline" }));
+      const lbl = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end" });
+      lbl.textContent = fmt(min + ((max - min) * i) / 3);
+      svg.append(lbl);
+    }
+    const pts = trend.map((v, i) => `${xAt(i)},${yAt(v)}`);
+    svg.append(svgEl("polygon", {
+      points: `${padL},${padT + plotH} ${pts.join(" ")} ${xAt(11)},${padT + plotH}`,
+      fill: "var(--kw-ink)", opacity: 0.06,
+    }));
+    svg.append(svgEl("polyline", {
+      points: pts.join(" "), fill: "none", stroke: "var(--kw-ink)", "stroke-width": 2.5, "stroke-linejoin": "round",
+    }));
+    // zvýraznený koncový bod s hodnotou (selektívny priamy popisok)
+    const endDot = svgEl("circle", {
+      cx: xAt(11), cy: yAt(trend[11]), r: 4, fill: "var(--kw-primary)",
+      stroke: "var(--kw-canvas)", "stroke-width": 2,
+    });
+    svg.append(endDot);
+    const endLbl = svgEl("text", { x: xAt(11) - 6, y: yAt(trend[11]) - 10, "text-anchor": "end", class: "val" });
+    endLbl.textContent = fmt(trend[11]);
+    svg.append(endLbl);
+    trend.forEach((v, i) => {
+      const hit = svgEl("circle", { cx: xAt(i), cy: yAt(v), r: 14, fill: "transparent" });
+      tipOn(hit, `<div class="t-title">${MONTH_LABELS_12[i]}</div>${eur(v)}`);
+      svg.append(hit);
+      if (i % 2 === 0) {
+        const xl = svgEl("text", { x: xAt(i), y: H - 8, "text-anchor": "middle" });
+        xl.textContent = MONTH_LABELS_12[i];
+        svg.append(xl);
+      }
+    });
+    svg.append(svgEl("line", { x1: padL, x2: W - 14, y1: padT + plotH, y2: padT + plotH, class: "axisline" }));
+    $("#asset-trend").replaceChildren(svg);
+  }
+
+  /* ===================== zákazky ===================== */
+  function renderOrders() {
+    const visible = orders.filter((o) => firm === "group" || o.firm === firm);
+    $("#orders-body").innerHTML = visible.length === 0
+      ? `<tr><td colspan="5" style="color:var(--kw-muted)">Zatiaľ žiadne plánované zákazky — pridajte prvú nižšie.</td></tr>`
+      : visible.map((o) => `
+        <tr>
+          <td>${o.name}<div class="prob">${FIRMS[o.firm].name}</div></td>
+          <td class="num">${eur(o.value)}</td>
+          <td class="num">${o.prob} %</td>
+          <td>${MONTHS_2026[o.month]} 26</td>
+          <td><button class="remove-btn" data-remove="${orders.indexOf(o)}" title="Odstrániť zákazku" aria-label="Odstrániť ${o.name}">✕</button></td>
+        </tr>`).join("");
+    document.querySelectorAll("[data-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        orders.splice(Number(btn.dataset.remove), 1);
+        renderAll();
+      });
+    });
+  }
+
+  /* ===================== orchestrácia ===================== */
+  function renderAll() {
+    const titles = { group: "Skupina MAGØRS", magors: "MAGØRS s.r.o.", kyber: "Kyberware s.r.o." };
+    const subs = {
+      group: "Konsolidovaný pohľad · 2 spoločnosti · dáta z databázy (import), konektory pripravené nižšie",
+      magors: "Samostatný pohľad spoločnosti · dáta z databázy",
+      kyber: "Samostatný pohľad spoločnosti · dáta z databázy",
+    };
+    $("#page-title").textContent = titles[firm];
+    $("#page-sub").textContent = subs[firm];
+    renderKpis(); renderYearly(); renderStructure(); renderMonthly(); renderForecast(); renderOrders();
+    renderAssets(); renderAssetTrend();
+  }
+
+  document.querySelectorAll(".chip[data-firm]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      firm = chip.dataset.firm;
+      document.querySelectorAll(".chip[data-firm]").forEach((c) =>
+        c.setAttribute("aria-pressed", String(c === chip)));
+      renderAll();
+    });
+  });
+
+  $("#yearly-table-toggle").addEventListener("click", (e) => {
+    const pressed = e.currentTarget.getAttribute("aria-pressed") === "true";
+    e.currentTarget.setAttribute("aria-pressed", String(!pressed));
+    $("#yearly-table").classList.toggle("hidden", pressed);
+    $("#yearly-chart").classList.toggle("hidden", !pressed);
+  });
+
+  const monthSel = $("#o-month");
+  MONTHS_2026.forEach((m, i) => {
+    if (i >= TODAY_INDEX) {
+      const opt = document.createElement("option");
+      opt.value = i; opt.textContent = m + " 2026";
+      monthSel.append(opt);
+    }
+  });
+  $("#add-order-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const value = Number($("#o-value").value) / 1000; // vstup v €, dáta v tis. €
+    if (!$("#o-name").value.trim() || !(value > 0)) { return; }
+    orders.push({
+      name: $("#o-name").value.trim(),
+      value,
+      prob: Number($("#o-prob").value),
+      month: Number($("#o-month").value),
+      span: 2,
+      firm: firm === "group" ? "magors" : firm,
+    });
+    e.target.reset();
+    renderAll();
+  });
+
+  // ukážka update UX (Claude štýl): chip sa objaví, keď je aktualizácia stiahnutá; klik reštartuje appku
+  $("#update-pill").addEventListener("click", (e) => {
+    const pill = e.currentTarget;
+    pill.innerHTML = `<span class="dot"></span>Reštartujem do novej verzie…`;
+    pill.disabled = true;
+    setTimeout(() => { pill.remove(); }, 1600);
+  });
+
+  renderAll();
+})();
+</script>

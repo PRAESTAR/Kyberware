@@ -18,6 +18,12 @@
       "runtimeExecutable": "mkdocs",
       "runtimeArgs": ["serve"],
       "port": 8000
+    },
+    {
+      "name": "design",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8720", "--directory", "design"],
+      "port": 8720
     }
   ]
 }
