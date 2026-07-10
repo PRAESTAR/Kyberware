@@ -67,7 +67,8 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   anonymné v produkcii; **úplná redakcia** tajomstiev v config dumpe.
 
 ### Správa používateľov
-- **Tabuľka `Users`** (prvá PII entita v systéme; `SchemaVersion` → 2) s preferenciami UI
+- **Tabuľka `Users`** (prvá PII entita v systéme; `SchemaVersion` → 3 vrátane indexu
+  `DisplayName` pre triedený admin výpis) s preferenciami UI
   (jazyk → FK na `Languages`, téma System/Light/Dark).
 - **JIT provisioning** pri Entra logine ([ADR-0018](docs/architecture/decisions/0018-user-administration.md))
   — identita kotvená na stabilné `oid`, Entra je zdroj pravdy pre e-mail/meno, deaktivované

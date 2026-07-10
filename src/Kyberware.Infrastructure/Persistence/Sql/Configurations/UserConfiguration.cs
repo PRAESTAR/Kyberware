@@ -24,6 +24,11 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(x => x.Email);
         builder.Property(x => x.DisplayName).IsRequired().HasMaxLength(200);
 
+        // Admin výpis triedi podľa mena (ORDER BY DisplayName, Id) — bez indexu by pri raste
+        // registrácií (cieľ 1M, ADR-0008) každá stránka robila full sort; klastrovaný kľúč (Id)
+        // je v neklastrovanom indexe implicitne, takže samotný DisplayName pokrýva celé triedenie.
+        builder.HasIndex(x => x.DisplayName);
+
         builder.Property(x => x.Role).HasConversion<string>().IsRequired().HasMaxLength(30);
         builder.Property(x => x.PreferredTheme).HasConversion<string>().IsRequired().HasMaxLength(20);
 
