@@ -23,10 +23,13 @@ public partial class App : Application
 			Icon = "titlebar_logo.png",
 			HeightRequest = 48,
 		};
-		titleBar.SetAppThemeColor(TitleBar.BackgroundColorProperty, Color.FromArgb("#FAF9F5"), Color.FromArgb("#181715"));
-		titleBar.SetAppThemeColor(TitleBar.ForegroundColorProperty, Color.FromArgb("#141413"), Color.FromArgb("#FAF9F5"));
+		titleBar.SetAppThemeColor(TitleBar.BackgroundColorProperty, ThemeColor("KwCanvasLight"), ThemeColor("KwCanvasDark"));
+		titleBar.SetAppThemeColor(TitleBar.ForegroundColorProperty, ThemeColor("KwInkLight"), ThemeColor("KwInkDark"));
 		window.TitleBar = titleBar;
 
 		return window;
 	}
+
+	/// <summary>Farebný token z App.xaml resources (jediný zdroj palety pre natívnu vrstvu).</summary>
+	private Color ThemeColor(string key) => (Color)Resources[key];
 }
