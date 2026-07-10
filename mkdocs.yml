@@ -161,6 +161,7 @@ nav:
           - architecture/decisions/0017-module-versioning.md
           - architecture/decisions/0018-user-administration.md
           - architecture/decisions/0019-desktop-client-architecture.md
+          - architecture/decisions/0020-client-auto-update-velopack.md
   - Backend:
       - backend/api.md
       - Application: backend/application-layer.md

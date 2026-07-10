@@ -91,6 +91,7 @@
         <PackageReference Include="Microsoft.Identity.Client" />
         <PackageReference Include="LiteDB" />
         <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+        <PackageReference Include="Velopack" />
     </ItemGroup>
 
     <ItemGroup>
