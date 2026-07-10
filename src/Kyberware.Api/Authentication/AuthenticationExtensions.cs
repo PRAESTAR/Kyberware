@@ -46,30 +46,7 @@ public static class AuthenticationExtensions
                     await previousHandler(context);
                 }
 
-                var principal = context.Principal;
-                var objectId = principal?.GetObjectId();
-                if (principal is null || !Guid.TryParse(objectId, out var entraObjectId))
-                {
-                    context.Fail("Token neobsahuje platný object id (oid claim).");
-                    return;
-                }
-
-                var email = principal.GetLoginHint()
-                    ?? principal.FindFirstValue("preferred_username")
-                    ?? principal.FindFirstValue(ClaimTypes.Email)
-                    ?? string.Empty;
-                var displayName = principal.GetDisplayName() ?? email;
-
-                var provisioning = context.HttpContext.RequestServices
-                    .GetRequiredService<IUserProvisioningService>();
-                var result = await provisioning.UpsertOnLoginAsync(
-                    entraObjectId, email, displayName, context.HttpContext.RequestAborted);
-
-                if (!result.IsActive)
-                {
-                    // Žiadne PII v hláške ani v logu — len interné Id (loguje provisioning služba).
-                    context.Fail("Konto je deaktivované.");
-                }
+                await ProvisionUserAsync(context);
             };
         });
 
@@ -91,6 +68,39 @@ public static class AuthenticationExtensions
         app.UseAuthentication();
         app.UseAuthorization();
         return app;
+    }
+
+    /// <summary>
+    /// JIT provisioning po validácii tokenu (ADR-0018): identita kotvená na <c>oid</c>, Entra je
+    /// zdroj pravdy pre e-mail/meno, deaktivované konto prístup nedostane. Beží pri každom requeste
+    /// s tokenom — DB šetrí <c>CachedUserProvisioningService</c> (registrácia v Infrastructure).
+    /// </summary>
+    private static async Task ProvisionUserAsync(TokenValidatedContext context)
+    {
+        var principal = context.Principal;
+        var objectId = principal?.GetObjectId();
+        if (principal is null || !Guid.TryParse(objectId, out var entraObjectId))
+        {
+            context.Fail("Token neobsahuje platný object id (oid claim).");
+            return;
+        }
+
+        var email = principal.GetLoginHint()
+            ?? principal.FindFirstValue("preferred_username")
+            ?? principal.FindFirstValue(ClaimTypes.Email)
+            ?? string.Empty;
+        var displayName = principal.GetDisplayName() ?? email;
+
+        var provisioning = context.HttpContext.RequestServices
+            .GetRequiredService<IUserProvisioningService>();
+        var result = await provisioning.UpsertOnLoginAsync(
+            entraObjectId, email, displayName, context.HttpContext.RequestAborted);
+
+        if (!result.IsActive)
+        {
+            // Žiadne PII v hláške ani v logu — len interné Id (loguje provisioning služba).
+            context.Fail("Konto je deaktivované.");
+        }
     }
 
     private static void ValidateOptions(AuthenticationOptions options)

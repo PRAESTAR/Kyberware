@@ -16,49 +16,44 @@ public static class AdminMcpControlEndpoints
     {
         // AllowAnonymous: control plane je zámerne MIMO SSO (break-glass, ADR-0014) — bez toho by
         // FallbackPolicy (RequireAuthenticatedUser pri zapnutej auth) vyžadovala Entra JWT a strážca
-        // by závisel od stráženého IdP. Vlastný gate je master heslo (Argon2id) v IsAuthorized nižšie.
+        // by závisel od stráženého IdP. Vlastný gate je master heslo vo filtri nižšie (raz pre celú
+        // skupinu — handlery už autorizáciu neriešia).
         var group = app.MapGroup("/mcp/control").ExcludeFromDescription().AllowAnonymous();
 
-        group.MapGet("/status",
-            (HttpContext ctx, IOptions<McpOptions> options, IPasswordHasher hasher, IMcpGovernor governor, IMcpControlState state) =>
-                IsAuthorized(ctx, options.Value, hasher)
-                    ? Results.Ok(new
-                    {
-                        mode = governor.Mode.ToString(),
-                        modeOverride = state.ModeOverride?.ToString(),
-                        lockedDown = state.IsLockedDown,
-                    })
-                    : Results.Unauthorized());
+        group.AddEndpointFilter(async (invocation, next) =>
+        {
+            var http = invocation.HttpContext;
+            var options = http.RequestServices.GetRequiredService<IOptions<McpOptions>>().Value;
+            var hasher = http.RequestServices.GetRequiredService<IPasswordHasher>();
 
-        group.MapPost("/mode",
-            (HttpContext ctx, IOptions<McpOptions> options, IPasswordHasher hasher, IMcpControlState state, McpModeRequest body) =>
+            return IsAuthorized(http, options, hasher) ? await next(invocation) : Results.Unauthorized();
+        });
+
+        group.MapGet("/status", (IMcpGovernor governor, IMcpControlState state) =>
+            Results.Ok(new
             {
-                if (!IsAuthorized(ctx, options.Value, hasher))
-                {
-                    return Results.Unauthorized();
-                }
+                mode = governor.Mode.ToString(),
+                modeOverride = state.ModeOverride?.ToString(),
+                lockedDown = state.IsLockedDown,
+            }));
 
-                if (!Enum.TryParse<McpMode>(body.Mode, ignoreCase: true, out var mode))
-                {
-                    return Results.BadRequest("Neplatný režim (Off/Passive/Active).");
-                }
-
-                state.ModeOverride = mode;
-                return Results.Ok(new { modeOverride = mode.ToString() });
-            });
-
-        group.MapPost("/lockdown",
-            (HttpContext ctx, IOptions<McpOptions> options, IPasswordHasher hasher, IMcpControlState state, McpLockdownRequest body) =>
+        group.MapPost("/mode", (IMcpControlState state, McpModeRequest body) =>
+        {
+            if (!Enum.TryParse<McpMode>(body.Mode, ignoreCase: true, out var mode))
             {
-                if (!IsAuthorized(ctx, options.Value, hasher))
-                {
-                    return Results.Unauthorized();
-                }
+                return Results.BadRequest("Neplatný režim (Off/Passive/Active).");
+            }
 
-                // Human-in-the-loop: lockdown zapína/zrušuje výhradne tu (potvrdené človekom s master heslom).
-                state.IsLockedDown = body.Enabled;
-                return Results.Ok(new { lockedDown = state.IsLockedDown });
-            });
+            state.ModeOverride = mode;
+            return Results.Ok(new { modeOverride = mode.ToString() });
+        });
+
+        group.MapPost("/lockdown", (IMcpControlState state, McpLockdownRequest body) =>
+        {
+            // Human-in-the-loop: lockdown zapína/zrušuje výhradne tu (potvrdené človekom s master heslom).
+            state.IsLockedDown = body.Enabled;
+            return Results.Ok(new { lockedDown = state.IsLockedDown });
+        });
 
         return app;
     }
