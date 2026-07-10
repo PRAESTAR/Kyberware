@@ -99,6 +99,29 @@ ALTER ROLE db_datareader ADD MEMBER [DOMAIN\KyberwareApiMSA$];
 ALTER ROLE db_datawriter ADD MEMBER [DOMAIN\KyberwareApiMSA$];
 ```
 
+## Krok 8 — Update feed pre desktop klienta
+
+Desktop klient sa aktualizuje sám z **update feedu** na tomto IIS
+([ADR-0020](../architecture/decisions/0020-client-auto-update-velopack.md), celý proces
+v [Delivery klienta](client-delivery.md)). Jednorazové nastavenie:
+
+```powershell
+# 1) feed priecinok (sem sa nasadzuju vydania klienta)
+New-Item -ItemType Directory -Force C:\inetpub\kyberware-klient-feed
+
+# 2) virtualny adresar pod existujucim site (staticky obsah, anonymne citanie)
+New-WebVirtualDirectory -Site "Kyberware.Api" -Name "kyberware-klient" `
+    -PhysicalPath "C:\inetpub\kyberware-klient-feed"
+
+# 3) MIME typ pre Velopack balicky (IIS .nupkg defaultne nepozna)
+& $env:windir\system32\inetsrv\appcmd.exe set config /section:staticContent `
+    /+"[fileExtension='.nupkg',mimeType='application/octet-stream']"
+```
+
+Nasadenie nového vydania robí [`scripts/publish-client-feed.ps1`](client-delivery.md#krok-za-krokom);
+klientom sa do `clientsettings.json` nastaví
+`"updateFeedUrl": "https://<server>/kyberware-klient/"`.
+
 ## Operatívny runbook
 
 ### Recyklácia app pool-u

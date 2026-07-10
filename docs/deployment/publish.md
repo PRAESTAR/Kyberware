@@ -44,8 +44,11 @@ na push/PR do `master`/`develop` (mimo čisto-docs zmien) spustí na **windows-2
 `Kyberware.slnx`. `TreatWarningsAsErrors`, NuGet audit a security analyzéry blokujú build.
 Dokumentáciu zvlášť kontroluje `docs.yml` (`mkdocs build --strict`).
 
-**Publish artefakty CI zatiaľ nevyrába** — `dotnet publish` (vyššie) je manuálny krok;
+**Publish artefakty API CI zatiaľ nevyrába** — `dotnet publish` (vyššie) je manuálny krok;
 automatizuje sa spolu s deploy pipeline, keď bude rozhodnutý cieľ distribúcie.
+**Desktop klient už automatizovaný je**: tag `klient-X.Y.Z` → `klient-release.yml`
+(Velopack balíček + GitHub Release) → update feed na IIS — celý proces v
+[Delivery klienta](client-delivery.md).
 
 ## Verzionovanie
 
