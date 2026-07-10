@@ -41,6 +41,9 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+          # pip cache vyžaduje explicitnú cestu — náš súbor je requirements-docs.txt,
+          # nie default requirements.txt (bez tohto setup-python padá).
+          cache-dependency-path: requirements-docs.txt
 
       - name: Install dependencies
         run: pip install -r requirements-docs.txt
