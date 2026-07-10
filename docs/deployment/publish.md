@@ -38,6 +38,7 @@ publish/api/
 
 ## CI — build a testy (GitHub Actions)
 
+Kompletný prehľad všetkých pipeline a delivery tokov je v [CI/CD — automatizácia delivery](ci-cd.md).
 CI brána beží v [`.github/workflows/build.yml`](https://github.com/PRAESTAR/Kyberware/blob/develop/.github/workflows/build.yml):
 na push/PR do `master`/`develop` (mimo čisto-docs zmien) spustí na **windows-2022** runneri
 `maui-windows` workload, `dotnet restore` → `build -c Release` → `test` nad celým

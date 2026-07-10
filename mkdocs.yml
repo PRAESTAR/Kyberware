@@ -183,6 +183,7 @@ nav:
       - Windows Server (od nuly): deployment/windows-server-build-run.md
       - IIS: deployment/iis.md
       - Publish: deployment/publish.md
+      - CI/CD (automatizácia delivery): deployment/ci-cd.md
       - Natívny klient (desktop): deployment/desktop-client.md
       - Delivery klienta (update feed): deployment/client-delivery.md
   - Vývoj:

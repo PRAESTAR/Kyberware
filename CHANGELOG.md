@@ -46,6 +46,10 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   tag `klient-X.Y.Z` → CI (`klient-release.yml`: kontrola zhody verzie s csproj, publish,
   `vpk pack` s delta balíčkom) → GitHub Release ako archív vydaní →
   `scripts/publish-client-feed.ps1` prenesie assety na interný IIS update feed.
+- **CI/CD prehľad** ([CI/CD — automatizácia delivery](docs/deployment/ci-cd.md)) — mapa
+  všetkých workflowov (build/docs/klient-release), delivery návody pre platformu, klienta aj
+  docs, secrets, troubleshooting a zoznam zámerne manuálnych krokov (deploy do internej siete
+  bez prístupu z CI).
 - **Vizuál v dizajnovom jazyku Claude appky** — teplý krémový canvas + koralový akcent + tmavý
   charcoal (light/dark podľa systému, CSS tokeny) a **loading screen** s rotujúcou zemeguľou
   (`LoadingGlobe` + pred-boot splash v `index.html`, plynulý prechod). Dashboard UI odložené
