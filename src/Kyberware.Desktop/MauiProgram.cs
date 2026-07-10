@@ -5,10 +5,13 @@ using Kyberware.Client.Auth;
 using Kyberware.Client.Configuration;
 using Kyberware.Client.Http;
 using Kyberware.Client.Offline;
+using Kyberware.Client.Update;
 using Kyberware.Desktop.Auth;
 using Kyberware.Desktop.Configuration;
 using Kyberware.Desktop.Offline;
+using Kyberware.Desktop.Update;
 using Microsoft.Extensions.Logging;
+using Velopack;
 
 namespace Kyberware.Desktop;
 
@@ -16,6 +19,10 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        // Velopack hooky (install/uninstall/update) musia bežať ako prvé — pri bežnom štarte
+        // je to no-op, počas inštalácie/aktualizácie proces obslúži hook a skončí (ADR-0020).
+        VelopackApp.Build().Run();
+
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
@@ -57,6 +64,12 @@ public static class MauiProgram
         var offlineCacheKey = DpapiKeyProtector.GetOrCreateDataKey(offlineCacheKeyPath);
         builder.Services.AddSingleton<IOfflineCache>(_ => new LiteDbOfflineCache(offlineCacheDbPath, offlineCacheKey));
         builder.Services.AddSingleton<OfflineAwareApplicationInfoProvider>();
+
+        // Auto-update (ADR-0020): tichý download na pozadí + chip „Reštartovať" (UpdatePill.razor).
+        // Pri vývoji / bez feedu je zdroj nepodporovaný a flow ostáva Disabled.
+        builder.Services.AddSingleton<IClientUpdateSource>(_ => new VelopackUpdateSource(clientOptions.UpdateFeedUrl));
+        builder.Services.AddSingleton(sp => new ClientUpdateService(
+            sp.GetRequiredService<IClientUpdateSource>(), TimeProvider.System));
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();

@@ -301,6 +301,8 @@ Invoke-RestMethod http://localhost:5000/api/v1/admin/configuration
 ## Súvisiace dokumenty
 
 - [Deployment — prehľad](overview.md) — architektúra nasadenia, checklist.
-- [IIS — konfigurácia a runbook](iis.md) — detailné produkčné hostovanie.
+- [IIS — konfigurácia a runbook](iis.md) — detailné produkčné hostovanie (vrátane update
+  feedu pre desktop klienta, Krok 8).
+- [Delivery klienta](client-delivery.md) — vydávanie a auto-update desktop klienta.
 - [Publish — build a balenie](publish.md) — publish skripty, CI návrh.
 - [Referencia → Konfigurácia](../reference/configuration.md) — všetky konfiguračné kľúče.

@@ -49,3 +49,4 @@ Aký problém / situáciu riešime?
 | [ADR-0017](0017-module-versioning.md) | Verziovanie — platforma, moduly a interné dimenzie | prijaté |
 | [ADR-0018](0018-user-administration.md) | Správa používateľov — JIT provisioning, SuperAdmin | prijaté |
 | [ADR-0019](0019-desktop-client-architecture.md) | Natívny desktop klient nahrádza browser web UI | prijaté |
+| [ADR-0020](0020-client-auto-update-velopack.md) | Auto-update desktop klienta cez Velopack | prijaté |

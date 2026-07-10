@@ -37,6 +37,19 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 - **Verziovanie klienta** — vlastné SemVer nezávislé od platformy, kompatibilita cez `/api/v1`
   kontrakt + `Client:MinSupportedVersion` (hlavička `X-Client-Version`, staršia verzia dostane
   `426 Upgrade Required`).
+- **Auto-update cez Velopack** ([ADR-0020](docs/architecture/decisions/0020-client-auto-update-velopack.md)) —
+  UX presne ako Claude appka: feed (interný IIS priečinok, `UpdateFeedUrl` v `clientsettings.json`)
+  sa kontroluje pri štarte + každé 4 h, nová verzia sa **ticho stiahne na pozadí** a až potom sa
+  vpravo hore objaví chip „Aktualizácia pripravená · Reštartovať" — apply výhradne kliknutím,
+  nikdy automaticky. Fail-open (nedostupný feed appku nezhodí); pri vývoji/bez feedu vypnuté.
+- **Delivery pipeline klienta** ([Delivery klienta](docs/deployment/client-delivery.md)) —
+  tag `klient-X.Y.Z` → CI (`klient-release.yml`: kontrola zhody verzie s csproj, publish,
+  `vpk pack` s delta balíčkom) → GitHub Release ako archív vydaní →
+  `scripts/publish-client-feed.ps1` prenesie assety na interný IIS update feed.
+- **CI/CD prehľad** ([CI/CD — automatizácia delivery](docs/deployment/ci-cd.md)) — mapa
+  všetkých workflowov (build/docs/klient-release), delivery návody pre platformu, klienta aj
+  docs, secrets, troubleshooting a zoznam zámerne manuálnych krokov (deploy do internej siete
+  bez prístupu z CI).
 - **Vizuál v dizajnovom jazyku Claude appky** — teplý krémový canvas + koralový akcent + tmavý
   charcoal (light/dark podľa systému, CSS tokeny) a **loading screen** s rotujúcou zemeguľou
   (`LoadingGlobe` + pred-boot splash v `index.html`, plynulý prechod). Dashboard UI odložené

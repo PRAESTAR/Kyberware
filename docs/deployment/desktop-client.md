@@ -106,23 +106,38 @@ klienta loading screen).
 Nový pohľad, ktorý má fungovať offline, si zapojí vlastný `OfflineAwareXyzProvider` podľa
 rovnakého vzoru (cache kľúč + `IKyberwareApiClient` volanie + `IOfflineCache`).
 
-## Balenie a distribúcia (rozhodnutie čaká na vstup)
+## Balenie a auto-update — Velopack (ADR-0020)
 
-ADR-0019 bod 3 počíta s **MSIX + App Installer** alebo **Velopack** ako mechanizmom balenia
-*aj* auto-update. Zatiaľ je projekt **unpackaged** (`WindowsPackageType=None`) — vhodné pre
-lokálny vývoj a `dotnet publish`, nie pre distribúciu koncovým používateľom. Pred prvým reálnym
-rollout-om treba:
+Mechanizmus balenia aj auto-update je rozhodnutý: **Velopack**
+([ADR-0020](../architecture/decisions/0020-client-auto-update-velopack.md)). UX je zámerne
+rovnaké ako v Claude appke:
 
-1. **Zvoliť mechanizmus** — MSIX (natívna Windows inštalácia + App Installer auto-update) vs.
-   Velopack (jednoduchšie CI, funguje aj unpackaged).
-2. **Podpisovací certifikát** — MSIX aj Velopack balíky by mali byť podpísané (code-signing
-   certifikát organizácie). **Toto je vstup, ktorý musí poskytnúť/schváliť používateľ** —
-   nejde o niečo, čo sa dá vygenerovať automaticky.
-3. **Hosting update feedu** — kam sa publikujú nové verzie (interný IIS server popri
-   `Kyberware.Api`, alebo iný interný súborový server).
+1. **Ako klient zistí update** — `ClientUpdateService` (`Kyberware.Client.Update`) skontroluje
+   update feed hneď pri štarte a potom každé 4 hodiny. Feed je obyčajný priečinok so statickými
+   súbormi na internom IIS (URL v `UpdateFeedUrl` v `clientsettings.json`); žiadny cloud.
+2. **Tichý download** — nová verzia sa stiahne na pozadí, používateľa nič nevyrušuje.
+3. **Chip „Aktualizácia pripravená · Reštartovať"** — až po stiahnutí sa vpravo hore objaví
+   koralový chip (`Components/UpdatePill.razor`, štýl `.kw-update-pill` v `app.css`). Klik
+   reštartuje appku do novej verzie. **Apply nikdy nebeží automaticky.**
+4. **Nútená vetva** (nezávislá od Velopacku) — server so zapnutým `Client:MinSupportedVersion`
+   vráti starému klientovi `426 Upgrade Required` (hlavička `X-Client-Version`).
 
-Kým tieto rozhodnutia nepadnú, `dotnet publish` zostáva jediný podporovaný spôsob získania
-spustiteľného klienta (manuálne skopírovanie na cieľový stroj).
+Správanie v špeciálnych stavoch: pri vývoji (`dotnet run`) alebo behu z holej `dotnet publish`
+kópie je flow automaticky `Disabled` (appka nebeží z Velopack inštalácie a nemá sa ako sama
+vymeniť); prázdny `UpdateFeedUrl` update vypína (testovacie inštalácie); nedostupný feed je
+**fail-open** — skúsi sa ďalší tik, appka nikdy nespadne.
+
+### Vydanie novej verzie klienta
+
+Celý delivery proces (tag `klient-X.Y.Z` → CI zostava → GitHub Release → IIS feed → klient)
+je automatizovaný a popísaný v [Delivery klienta](client-delivery.md). V skratke: bump
+`<Version>` v csproj, tag `klient-X.Y.Z`, po CI spusti na serveri
+`scripts/publish-client-feed.ps1`.
+
+!!! warning "Podpisový certifikát"
+    Pred širokým rolloutom treba **code-signing certifikát organizácie** (vstup, ktorý musí
+    poskytnúť vlastník) — bez podpisu SmartScreen varuje pri prvej inštalácii. Mechanizmus
+    updatu funguje aj bez podpisu (interné nasadenie).
 
 ## Verziovanie
 

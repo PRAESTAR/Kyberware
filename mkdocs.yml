@@ -161,6 +161,7 @@ nav:
           - architecture/decisions/0017-module-versioning.md
           - architecture/decisions/0018-user-administration.md
           - architecture/decisions/0019-desktop-client-architecture.md
+          - architecture/decisions/0020-client-auto-update-velopack.md
   - Backend:
       - backend/api.md
       - Application: backend/application-layer.md
@@ -182,7 +183,9 @@ nav:
       - Windows Server (od nuly): deployment/windows-server-build-run.md
       - IIS: deployment/iis.md
       - Publish: deployment/publish.md
+      - CI/CD (automatizácia delivery): deployment/ci-cd.md
       - Natívny klient (desktop): deployment/desktop-client.md
+      - Delivery klienta (update feed): deployment/client-delivery.md
   - Vývoj:
       - development/getting-started.md
       - Guidelines (záväzné): development/guidelines.md
