@@ -143,6 +143,10 @@
   .delta.down { color: var(--kw-error-fg); }
 
   /* ==== karty grafov ==== */
+  /* hero: ~4/5 aktuálny rok + ~1/5 aktuálny mesiac */
+  .hero-split { display: grid; grid-template-columns: 4fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .hero-split .card { margin-bottom: 0; }
+  @media (max-width: 1000px) { .hero-split { grid-template-columns: 1fr; } }
   .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; margin-bottom: 14px; }
   @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
   .card {
@@ -164,8 +168,10 @@
   .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--kw-muted); padding: 6px 0 2px; }
   .legend .key { display: inline-flex; align-items: center; gap: 6px; }
   .legend .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-  .legend .swatch.line { height: 0; width: 16px; border-radius: 0; border-top: 2.5px solid; }
-  .legend .swatch.dash { border-top-style: dashed; }
+  .legend .swatch.plan {
+    background: color-mix(in srgb, var(--kw-primary) 30%, transparent);
+    border: 1.5px dashed var(--kw-primary);
+  }
 
   svg { display: block; width: 100%; height: auto; }
   svg text { font-family: inherit; font-size: 11px; fill: var(--kw-muted); }
@@ -291,6 +297,30 @@
     <span class="note">Dnes: 10. júl 2026 · skutočnosť po jún, od júla plán</span>
   </div>
 
+  <!-- hero: 4/5 aktuálny rok (priebeh + forecast) · 1/5 aktuálny mesiac (plnenie vs forecast) -->
+  <div class="hero-split">
+    <section class="card">
+      <div class="card-head">
+        <h2>Rok 2026 — priebeh a forecast</h2>
+        <span class="hint">príjmy mesačne, tis. €</span>
+      </div>
+      <div id="year-chart" role="img" aria-label="Stĺpcový graf príjmov po mesiacoch: skutočnosť po jún, od júla forecast vrátane plánovaných zákaziek"></div>
+      <div class="legend">
+        <span class="key"><span class="swatch" style="background:var(--kw-primary)"></span>Skutočnosť</span>
+        <span class="key"><span class="swatch plan"></span>Forecast (vrátane zákaziek, vážené pravdepodobnosťou)</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Júl</h2>
+        <span class="hint">plnenie</span>
+      </div>
+      <div id="month-chart" role="img" aria-label="Stĺpcový graf aktuálneho mesiaca: plnenie k dnešku oproti forecastu"></div>
+      <div class="legend" id="month-note"></div>
+    </section>
+  </div>
+
   <!-- KPI -->
   <section class="kpis" id="kpis" aria-label="Kľúčové ukazovatele"></section>
 
@@ -332,24 +362,11 @@
     <div class="legend" id="monthly-legend"></div>
   </section>
 
-  <!-- forecast + zákazky -->
-  <div class="grid2">
-    <section class="card">
-      <div class="card-head">
-        <h2>Budget a forecast 2026</h2>
-        <span class="hint">príjmy mesačne, tis. €</span>
-      </div>
-      <div id="forecast-chart" role="img" aria-label="Priebeh príjmov: skutočnosť po jún, plán od júla vrátane plánovaných zákaziek"></div>
-      <div class="legend">
-        <span class="key"><span class="swatch line" style="border-color:var(--kw-ink)"></span>Skutočnosť</span>
-        <span class="key"><span class="swatch line dash" style="border-color:var(--kw-primary)"></span>Plán + zákazky (vážené pravdepodobnosťou)</span>
-      </div>
-    </section>
-
-    <section class="card">
+  <!-- zákazky — vstupujú do forecastu v hero grafe -->
+  <section class="card">
       <div class="card-head">
         <h2>Plánované zákazky</h2>
-        <span class="hint">vstupujú do plánu</span>
+        <span class="hint">vstupujú do forecastu v grafe Rok 2026</span>
       </div>
       <table class="data orders-table">
         <thead>
@@ -367,8 +384,7 @@
         <select id="o-month" aria-label="Mesiac začiatku"></select>
         <button type="submit" class="primary-btn">Pridať zákazku</button>
       </form>
-    </section>
-  </div>
+  </section>
 
   <!-- majetok -->
   <div class="grid2">
@@ -397,7 +413,7 @@
         <h2>Vývoj hodnoty majetku</h2>
         <span class="hint">posledných 12 mesiacov, tis. €</span>
       </div>
-      <div id="asset-trend" role="img" aria-label="Čiarový graf vývoja celkovej hodnoty majetku za posledných 12 mesiacov"></div>
+      <div id="asset-trend" role="img" aria-label="Stĺpcový graf vývoja celkovej hodnoty majetku za posledných 12 mesiacov"></div>
     </section>
   </div>
 
@@ -458,6 +474,7 @@
       ],
       actual2026: [88, 92, 97, 90, 101, 106], // príjmy jan–jún
       baselinePlan: 97, // mesačný základ plánu od júla (kontrakty/opakované príjmy)
+      monthToDate: 33, // príjmy aktuálneho mesiaca k dnešku (júl, k 10. 7.)
       assets: {
         cash: 182, receivables: 96, fixed: 240,
         crypto: [{ sym: "BTC", qty: 1.5 }],
@@ -476,6 +493,7 @@
       ],
       actual2026: [52, 55, 61, 58, 66, 71],
       baselinePlan: 63,
+      monthToDate: 24,
       assets: {
         cash: 121, receivables: 64, fixed: 58,
         crypto: [{ sym: "BTC", qty: 0.8 }, { sym: "ETH", qty: 12 }],
@@ -716,16 +734,15 @@
       `<span class="key"><span class="swatch" style="background:${c.color}"></span>${c.name}</span>`).join("");
   }
 
-  /* ===================== forecast — „dnes" šev ===================== */
-  function renderForecast() {
+  /* ===================== hero: rok 2026 — priebeh + forecast (stĺpce) ===================== */
+  function renderYearBars() {
     const actual = sumActual2026();
     const plan = planMonths();
-    const W = 560, H = 260, padL = 44, padB = 26, padT = 18;
+    const W = 940, H = 280, padL = 44, padB = 26, padT = 30;
     const plotW = W - padL - 14, plotH = H - padT - padB;
-    const all = [...actual, ...plan];
-    const maxV = Math.max(...all) * 1.18;
-    const xAt = (i) => padL + (plotW * i) / 11;
-    const yAt = (v) => padT + plotH - (v / maxV) * plotH;
+    const values = MONTHS_2026.map((_, i) => (i < TODAY_INDEX ? actual[i] : plan[i - TODAY_INDEX]));
+    const maxV = Math.max(...values) * 1.15;
+    const slotW = plotW / 12, barW = Math.min(46, slotW * 0.62);
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
     for (let i = 0; i <= 4; i++) {
@@ -736,49 +753,85 @@
       svg.append(lbl);
     }
 
-    // „dnes" šev — jediný akcentovaný zvislý prvok
-    const seamX = xAt(TODAY_INDEX - 0.5);
+    values.forEach((v, i) => {
+      const isActual = i < TODAY_INDEX;
+      const x = padL + slotW * i + (slotW - barW) / 2;
+      const h = (v / maxV) * plotH;
+      const bar = svgEl("rect", {
+        x, y: padT + plotH - h, width: barW, height: h, rx: 4,
+        fill: "var(--kw-primary)",
+      });
+      if (!isActual) {
+        // forecast: rovnaká koralová entita, ale svetlá výplň + prerušovaný obrys = „plán"
+        bar.setAttribute("fill-opacity", "0.28");
+        bar.setAttribute("stroke", "var(--kw-primary)");
+        bar.setAttribute("stroke-width", "1.5");
+        bar.setAttribute("stroke-dasharray", "5 4");
+      }
+      tipOn(bar, `<div class="t-title">${MONTHS_2026[i]} 2026 · ${isActual ? "skutočnosť" : "forecast"}</div>${eur(Math.round(v))}`);
+      svg.append(bar);
+      // selektívny priamy popisok: posledná skutočnosť (jún)
+      if (i === TODAY_INDEX - 1) {
+        const vl = svgEl("text", { x: x + barW / 2, y: padT + plotH - h - 7, "text-anchor": "middle", class: "val" });
+        vl.textContent = fmt(v);
+        svg.append(vl);
+      }
+      const xl = svgEl("text", { x: x + barW / 2, y: H - 8, "text-anchor": "middle" });
+      xl.textContent = MONTHS_2026[i];
+      svg.append(xl);
+    });
+
+    // „dnes" šev medzi skutočnosťou a forecastom
+    const seamX = padL + slotW * TODAY_INDEX;
     svg.append(svgEl("line", { x1: seamX, x2: seamX, y1: padT - 4, y2: padT + plotH, stroke: "var(--kw-primary)", "stroke-width": 1.5 }));
-    const seamLbl = svgEl("text", { x: seamX, y: padT - 8, "text-anchor": "middle", class: "seam-label" });
+    const seamLbl = svgEl("text", { x: seamX, y: padT - 10, "text-anchor": "middle", class: "seam-label" });
     seamLbl.textContent = "DNES";
     svg.append(seamLbl);
 
-    // skutočnosť — plná čiara + jemná plocha
-    const actualPts = actual.map((v, i) => `${xAt(i)},${yAt(v)}`);
-    svg.append(svgEl("polygon", {
-      points: `${padL},${padT + plotH} ${actualPts.join(" ")} ${xAt(actual.length - 1)},${padT + plotH}`,
-      fill: "var(--kw-ink)", opacity: 0.06,
-    }));
-    svg.append(svgEl("polyline", {
-      points: actualPts.join(" "), fill: "none", stroke: "var(--kw-ink)", "stroke-width": 2.5, "stroke-linejoin": "round",
-    }));
+    svg.append(svgEl("line", { x1: padL, x2: W - 14, y1: padT + plotH, y2: padT + plotH, class: "axisline" }));
+    $("#year-chart").replaceChildren(svg);
+  }
 
-    // plán — prerušovaná koralová od švu (nadväzuje na posledný skutočný bod)
-    const planPts = [ `${xAt(TODAY_INDEX - 1)},${yAt(actual[TODAY_INDEX - 1])}`,
-      ...plan.map((v, i) => `${xAt(TODAY_INDEX + i)},${yAt(v)}`) ];
-    svg.append(svgEl("polyline", {
-      points: planPts.join(" "), fill: "none", stroke: "var(--kw-primary)",
-      "stroke-width": 2.5, "stroke-dasharray": "6 5", "stroke-linejoin": "round",
-    }));
+  /* ===================== hero: aktuálny mesiac — plnenie vs forecast (stĺpce) ===================== */
+  function renderMonthNow() {
+    const planNow = planMonths()[0]; // júl = prvý mesiac forecastu
+    const doneNow = firmData().reduce((s, f) => s + f.monthToDate, 0);
+    const W = 210, H = 280, padB = 26, padT = 30;
+    const plotH = H - padT - padB;
+    const maxV = Math.max(planNow, doneNow) * 1.2;
+    const barW = 56;
+    const slots = [
+      { label: "Forecast", value: planNow, plan: true },
+      { label: "Plnenie", value: doneNow, plan: false },
+    ];
 
-    // body s hover vrstvou (väčší neviditeľný terč)
-    MONTHS_2026.forEach((m, i) => {
-      const isActual = i < TODAY_INDEX;
-      const v = isActual ? actual[i] : plan[i - TODAY_INDEX];
-      const dot = svgEl("circle", {
-        cx: xAt(i), cy: yAt(v), r: 3.5,
-        fill: isActual ? "var(--kw-ink)" : "var(--kw-primary)",
-        stroke: "var(--kw-canvas)", "stroke-width": 2,
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    slots.forEach((s, i) => {
+      const x = 22 + i * (barW + 34);
+      const h = (s.value / maxV) * plotH;
+      const bar = svgEl("rect", {
+        x, y: padT + plotH - h, width: barW, height: h, rx: 4, fill: "var(--kw-primary)",
       });
-      const hit = svgEl("circle", { cx: xAt(i), cy: yAt(v), r: 14, fill: "transparent" });
-      tipOn(hit, `<div class="t-title">${m} 2026 · ${isActual ? "skutočnosť" : "plán"}</div>${eur(Math.round(v))}`);
-      svg.append(dot, hit);
-      const xl = svgEl("text", { x: xAt(i), y: H - 8, "text-anchor": "middle" });
-      xl.textContent = m;
+      if (s.plan) {
+        bar.setAttribute("fill-opacity", "0.28");
+        bar.setAttribute("stroke", "var(--kw-primary)");
+        bar.setAttribute("stroke-width", "1.5");
+        bar.setAttribute("stroke-dasharray", "5 4");
+      }
+      tipOn(bar, `<div class="t-title">júl 2026 · ${s.label.toLowerCase()}</div>${eur(Math.round(s.value))}`);
+      svg.append(bar);
+      const vl = svgEl("text", { x: x + barW / 2, y: padT + plotH - h - 7, "text-anchor": "middle", class: "val" });
+      vl.textContent = fmt(Math.round(s.value));
+      svg.append(vl);
+      const xl = svgEl("text", { x: x + barW / 2, y: H - 8, "text-anchor": "middle" });
+      xl.textContent = s.label;
       svg.append(xl);
     });
-    svg.append(svgEl("line", { x1: padL, x2: W - 14, y1: padT + plotH, y2: padT + plotH, class: "axisline" }));
-    $("#forecast-chart").replaceChildren(svg);
+    svg.append(svgEl("line", { x1: 12, x2: W - 12, y1: padT + plotH, y2: padT + plotH, class: "axisline" }));
+    $("#month-chart").replaceChildren(svg);
+
+    const pct = (doneNow / planNow) * 100;
+    $("#month-note").textContent = `k 10. júlu · plnenie ${pct.toFixed(0)} % forecastu`;
   }
 
   /* ===================== majetok ===================== */
@@ -827,8 +880,8 @@
     const trend = Array.from({ length: 12 }, (_, i) => firms.reduce((s, f) => s + f.assets.trend[i], 0));
     const W = 560, H = 220, padL = 44, padB = 26, padT = 16;
     const plotW = W - padL - 14, plotH = H - padT - padB;
-    const min = Math.min(...trend) * 0.96, max = Math.max(...trend) * 1.04;
-    const xAt = (i) => padL + (plotW * i) / 11;
+    // stĺpce vždy od nuly — dĺžka stĺpca kóduje hodnotu, odrezaná základňa by klamala
+    const min = 0, max = Math.max(...trend) * 1.08;
     const yAt = (v) => padT + plotH - ((v - min) / (max - min)) * plotH;
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
@@ -839,29 +892,26 @@
       lbl.textContent = fmt(min + ((max - min) * i) / 3);
       svg.append(lbl);
     }
-    const pts = trend.map((v, i) => `${xAt(i)},${yAt(v)}`);
-    svg.append(svgEl("polygon", {
-      points: `${padL},${padT + plotH} ${pts.join(" ")} ${xAt(11)},${padT + plotH}`,
-      fill: "var(--kw-ink)", opacity: 0.06,
-    }));
-    svg.append(svgEl("polyline", {
-      points: pts.join(" "), fill: "none", stroke: "var(--kw-ink)", "stroke-width": 2.5, "stroke-linejoin": "round",
-    }));
-    // zvýraznený koncový bod s hodnotou (selektívny priamy popisok)
-    const endDot = svgEl("circle", {
-      cx: xAt(11), cy: yAt(trend[11]), r: 4, fill: "var(--kw-primary)",
-      stroke: "var(--kw-canvas)", "stroke-width": 2,
-    });
-    svg.append(endDot);
-    const endLbl = svgEl("text", { x: xAt(11) - 6, y: yAt(trend[11]) - 10, "text-anchor": "end", class: "val" });
-    endLbl.textContent = fmt(trend[11]);
-    svg.append(endLbl);
+    // stĺpce (jedna séria, neutrálny atrament; posledný mesiac koralový + hodnota)
+    const slotW = plotW / 12, barW = Math.min(30, slotW * 0.6);
     trend.forEach((v, i) => {
-      const hit = svgEl("circle", { cx: xAt(i), cy: yAt(v), r: 14, fill: "transparent" });
-      tipOn(hit, `<div class="t-title">${MONTH_LABELS_12[i]}</div>${eur(v)}`);
-      svg.append(hit);
+      const isLast = i === 11;
+      const x = padL + slotW * i + (slotW - barW) / 2;
+      const h = padT + plotH - yAt(v);
+      const bar = svgEl("rect", {
+        x, y: yAt(v), width: barW, height: h, rx: 3,
+        fill: isLast ? "var(--kw-primary)" : "var(--kw-ink)",
+        "fill-opacity": isLast ? "1" : "0.55",
+      });
+      tipOn(bar, `<div class="t-title">${MONTH_LABELS_12[i]}</div>${eur(v)}`);
+      svg.append(bar);
+      if (isLast) {
+        const endLbl = svgEl("text", { x: x + barW / 2, y: yAt(v) - 7, "text-anchor": "middle", class: "val" });
+        endLbl.textContent = fmt(v);
+        svg.append(endLbl);
+      }
       if (i % 2 === 0) {
-        const xl = svgEl("text", { x: xAt(i), y: H - 8, "text-anchor": "middle" });
+        const xl = svgEl("text", { x: x + barW / 2, y: H - 8, "text-anchor": "middle" });
         xl.textContent = MONTH_LABELS_12[i];
         svg.append(xl);
       }
@@ -901,8 +951,8 @@
     };
     $("#page-title").textContent = titles[firm];
     $("#page-sub").textContent = subs[firm];
-    renderKpis(); renderYearly(); renderStructure(); renderMonthly(); renderForecast(); renderOrders();
-    renderAssets(); renderAssetTrend();
+    renderKpis(); renderYearBars(); renderMonthNow(); renderYearly(); renderStructure(); renderMonthly();
+    renderOrders(); renderAssets(); renderAssetTrend();
   }
 
   document.querySelectorAll(".chip[data-firm]").forEach((chip) => {
