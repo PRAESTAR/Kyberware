@@ -89,27 +89,86 @@
     * { transition: none !important; animation: none !important; }
   }
 
-  /* ==== horný panel ==== */
-  .topbar {
-    display: flex; align-items: center; gap: 16px;
-    padding: 14px 28px;
-    border-bottom: 1px solid var(--kw-hairline);
-    position: sticky; top: 0; background: var(--kw-canvas); z-index: 20;
+  /* ==== rozloženie appky — bočný panel vľavo, 1:1 podľa Claude desktop ==== */
+  html, body { height: 100%; }
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  .sidebar {
+    width: 264px; flex-shrink: 0;
+    display: flex; flex-direction: column;
+    background: var(--kw-surface-soft);
+    border-right: 1px solid var(--kw-hairline);
+    padding: 14px 10px 12px;
+    overflow-y: auto;
   }
-  .wordmark { font-family: "Tiempos Headline", Georgia, serif; font-size: 21px; color: var(--kw-ink); }
-  .topbar .crumb { color: var(--kw-muted); font-size: 13px; }
-  .topbar .spacer { flex: 1; }
-  .pill {
-    border: 1px solid var(--kw-hairline); background: var(--kw-surface-soft);
-    color: var(--kw-body); border-radius: 999px; padding: 5px 14px; font-size: 13px;
+  .side-head { display: flex; align-items: center; gap: 8px; padding: 4px 10px 14px; }
+  .wordmark { font-family: "Tiempos Headline", Georgia, serif; font-size: 19px; color: var(--kw-ink); }
+  .side-collapse {
+    margin-left: auto; border: none; background: none; color: var(--kw-muted);
+    font-size: 15px; padding: 4px 6px; border-radius: 6px;
   }
+  .side-collapse:hover { background: var(--kw-surface-card); color: var(--kw-body); }
+
+  .side-new {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--kw-primary); font-weight: 600; font-size: 14px;
+    padding: 9px 10px; border-radius: 10px; border: none; background: none; width: 100%;
+    text-align: left;
+  }
+  .side-new:hover { background: var(--kw-surface-card); }
+  .side-new .plus {
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+    background: var(--kw-primary); color: var(--kw-on-primary);
+    display: grid; place-items: center; font-size: 14px; line-height: 1;
+  }
+
+  .side-nav { display: flex; flex-direction: column; gap: 1px; margin-top: 4px; }
+  .side-nav a {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--kw-body); font-size: 13.5px;
+    padding: 8px 10px; border-radius: 10px; text-decoration: none;
+  }
+  .side-nav a:hover { background: var(--kw-surface-card); }
+  .side-nav .ico { width: 16px; text-align: center; color: var(--kw-muted); flex-shrink: 0; }
+
+  .side-title {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--kw-muted); font-weight: 600; padding: 16px 10px 6px;
+  }
+  .firm-item {
+    display: block; width: 100%; text-align: left;
+    border: none; background: none; color: var(--kw-body);
+    font-size: 13.5px; padding: 8px 10px; border-radius: 10px;
+  }
+  .firm-item:hover { background: var(--kw-surface-card); }
+  .firm-item[aria-pressed="true"] { background: var(--kw-surface-card); color: var(--kw-ink); font-weight: 600; }
+  .firm-item .sub { display: block; font-size: 11.5px; color: var(--kw-muted); font-weight: 400; }
+
+  .side-user {
+    margin-top: auto; display: flex; align-items: center; gap: 10px;
+    padding: 10px; border-radius: 12px; cursor: default;
+  }
+  .side-user:hover { background: var(--kw-surface-card); }
+  .side-user .name { font-size: 13px; color: var(--kw-ink); font-weight: 600; line-height: 1.2; }
+  .side-user .role { font-size: 11.5px; color: var(--kw-muted); }
   .avatar {
-    width: 30px; height: 30px; border-radius: 50%;
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
     background: var(--kw-primary); color: var(--kw-on-primary);
     display: grid; place-items: center; font-size: 12px; font-weight: 600;
   }
 
-  .page { max-width: 1180px; margin: 0 auto; padding: 26px 28px 60px; }
+  /* zbalený panel — obsah na celú šírku, plávajúce tlačidlo na rozbalenie (ako Claude) */
+  .app.collapsed .sidebar { display: none; }
+  .side-expand {
+    display: none; position: fixed; top: 12px; left: 12px; z-index: 40;
+    border: 1px solid var(--kw-hairline); background: var(--kw-surface-soft); color: var(--kw-muted);
+    border-radius: 8px; padding: 6px 9px; font-size: 14px;
+  }
+  .app.collapsed ~ .side-expand, .app.collapsed .side-expand { display: block; }
+  .side-expand:hover { color: var(--kw-body); background: var(--kw-surface-card); }
+
+  .page { flex: 1; overflow-y: auto; padding: 26px 32px 60px; scroll-behavior: smooth; }
+  .page-inner { max-width: 1220px; margin: 0 auto; }
   .eyebrow {
     font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
     color: var(--kw-primary); font-weight: 600;
@@ -174,7 +233,8 @@
   }
 
   svg { display: block; width: 100%; height: auto; }
-  svg text { font-family: inherit; font-size: 11px; fill: var(--kw-muted); }
+  /* tabulárne číslice na osiach a hodnotách — fintech štandard (čísla sa neposúvajú) */
+  svg text { font-family: inherit; font-size: 11px; fill: var(--kw-muted); font-variant-numeric: tabular-nums; }
   svg .val { fill: var(--kw-body); font-weight: 600; }
   svg .gridline { stroke: var(--grid); stroke-width: 1; }
   svg .axisline { stroke: var(--kw-hairline); stroke-width: 1; }
@@ -230,8 +290,9 @@
   }
   .badge.active { background: var(--kw-primary); color: var(--kw-on-primary); }
 
-  /* ==== update pill (UX presne ako Claude appka — nenápadný chip v hornom paneli) ==== */
+  /* ==== update pill (UX presne ako Claude appka — plávajúci chip vpravo hore) ==== */
   .update-pill {
+    position: fixed; top: 12px; right: 16px; z-index: 40;
     display: inline-flex; align-items: center; gap: 7px;
     background: var(--kw-primary); color: var(--kw-on-primary);
     border: none; border-radius: 999px; padding: 6px 14px;
@@ -268,33 +329,53 @@
   #tip .t-title { font-weight: 600; }
 </style>
 
-<header class="topbar">
-  <span class="wordmark">Kyberware</span>
-  <span class="crumb">Financie · prehľad skupiny</span>
-  <span class="spacer"></span>
-  <button class="update-pill" id="update-pill" title="Ukážka: v produkcii sa aktualizácia stiahne na pozadí a tento chip sa objaví, keď je pripravená">
-    <span class="dot"></span>Aktualizácia pripravená · Reštartovať
+<button class="update-pill" id="update-pill" title="Ukážka: v produkcii sa aktualizácia stiahne na pozadí a tento chip sa objaví, keď je pripravená">
+  <span class="dot"></span>Aktualizácia pripravená · Reštartovať
+</button>
+
+<div class="app" id="app">
+<aside class="sidebar" aria-label="Navigácia">
+  <div class="side-head">
+    <span class="wordmark">Kyberware</span>
+    <button class="side-collapse" id="side-collapse" title="Zbaliť panel" aria-label="Zbaliť bočný panel">⟨⟨</button>
+  </div>
+
+  <button class="side-new" id="side-new">
+    <span class="plus">+</span>Pridať zákazku
   </button>
-  <span class="pill">Obdobie: 2026</span>
-  <span class="pill">Mena: EUR</span>
-  <span class="avatar" title="Matej Langsfeld">ML</span>
-</header>
+
+  <nav class="side-nav" aria-label="Sekcie prehľadu">
+    <a href="#sekcia-prehlad"><span class="ico">◫</span>Prehľad</a>
+    <a href="#sekcia-zakazky"><span class="ico">✎</span>Zákazky</a>
+    <a href="#sekcia-naklady"><span class="ico">▤</span>Náklady</a>
+    <a href="#sekcia-majetok"><span class="ico">◈</span>Majetok</a>
+    <a href="#sekcia-zdroje"><span class="ico">⇄</span>Zdroje dát</a>
+  </nav>
+
+  <div class="side-title">Spoločnosti</div>
+  <button class="firm-item" data-firm="group" aria-pressed="true">Skupina MAGØRS<span class="sub">konsolidované · 2 spoločnosti</span></button>
+  <button class="firm-item" data-firm="magors" aria-pressed="false">MAGØRS s.r.o.</button>
+  <button class="firm-item" data-firm="kyber" aria-pressed="false">Kyberware s.r.o.</button>
+
+  <div class="side-user" title="Prihlásený používateľ">
+    <span class="avatar">ML</span>
+    <span>
+      <span class="name">Matej Langsfeld</span><br>
+      <span class="role">SuperAdmin · Obdobie 2026 · EUR</span>
+    </span>
+  </div>
+</aside>
+
+<button class="side-expand" id="side-expand" title="Rozbaliť panel" aria-label="Rozbaliť bočný panel">⟩⟩</button>
 
 <main class="page">
-  <div class="page-head">
+<div class="page-inner">
+  <div class="page-head" id="sekcia-prehlad">
     <div>
       <div class="eyebrow">Finančný prehľad</div>
       <h1 id="page-title">Skupina MAGØRS</h1>
-      <div class="sub" id="page-sub">Konsolidovaný pohľad · 2 spoločnosti · dáta z databázy (import), konektory pripravené nižšie</div>
+      <div class="sub" id="page-sub">Konsolidovaný pohľad · dáta z databázy · Dnes: 10. júl 2026 — skutočnosť po jún, od júla forecast</div>
     </div>
-  </div>
-
-  <!-- jeden riadok filtrov — ovláda všetky karty pod ním -->
-  <div class="filters" role="group" aria-label="Výber spoločnosti">
-    <button class="chip" data-firm="group" aria-pressed="true">Skupina (konsolidované)</button>
-    <button class="chip" data-firm="magors" aria-pressed="false">MAGØRS s.r.o.</button>
-    <button class="chip" data-firm="kyber" aria-pressed="false">Kyberware s.r.o.</button>
-    <span class="note">Dnes: 10. júl 2026 · skutočnosť po jún, od júla plán</span>
   </div>
 
   <!-- hero: 4/5 aktuálny rok (priebeh + forecast) · 1/5 aktuálny mesiac (plnenie vs forecast) -->
@@ -353,7 +434,7 @@
   </div>
 
   <!-- mesačné náklady -->
-  <section class="card">
+  <section class="card" id="sekcia-naklady">
     <div class="card-head">
       <h2>Mesačné náklady podľa kategórií</h2>
       <span class="hint">posledných 12 mesiacov, tis. €</span>
@@ -363,7 +444,7 @@
   </section>
 
   <!-- zákazky — vstupujú do forecastu v hero grafe -->
-  <section class="card">
+  <section class="card" id="sekcia-zakazky">
       <div class="card-head">
         <h2>Plánované zákazky</h2>
         <span class="hint">vstupujú do forecastu v grafe Rok 2026</span>
@@ -387,7 +468,7 @@
   </section>
 
   <!-- majetok -->
-  <div class="grid2">
+  <div class="grid2" id="sekcia-majetok">
     <section class="card">
       <div class="card-head">
         <h2>Celkový majetok</h2>
@@ -418,7 +499,7 @@
   </div>
 
   <!-- integrácie -->
-  <section class="card">
+  <section class="card" id="sekcia-zdroje">
     <div class="card-head">
       <h2>Zdroje dát</h2>
       <span class="hint">konektory na účtovné softvéry — pripravené rozhranie, napojenie v ďalšej fáze</span>
@@ -451,7 +532,9 @@
       </div>
     </div>
   </section>
+</div>
 </main>
+</div>
 
 <div id="tip" role="status"></div>
 
@@ -944,10 +1027,11 @@
   /* ===================== orchestrácia ===================== */
   function renderAll() {
     const titles = { group: "Skupina MAGØRS", magors: "MAGØRS s.r.o.", kyber: "Kyberware s.r.o." };
+    const dnes = "Dnes: 10. júl 2026 — skutočnosť po jún, od júla forecast";
     const subs = {
-      group: "Konsolidovaný pohľad · 2 spoločnosti · dáta z databázy (import), konektory pripravené nižšie",
-      magors: "Samostatný pohľad spoločnosti · dáta z databázy",
-      kyber: "Samostatný pohľad spoločnosti · dáta z databázy",
+      group: `Konsolidovaný pohľad · 2 spoločnosti · dáta z databázy · ${dnes}`,
+      magors: `Samostatný pohľad spoločnosti · dáta z databázy · ${dnes}`,
+      kyber: `Samostatný pohľad spoločnosti · dáta z databázy · ${dnes}`,
     };
     $("#page-title").textContent = titles[firm];
     $("#page-sub").textContent = subs[firm];
@@ -955,13 +1039,23 @@
     renderOrders(); renderAssets(); renderAssetTrend();
   }
 
-  document.querySelectorAll(".chip[data-firm]").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      firm = chip.dataset.firm;
-      document.querySelectorAll(".chip[data-firm]").forEach((c) =>
-        c.setAttribute("aria-pressed", String(c === chip)));
+  document.querySelectorAll(".firm-item[data-firm]").forEach((item) => {
+    item.addEventListener("click", () => {
+      firm = item.dataset.firm;
+      document.querySelectorAll(".firm-item[data-firm]").forEach((c) =>
+        c.setAttribute("aria-pressed", String(c === item)));
       renderAll();
     });
+  });
+
+  // bočný panel — zbalenie/rozbalenie ako v Claude appke
+  $("#side-collapse").addEventListener("click", () => $("#app").classList.add("collapsed"));
+  $("#side-expand").addEventListener("click", () => $("#app").classList.remove("collapsed"));
+
+  // primárna akcia panelu: skok na formulár zákazky
+  $("#side-new").addEventListener("click", () => {
+    document.getElementById("sekcia-zakazky").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => $("#o-name").focus(), 350);
   });
 
   $("#yearly-table-toggle").addEventListener("click", (e) => {
