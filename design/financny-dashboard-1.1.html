@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kyberware — Financie (návrh 1.1)</title>
 <style>
   /* ==== Kyberware dizajnové tokeny (zhodné s Kyberware.Desktop/wwwroot/app.css) ==== */
@@ -169,6 +170,23 @@
 
   .page { flex: 1; overflow-y: auto; padding: 26px 32px 60px; scroll-behavior: smooth; }
   .page-inner { max-width: 1220px; margin: 0 auto; }
+
+  /* ==== responzívnosť ==== */
+  /* úzke okno: sidebar sa správa ako overlay (obsah nezužuje); default zbalený rieši JS */
+  @media (max-width: 900px) {
+    .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 60;
+      box-shadow: 6px 0 24px rgba(20, 20, 19, 0.18);
+    }
+    .page { padding: 22px 18px 48px; }
+  }
+  @media (max-width: 700px) {
+    .page { padding: 16px 12px 40px; }
+    .page-head h1 { font-size: 26px; }
+    .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    /* široký obsah (tabuľky) skroluje vo vlastnej karte, nie celá stránka */
+    .card { overflow-x: auto; }
+  }
   .eyebrow {
     font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
     color: var(--kw-primary); font-weight: 600;
@@ -214,8 +232,8 @@
   }
   .grid2 .card { margin-bottom: 0; }
   .card-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
-  .card-head h2 { font-size: 19px; }
-  .card-head .hint { color: var(--kw-muted); font-size: 12px; }
+  .card-head h2 { font-size: 18px; }
+  .card-head .hint { color: var(--kw-muted); font-size: 11px; }
   .card-head .tools { margin-left: auto; display: flex; gap: 6px; }
   .ghost-btn {
     border: 1px solid var(--kw-hairline); background: transparent; color: var(--kw-muted);
@@ -224,7 +242,7 @@
   .ghost-btn:hover { background: var(--kw-surface-card); color: var(--kw-body); }
   .ghost-btn[aria-pressed="true"] { background: var(--kw-surface-card); color: var(--kw-ink); }
 
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--kw-muted); padding: 6px 0 2px; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--kw-muted); padding: 6px 0 2px; }
   .legend .key { display: inline-flex; align-items: center; gap: 6px; }
   .legend .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
   .legend .swatch.plan {
@@ -233,9 +251,12 @@
   }
 
   svg { display: block; width: 100%; height: auto; }
-  /* tabulárne číslice na osiach a hodnotách — fintech štandard (čísla sa neposúvajú) */
-  svg text { font-family: inherit; font-size: 11px; fill: var(--kw-muted); font-variant-numeric: tabular-nums; }
-  svg .val { fill: var(--kw-body); font-weight: 600; }
+  /* tabulárne číslice na osiach a hodnotách — fintech štandard (čísla sa neposúvajú);
+     popisy malé, aby dominovali dáta */
+  svg text { font-family: inherit; font-size: 10px; fill: var(--kw-muted); font-variant-numeric: tabular-nums; }
+  svg .val { fill: var(--kw-body); font-weight: 600; font-size: 11px; }
+  /* mesačná karta — pri stacknutí (úzke okno) sa stĺpec nerozfúkne na celú šírku */
+  #month-chart svg { max-width: 240px; margin: 0 auto; }
   svg .gridline { stroke: var(--grid); stroke-width: 1; }
   svg .axisline { stroke: var(--kw-hairline); stroke-width: 1; }
 
@@ -713,9 +734,9 @@
   function renderYearly() {
     const years = sumYears();
     const entries = Object.entries(years);
-    const W = 560, H = 260, padL = 44, padB = 26, padT = 30;
+    const W = 560, H = 310, padL = 40, padB = 24, padT = 30;
     const plotW = W - padL - 12, plotH = H - padT - padB;
-    const maxV = Math.max(...entries.map(([, v]) => Math.max(v[0], v[1]))) * 1.12;
+    const maxV = Math.max(...entries.map(([, v]) => Math.max(v[0], v[1]))) * 1.1;
     const groupW = plotW / entries.length;
     const barW = Math.min(26, groupW * 0.28);
 
@@ -784,9 +805,9 @@
   /* ===================== mesačné náklady (skladané) ===================== */
   function renderMonthly() {
     const data = sumMonthlyCosts();
-    const W = 960, H = 240, padL = 40, padB = 24, padT = 14;
+    const W = 960, H = 290, padL = 40, padB = 24, padT = 14;
     const plotW = W - padL - 10, plotH = H - padT - padB;
-    const maxV = Math.max(...data.map((m) => m.reduce((a, b) => a + b, 0))) * 1.1;
+    const maxV = Math.max(...data.map((m) => m.reduce((a, b) => a + b, 0))) * 1.08;
     const slotW = plotW / 12, barW = Math.min(38, slotW * 0.58);
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
@@ -832,9 +853,9 @@
     const actual = sumActual2026();
     const doneNow = firmData().reduce((s, f) => s + f.monthToDate, 0);
     const plan = planAll12();
-    const W = 940, H = 290, padL = 44, padB = 26, padT = 34;
+    const W = 940, H = 345, padL = 40, padB = 24, padT = 34;
     const plotW = W - padL - 14, plotH = H - padT - padB;
-    const maxV = Math.max(...plan, ...actual, doneNow) * 1.18;
+    const maxV = Math.max(...plan, ...actual, doneNow) * 1.12;
     const slotW = plotW / 12, planW = Math.min(48, slotW * 0.66);
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
@@ -923,9 +944,9 @@
   function renderMonthNow() {
     const planNow = planAll12()[TODAY_INDEX];
     const doneNow = firmData().reduce((s, f) => s + f.monthToDate, 0);
-    const W = 210, H = 290, padB = 26, padT = 34;
+    const W = 210, H = 345, padB = 24, padT = 34;
     const plotH = H - padT - padB;
-    const maxV = Math.max(planNow, doneNow) * 1.18;
+    const maxV = Math.max(planNow, doneNow) * 1.16;
     const cx = W / 2, planW = 84;
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
@@ -1015,7 +1036,7 @@
   function renderAssetTrend() {
     const firms = firmData();
     const trend = Array.from({ length: 12 }, (_, i) => firms.reduce((s, f) => s + f.assets.trend[i], 0));
-    const W = 560, H = 220, padL = 44, padB = 26, padT = 16;
+    const W = 560, H = 260, padL = 40, padB = 24, padT = 16;
     const plotW = W - padL - 14, plotH = H - padT - padB;
     // stĺpce vždy od nuly — dĺžka stĺpca kóduje hodnotu, odrezaná základňa by klamala
     const min = 0, max = Math.max(...trend) * 1.08;
@@ -1105,6 +1126,8 @@
   // bočný panel — zbalenie/rozbalenie ako v Claude appke
   $("#side-collapse").addEventListener("click", () => $("#app").classList.add("collapsed"));
   $("#side-expand").addEventListener("click", () => $("#app").classList.remove("collapsed"));
+  // úzke okno: štartuje zbalený (sidebar je potom overlay cez tlačidlo vľavo hore)
+  if (window.innerWidth <= 900) { $("#app").classList.add("collapsed"); }
 
   // primárna akcia panelu: skok na formulár zákazky
   $("#side-new").addEventListener("click", () => {
