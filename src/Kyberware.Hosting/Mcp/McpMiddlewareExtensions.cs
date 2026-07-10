@@ -1,3 +1,4 @@
+using System.Globalization;
 using Kyberware.Core.Mcp;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -22,6 +23,9 @@ public static class McpMiddlewareExtensions
         "/api/v1/health",
     ];
 
+    /// <summary>IPv6 s scope id sa zmestí do 64 znakov (45 + "%4294967295").</summary>
+    private const int MaxIpChars = 64;
+
     public static IApplicationBuilder UseKyberwareMcp(this IApplicationBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -38,7 +42,7 @@ public static class McpMiddlewareExtensions
             }
 
             McpExecutionContext.CorrelationId = context.TraceIdentifier;
-            var subjectKey = McpSubjectKey.From(context.Connection.RemoteIpAddress?.ToString());
+            var subjectKey = SubjectKeyOf(context);
 
             // Control plane a health sú vyňaté z vynucovania (lockdown sa musí dať zrušiť; liveness).
             var exempt = false;
@@ -68,8 +72,8 @@ public static class McpMiddlewareExtensions
             var signal = new McpSignal(
                 OccurredAtUtc: DateTimeOffset.UtcNow,
                 Seam: McpSeam.Edge,
-                Action: $"{context.Request.Method} {context.Request.Path}",
-                Outcome: context.Response.StatusCode.ToString(),
+                Action: string.Concat(context.Request.Method, " ", context.Request.Path.Value),
+                Outcome: OutcomeOf(context.Response.StatusCode),
                 RiskScore: 0,
                 CorrelationId: context.TraceIdentifier,
                 SubjectKey: subjectKey);
@@ -77,4 +81,49 @@ public static class McpMiddlewareExtensions
             await governor.EvaluateAsync(signal, CancellationToken.None).ConfigureAwait(false);
         });
     }
+
+    /// <summary>
+    /// Pseudonymizuje klientsku IP bez alokácie medzireťazca — <see cref="System.Net.IPAddress"/> sa
+    /// naformátuje priamo do zásobníka (<c>ToString()</c> by alokoval reťazec na každom requeste).
+    /// </summary>
+    private static string? SubjectKeyOf(HttpContext context)
+    {
+        var address = context.Connection.RemoteIpAddress;
+        if (address is null)
+        {
+            return null;
+        }
+
+        Span<char> buffer = stackalloc char[MaxIpChars];
+        return address.TryFormat(buffer, out var written)
+            ? McpSubjectKey.From(buffer[..written])
+            : McpSubjectKey.From(address.ToString());
+    }
+
+    /// <summary>
+    /// Bežné stavové kódy ako literály (internované, nulová alokácia) — <c>int.ToString()</c> by
+    /// alokoval reťazec na každom requeste.
+    /// </summary>
+    private static string OutcomeOf(int statusCode) => statusCode switch
+    {
+        200 => "200",
+        201 => "201",
+        202 => "202",
+        204 => "204",
+        301 => "301",
+        302 => "302",
+        304 => "304",
+        400 => "400",
+        401 => "401",
+        403 => "403",
+        404 => "404",
+        405 => "405",
+        409 => "409",
+        422 => "422",
+        429 => "429",
+        500 => "500",
+        502 => "502",
+        503 => "503",
+        _ => statusCode.ToString(CultureInfo.InvariantCulture),
+    };
 }

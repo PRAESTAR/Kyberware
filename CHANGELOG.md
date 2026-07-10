@@ -60,6 +60,12 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   - **Control plane** — ovládanie MCP **mimo SSO** cez **master heslo** (hlavička `X-Mcp-Master`,
     sealed **Argon2id** verifier v `kyberware.Local.json`/ENV; prázdny verifier = control plane vypnutý).
     Endpointy `/api/v1/admin/mcp/control/*` (status, beh-time override režimu, human-in-the-loop **lockdown**).
+  - **Hot path bez alokácií a bez zámkov** — edge seam beží na každom requeste, preto: baseline
+    v 1-sekundových bucketoch s priebežným súčtom (O(1) zápis aj čítanie, ohraničená pamäť subjektu),
+    lock-free status (Interlocked + ring buffer), `SearchValues` (SIMD) v pravidlách, `stackalloc`
+    pseudonymizácia IP a zdrojovo generované `[LoggerMessage]`. Bežný request bez nálezu sa loguje
+    ako `Debug` (duplikoval `UseSerilogRequestLogging`); signály s rizikom > 0 naďalej `Information`/`Warning`.
+    Merané: [Architektúra → MCP → Výkon na hot pathe](docs/architecture/mcp.md).
 - **Secure-by-default** ([ADR-0008](docs/architecture/decisions/0008-security-and-scalability-baseline.md)):
   zdieľaný hardening v `Kyberware.Hosting` (security headers, per-IP rate limiting → 429, vypnutá
   `Server` hlavička), **default-deny** authz, `AnalysisModeSecurity=All`, NuGet audit a
