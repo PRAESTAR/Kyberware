@@ -1,4 +1,5 @@
 using Kyberware.Core.Mcp;
+using Kyberware.Hosting;
 using Kyberware.Security.Passwords;
 using Microsoft.Extensions.Options;
 
@@ -18,7 +19,13 @@ public static class AdminMcpControlEndpoints
         // FallbackPolicy (RequireAuthenticatedUser pri zapnutej auth) vyžadovala Entra JWT a strážca
         // by závisel od stráženého IdP. Vlastný gate je master heslo vo filtri nižšie (raz pre celú
         // skupinu — handlery už autorizáciu neriešia).
-        var group = app.MapGroup("/mcp/control").ExcludeFromDescription().AllowAnonymous();
+        // RequireRateLimiting: overenie master hesla je Argon2id (memory-hard, 64 MB na výpočet) na
+        // anonymnom endpointe — politika stropuje SÚBEŽNOSŤ, aby distribuovaný útok nezhodil proces
+        // alokáciami (viď RateLimitingExtensions.McpControlPolicy).
+        var group = app.MapGroup("/mcp/control")
+            .ExcludeFromDescription()
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitingExtensions.McpControlPolicy);
 
         group.AddEndpointFilter(async (invocation, next) =>
         {

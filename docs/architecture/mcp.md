@@ -106,6 +106,17 @@ Endpointy `/api/v1/admin/mcp/control/*` sú **mimo SSO** a vyžadujú master hes
 **vyňaté z MCP edge seamu** (aby sa dal lockdown zrušiť); ak verifier nie je nastavený, control plane
 je **vypnutý**.
 
+!!! warning "Strop súbežnosti — Argon2id na anonymnom endpointe"
+    Overenie master hesla je zámerne **memory-hard** (Argon2id, 64 MB na jeden výpočet) a endpoint je
+    anonymný. Bez stropu **súbežnosti** by distribuovaný útok (veľa IP × zlé heslo) vyrobil desiatky
+    GB alokácií a zhodil proces — globálny per-IP rate limiter proti tomu nepomôže, ten ohraničuje len
+    rýchlosť jednej adresy. Preto je skupina priviazaná na politiku
+    `RateLimitingExtensions.McpControlPolicy` (concurrency limiter: 2 súbežné overenia + krátka fronta,
+    aby break-glass zásah operátora nedostal 429 len preto, že útočník drží sloty). Kryté audit testom
+    `McpControlPlaneRateLimitTests` — `RequireRateLimiting` bez `UseRateLimiter` totiž **ticho nič
+    nevynúti** (na rozdiel od authorization, ktoré vyhodí výnimku), takže odstránenie politiky by inak
+    prešlo bez povšimnutia.
+
 | Endpoint | Účel |
 | --- | --- |
 | `GET /api/v1/admin/mcp/control/status` | efektívny režim + override + stav lockdownu |
