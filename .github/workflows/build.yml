@@ -45,11 +45,12 @@ jobs:
       - name: Install MAUI workload (Kyberware.Desktop)
         run: dotnet workload install maui-windows
 
-      - name: Restore
-        run: dotnet restore Kyberware.slnx
-
+      # Build robí implicitný restore zámerne (žiadny samostatný restore + --no-restore):
+      # MAUI Windows projekt dostáva RuntimeIdentifier win-x64 až v build targets, takže
+      # samostatný `dotnet restore` runtime pack nestiahne a --no-restore build padne
+      # na NETSDK1112.
       - name: Build (Release)
-        run: dotnet build Kyberware.slnx -c Release --no-restore
+        run: dotnet build Kyberware.slnx -c Release
 
       - name: Test
         run: dotnet test Kyberware.slnx -c Release --no-build --logger "console;verbosity=minimal"
