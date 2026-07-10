@@ -385,11 +385,12 @@
         <h2>Rok 2026 — priebeh a forecast</h2>
         <span class="hint">príjmy mesačne, tis. €</span>
       </div>
-      <div id="year-chart" role="img" aria-label="Stĺpcový graf po mesiacoch: v každom stĺpci obrys forecastu a plná výplň reality, s odchýlkou nad uzavretými mesiacmi"></div>
+      <div id="year-chart" role="img" aria-label="Stĺpcový graf po mesiacoch: v každom stĺpci farebne oddelená realita, zostatok do forecastu a prekročenie forecastu"></div>
       <div class="legend">
-        <span class="key"><span class="swatch plan"></span>Forecast (vrátane zákaziek, vážené pravdepodobnosťou)</span>
         <span class="key"><span class="swatch" style="background:var(--kw-primary)"></span>Realita</span>
-        <span class="key"><span style="color:var(--kw-success-fg);font-weight:600">+12</span>/<span style="color:var(--kw-error-fg);font-weight:600">−8</span>&nbsp;odchýlka od forecastu</span>
+        <span class="key"><span class="swatch" style="background:color-mix(in srgb, var(--kw-primary) 22%, transparent)"></span>Zostáva do forecastu (vrátane zákaziek)</span>
+        <span class="key"><span class="swatch" style="background:var(--kw-primary-active)"></span>Nad forecast</span>
+        <span class="key"><span style="color:var(--kw-success-fg);font-weight:600">+12</span>/<span style="color:var(--kw-error-fg);font-weight:600">−8</span>&nbsp;odchýlka</span>
       </div>
     </section>
 
@@ -834,7 +835,7 @@
     const W = 940, H = 290, padL = 44, padB = 26, padT = 34;
     const plotW = W - padL - 14, plotH = H - padT - padB;
     const maxV = Math.max(...plan, ...actual, doneNow) * 1.18;
-    const slotW = plotW / 12, planW = Math.min(48, slotW * 0.66), actW = planW * 0.56;
+    const slotW = plotW / 12, planW = Math.min(48, slotW * 0.66);
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
     for (let i = 0; i <= 4; i++) {
@@ -852,23 +853,30 @@
       const isCurrent = i === TODAY_INDEX;     // rozpracovaný mesiac (k dnešku)
       const actualV = isDone ? actual[i] : (isCurrent ? doneNow : null);
 
-      // forecast — obrys (svetlá výplň + prerušovaný obrys), celá výška plánu
-      const ph = (planV / maxV) * plotH;
-      const planBar = svgEl("rect", {
-        x: cx - planW / 2, y: padT + plotH - ph, width: planW, height: ph, rx: 4,
-        fill: "var(--kw-primary)", "fill-opacity": "0.12",
-        stroke: "var(--kw-primary)", "stroke-width": "1.5", "stroke-dasharray": "5 4",
-      });
-      svg.append(planBar);
-
-      // realita — plný užší stĺpec vo vnútri obrysu
-      if (actualV !== null) {
-        const ah = (actualV / maxV) * plotH;
-        const actBar = svgEl("rect", {
-          x: cx - actW / 2, y: padT + plotH - ah, width: actW, height: ah, rx: 3,
-          fill: "var(--kw-primary)",
+      // jeden hrubý stĺpec, rozlíšenie farbou vo vnútri:
+      //   plná koralová = realita · svetlá = zostáva do forecastu · tmavšia = nad forecast
+      const x = cx - planW / 2;
+      const yOf = (v) => padT + plotH - (v / maxV) * plotH;
+      const seg = (from, to, fill, opacity, rounded) => {
+        const r = svgEl("rect", {
+          x, y: yOf(to), width: planW, height: Math.max(yOf(from) - yOf(to), 0.5),
+          rx: rounded ? 3 : 0, fill,
         });
-        svg.append(actBar);
+        if (opacity) { r.setAttribute("fill-opacity", opacity); }
+        svg.append(r);
+      };
+
+      if (actualV === null) {
+        // budúci mesiac — celý stĺpec je forecast (svetlý)
+        seg(0, planV, "var(--kw-primary)", "0.22", true);
+      } else if (actualV < planV) {
+        seg(0, actualV, "var(--kw-primary)", null, false);          // realita
+        seg(actualV, planV, "var(--kw-primary)", "0.22", true);     // zostáva do forecastu
+      } else {
+        seg(0, planV, "var(--kw-primary)", null, false);            // realita po forecast
+        if (actualV > planV) {
+          seg(planV, actualV, "var(--kw-primary-active)", null, true); // nad forecast
+        }
       }
 
       // odchýlka nad stĺpcom — len uzavreté mesiace (semafor patrí odchýlke, nie sérii)
@@ -918,30 +926,35 @@
     const W = 210, H = 290, padB = 26, padT = 34;
     const plotH = H - padT - padB;
     const maxV = Math.max(planNow, doneNow) * 1.18;
-    const cx = W / 2, planW = 84, actW = planW * 0.56;
+    const cx = W / 2, planW = 84;
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    const yOf = (v) => padT + plotH - (v / maxV) * plotH;
 
-    // forecast — obrys celého mesačného cieľa
-    const ph = (planNow / maxV) * plotH;
+    // jeden hrubý stĺpec: plná = plnenie k dnešku, svetlá = zostáva do forecastu
+    const solidTop = Math.min(doneNow, planNow);
     svg.append(svgEl("rect", {
-      x: cx - planW / 2, y: padT + plotH - ph, width: planW, height: ph, rx: 4,
-      fill: "var(--kw-primary)", "fill-opacity": "0.12",
-      stroke: "var(--kw-primary)", "stroke-width": "1.5", "stroke-dasharray": "5 4",
+      x: cx - planW / 2, y: yOf(solidTop), width: planW,
+      height: Math.max(yOf(0) - yOf(solidTop), 0.5), fill: "var(--kw-primary)",
     }));
-    const planLbl = svgEl("text", { x: cx, y: padT + plotH - ph - 7, "text-anchor": "middle" });
+    if (doneNow < planNow) {
+      svg.append(svgEl("rect", {
+        x: cx - planW / 2, y: yOf(planNow), width: planW,
+        height: Math.max(yOf(doneNow) - yOf(planNow), 0.5), rx: 3,
+        fill: "var(--kw-primary)", "fill-opacity": "0.22",
+      }));
+    } else if (doneNow > planNow) {
+      svg.append(svgEl("rect", {
+        x: cx - planW / 2, y: yOf(doneNow), width: planW,
+        height: Math.max(yOf(planNow) - yOf(doneNow), 0.5), rx: 3,
+        fill: "var(--kw-primary-active)",
+      }));
+    }
+    const planLbl = svgEl("text", { x: cx, y: yOf(Math.max(planNow, doneNow)) - 20, "text-anchor": "middle" });
     planLbl.textContent = "forecast " + fmt(Math.round(planNow));
     svg.append(planLbl);
-
-    // plnenie k dnešku — plná výplň vo vnútri
-    const ah = (doneNow / maxV) * plotH;
-    const actBar = svgEl("rect", {
-      x: cx - actW / 2, y: padT + plotH - ah, width: actW, height: ah, rx: 3,
-      fill: "var(--kw-primary)",
-    });
-    svg.append(actBar);
-    const actLbl = svgEl("text", { x: cx, y: padT + plotH - ah - 7, "text-anchor": "middle", class: "val" });
-    actLbl.textContent = fmt(Math.round(doneNow));
+    const actLbl = svgEl("text", { x: cx, y: yOf(Math.max(planNow, doneNow)) - 7, "text-anchor": "middle", class: "val" });
+    actLbl.textContent = "plnenie " + fmt(Math.round(doneNow));
     svg.append(actLbl);
 
     const hit = svgEl("rect", { x: 8, y: padT, width: W - 16, height: plotH, fill: "transparent" });
