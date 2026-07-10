@@ -1,0 +1,55 @@
+name: build
+
+# Build + testy ako CI brána (DoD, viď docs/development/guidelines.md) — TreatWarningsAsErrors,
+# NuGet audit a security analyzéry blokujú build; testy musia prejsť pred mergeom.
+# Windows runner je nutný kvôli Kyberware.Desktop (net10.0-windows, MAUI workload).
+# Publish artefakty ostávajú manuálne (docs/deployment/publish.md), kým nepríde deploy automatizácia.
+
+on:
+  push:
+    branches: [master, develop]
+    paths-ignore:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'requirements-docs.txt'
+      - '**.md'
+  pull_request:
+    branches: [master, develop]
+    paths-ignore:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'requirements-docs.txt'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install MAUI workload (Kyberware.Desktop)
+        run: dotnet workload install maui-windows
+
+      - name: Restore
+        run: dotnet restore Kyberware.slnx
+
+      - name: Build (Release)
+        run: dotnet build Kyberware.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test Kyberware.slnx -c Release --no-build --logger "console;verbosity=minimal"

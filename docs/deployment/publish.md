@@ -36,31 +36,16 @@ publish/api/
 └── web.config              # automaticky generované pre IIS
 ```
 
-## CI publish (GitHub Actions plánované)
+## CI — build a testy (GitHub Actions)
 
-```yaml title=".github/workflows/build.yml (návrh)"
-name: build
-on:
-  push:
-    branches: [develop, master]
-  pull_request:
-jobs:
-  build:
-    runs-on: windows-2022
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - run: dotnet restore Kyberware.slnx
-      - run: dotnet build Kyberware.slnx -c Release --no-restore
-      - run: dotnet test Kyberware.slnx -c Release --no-build
-      - run: dotnet publish src/Kyberware.Api/Kyberware.Api.csproj -c Release -o publish/api
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kyberware-${{ github.sha }}
-          path: publish/
-```
+CI brána beží v [`.github/workflows/build.yml`](https://github.com/PRAESTAR/Kyberware/blob/develop/.github/workflows/build.yml):
+na push/PR do `master`/`develop` (mimo čisto-docs zmien) spustí na **windows-2022** runneri
+`maui-windows` workload, `dotnet restore` → `build -c Release` → `test` nad celým
+`Kyberware.slnx`. `TreatWarningsAsErrors`, NuGet audit a security analyzéry blokujú build.
+Dokumentáciu zvlášť kontroluje `docs.yml` (`mkdocs build --strict`).
+
+**Publish artefakty CI zatiaľ nevyrába** — `dotnet publish` (vyššie) je manuálny krok;
+automatizuje sa spolu s deploy pipeline, keď bude rozhodnutý cieľ distribúcie.
 
 ## Verzionovanie
 
