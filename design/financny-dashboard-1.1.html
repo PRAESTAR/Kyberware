@@ -311,21 +311,6 @@
   }
   .badge.active { background: var(--kw-primary); color: var(--kw-on-primary); }
 
-  /* ==== update pill (UX presne ako Claude appka — plávajúci chip vpravo hore) ==== */
-  .update-pill {
-    position: fixed; top: 12px; right: 16px; z-index: 40;
-    display: inline-flex; align-items: center; gap: 7px;
-    background: var(--kw-primary); color: var(--kw-on-primary);
-    border: none; border-radius: 999px; padding: 6px 14px;
-    font-size: 12.5px; font-weight: 600; transition: background .15s;
-  }
-  .update-pill:hover { background: var(--kw-primary-active); }
-  .update-pill .dot {
-    width: 6px; height: 6px; border-radius: 50%; background: var(--kw-on-primary);
-    animation: kw-pulse 2s ease-in-out infinite;
-  }
-  @keyframes kw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-
   /* ==== majetok ==== */
   .asset-total { text-align: right; }
   .asset-total .label { font-size: 12px; color: var(--kw-muted); }
@@ -349,10 +334,6 @@
   }
   #tip .t-title { font-weight: 600; }
 </style>
-
-<button class="update-pill" id="update-pill" title="Ukážka: v produkcii sa aktualizácia stiahne na pozadí a tento chip sa objaví, keď je pripravená">
-  <span class="dot"></span>Aktualizácia pripravená · Reštartovať
-</button>
 
 <div class="app" id="app">
 <aside class="sidebar" aria-label="Navigácia">
@@ -1164,14 +1145,6 @@
     });
     e.target.reset();
     renderAll();
-  });
-
-  // ukážka update UX (Claude štýl): chip sa objaví, keď je aktualizácia stiahnutá; klik reštartuje appku
-  $("#update-pill").addEventListener("click", (e) => {
-    const pill = e.currentTarget;
-    pill.innerHTML = `<span class="dot"></span>Reštartujem do novej verzie…`;
-    pill.disabled = true;
-    setTimeout(() => { pill.remove(); }, 1600);
   });
 
   renderAll();
