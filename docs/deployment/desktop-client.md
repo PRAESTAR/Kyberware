@@ -24,9 +24,14 @@ akcent + tmavý charcoal v dark režime, serif nadpisy) — prevzatý ako *jazyk
 `--kw-primary`, …) s automatickým prepínaním light/dark podľa systému; pozadie natívneho okna
 (`MainPage`) je zladené.
 
-- **Horný panel** — vlastný `TitleBar` (`App.xaml.cs`) je pripravený, no MAUI TitleBar je
-  Windows/Mac Catalyst-only a v aktuálnom **unpackaged** builde sa nerenderuje (Windows zobrazuje
-  default caption). Aktivuje sa po zabalení klienta (MSIX, ADR-0019 bod 3) — pripravená infra.
+- **Horná lišta** (`Components/TopStrip.razor`) — ovládanie 1:1 podľa Claude desktop: bočný
+  panel · prepínanie zobrazenia · hľadanie · späť/dopredu. V 1.0.0 sú **všetky tlačidlá zámerne
+  neaktívne** (funkcie prídu s dashboard UI, návrh `design/financny-dashboard-1.1.html`);
+  jediný aktívny prvok shellu je update chip vpravo v lište. Statická kópia lišty je aj
+  v pred-boot splashi (`index.html`) — pri zmene uprav **obe** kópie.
+- **Natívny `TitleBar`** (`App.xaml.cs`) — pripravená infra; MAUI TitleBar je Windows/Mac
+  Catalyst-only a v **unpackaged** builde sa nerenderuje (Windows zobrazuje default caption).
+  Aktivuje sa po zabalení klienta (Velopack, ADR-0020).
 - **Úvodná obrazovka** — rotujúca drôtená zemeguľa + plniaci sa pruh + nápis **„ČOSKORO"**
   (`Components/LoadingGlobe.razor`, štýly `.kw-splash` a spol. v `app.css`). Nápis je zámerne
   „ČOSKORO", nie „Načítava sa" — shell v 1.0.0 nič nenačítava a obsah (dashboard UI) príde
