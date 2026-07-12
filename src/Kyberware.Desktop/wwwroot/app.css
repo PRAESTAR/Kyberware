@@ -210,13 +210,65 @@ label {
 }
 
 /*
+  Horná lišta (Components/TopStrip.razor + statická kópia v index.html) — ovládanie 1:1 podľa
+  Claude desktop. V 1.0.0 sú všetky tlačidlá neaktívne (funkcie prídu s dashboard UI);
+  jediný aktívny prvok je update chip vpravo v lište.
+*/
+.kw-topstrip {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 42px;
+    padding: 0 8px;
+    background: var(--kw-canvas);
+    border-bottom: 1px solid var(--kw-hairline);
+}
+
+.kw-strip-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--kw-muted);
+    cursor: pointer;
+}
+
+.kw-strip-btn:hover:not(:disabled) {
+    background: var(--kw-surface-soft);
+    color: var(--kw-body);
+}
+
+.kw-strip-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.kw-strip-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.kw-strip-gap {
+    width: 6px;
+}
+
+/*
   Auto-update chip (ADR-0020, Components/UpdatePill.razor) — UX presne ako Claude appka:
   objaví sa vpravo hore, až keď je nová verzia ticho stiahnutá; klik reštartuje do novej verzie.
+  Pozícia zarovnaná do riadku hornej lišty (42px, chip 32px → top 5px).
 */
 .kw-update-pill {
     position: fixed;
-    top: 14px;
-    right: 16px;
+    top: 5px;
+    right: 8px;
     z-index: 100;
     display: inline-flex;
     align-items: center;
@@ -264,7 +316,8 @@ label {
   pred aj po naštartovaní WebView, plynulý prechod. Všetky farby cez tokeny (light/dark automaticky).
 */
 .kw-splash {
-    min-height: 100vh;
+    /* pod hornou lištou (42px) — splash vypĺňa zvyšok okna bez scrollu */
+    min-height: calc(100vh - 42px);
     display: flex;
     flex-direction: column;
     align-items: center;
