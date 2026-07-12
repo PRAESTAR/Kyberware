@@ -1,0 +1,19 @@
+# CLAUDE.local.md — osobné AI inštrukcie (šablóna)
+
+Skopíruj ako `CLAUDE.local.md` (gitignored, nikdy sa necommituje) a uprav podľa seba.
+Tímové pravidlá sú v `CLAUDE.md` — sem patrí len to, čo je čisto tvoje.
+Kedy/prečo použiť: [docs/development/claude-code.md](docs/development/claude-code.md).
+
+## Príklady osobných inštrukcií
+
+<!-- Štýl komunikácie:
+- Odpovedaj mi maximálne stručne, bez úvodov.
+-->
+
+<!-- Lokálne prostredie:
+- SQL Server mám na inom porte: localhost,14330.
+-->
+
+<!-- Rozpracovaná úloha (poznámky pre seba):
+- Pracujem na module X — neriešiť Y, kým nedokončím Z.
+-->

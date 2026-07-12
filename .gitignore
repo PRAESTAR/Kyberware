@@ -144,6 +144,8 @@ kyberware.Local.json
 # Claude Code — zdieľané inštrukcie (.claude/settings.json, .claude/skills/) sa COMMITUJÚ;
 # ignoruje sa len osobný lokálny stav.
 .claude/settings.local.json
+# Osobné AI inštrukcie vývojára (šablóna: CLAUDE.local.md.example).
+CLAUDE.local.md
 # Výnimka: skill /release nie je build output (pravidlo [Rr]elease/ vyššie by ho ignorovalo).
 !.claude/skills/release/
 
