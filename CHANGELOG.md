@@ -55,9 +55,9 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   hooks, `agents/`, `output-styles/`); pripravené šablóny (`CLAUDE.local.md.example`,
   `.claude/rules/README.md`) a gitignore vzor — nič sa nepridáva do zásoby, len pri spúšťači.
 - **Vizuál v dizajnovom jazyku Claude appky** — teplý krémový canvas + koralový akcent + tmavý
-  charcoal (light/dark podľa systému, CSS tokeny) a **loading screen** s rotujúcou zemeguľou
-  (`LoadingGlobe` + pred-boot splash v `index.html`, plynulý prechod). Dashboard UI odložené
-  na finálnu 1.0.0.
+  charcoal (light/dark podľa systému, CSS tokeny) a **úvodná obrazovka** s rotujúcou zemeguľou
+  (`LoadingGlobe` + pred-boot splash v `index.html`, plynulý prechod) a nápisom **„ČOSKORO"**
+  — shell nič nenačítava, obsah (dashboard UI) príde ďalšou verziou cez auto-update.
 - Značková ikona (červená lebka, priehľadné pozadie) na `.exe`, splash screene, taskbare aj
   MkDocs favicone.
 
