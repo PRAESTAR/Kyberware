@@ -325,11 +325,13 @@ label {
     animation: kw-fill 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
+/* Verzálkové „ČOSKORO" — eyebrow štýl (obsah príde ďalšou verziou, nie nekonečné načítavanie). */
 .kw-caption {
     margin-top: 22px;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 600;
     color: var(--kw-muted);
-    letter-spacing: 0.2px;
+    letter-spacing: 0.18em;
 }
 
 @keyframes kw-spin {
