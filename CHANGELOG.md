@@ -50,6 +50,10 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   všetkých workflowov (build/docs/klient-release), delivery návody pre platformu, klienta aj
   docs, secrets, troubleshooting a zoznam zámerne manuálnych krokov (deploy do internej siete
   bez prístupu z CI).
+- **Claude Code tooling** ([Vývoj → Claude Code](docs/development/claude-code.md)) — stránka
+  kedy/prečo/ako použiť rozšírenia AI toolingu (`rules/`, `CLAUDE.local.md`, `.mcp.json`,
+  hooks, `agents/`, `output-styles/`); pripravené šablóny (`CLAUDE.local.md.example`,
+  `.claude/rules/README.md`) a gitignore vzor — nič sa nepridáva do zásoby, len pri spúšťači.
 - **Vizuál v dizajnovom jazyku Claude appky** — teplý krémový canvas + koralový akcent + tmavý
   charcoal (light/dark podľa systému, CSS tokeny) a **loading screen** s rotujúcou zemeguľou
   (`LoadingGlobe` + pred-boot splash v `index.html`, plynulý prechod). Dashboard UI odložené
