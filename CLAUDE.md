@@ -132,6 +132,9 @@ Branch model je **Git-flow**. Detaily: [`docs/development/git-workflow.md`](docs
   - `.claude/skills/` — projektové skills/runbooky: **`/release`** (release postup + bump verzie)
     a **`/novy-modul`** (modul podľa ADR-0017); pri týchto úlohách ich použi;
   - `.claude/settings.local.json` — osobný lokálny stav, **gitignored** (necommitovať).
+- Pripravené rozšírenia (`rules/`, `CLAUDE.local.md`, `.mcp.json`, `agents/`…) a **kedy/prečo/ako**
+  ich použiť: [`docs/development/claude-code.md`](docs/development/claude-code.md) —
+  nič sa nepridáva „do zásoby", len pri spúšťači.
 - Ľudský ekvivalent pravidiel: [`docs/development/guidelines.md`](docs/development/guidelines.md) —
   pri zmene doktríny aktualizuj **oba** (CLAUDE.md aj guidelines).
 

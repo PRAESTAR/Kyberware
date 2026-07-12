@@ -194,6 +194,7 @@ nav:
       - Performance benchmarky: development/benchmarks.md
       - Kryptografia: development/cryptography.md
       - Git workflow: development/git-workflow.md
+      - Claude Code (AI tooling): development/claude-code.md
       - Microsoft Entra SSO: development/sso-microsoft-entra.md
       - Ochrana osobných údajov (GDPR): development/data-protection.md
   - Referencia:
