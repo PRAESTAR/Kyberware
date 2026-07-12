@@ -27,12 +27,13 @@ akcent + tmavý charcoal v dark režime, serif nadpisy) — prevzatý ako *jazyk
 - **Horný panel** — vlastný `TitleBar` (`App.xaml.cs`) je pripravený, no MAUI TitleBar je
   Windows/Mac Catalyst-only a v aktuálnom **unpackaged** builde sa nerenderuje (Windows zobrazuje
   default caption). Aktivuje sa po zabalení klienta (MSIX, ADR-0019 bod 3) — pripravená infra.
-- **Loading screen** — rotujúca drôtená zemeguľa + plniaci sa pruh (`Components/LoadingGlobe.razor`,
-  štýly `.kw-splash` a spol. v `app.css`). Rovnaká obrazovka je aj ako **pred-boot splash**
-  v `wwwroot/index.html`, takže prechod na Blazor pri štarte je plynulý (bez záblesku). Kým sa
-  dashboard UI rieši až vo finálnej verzii (ADR-0019), koreň klienta (`Home.razor`) zobrazuje
-  loading screen. Pri zmene značky/rozloženia treba upraviť **obe** kópie (razor komponent aj
-  statický splash v `index.html`).
+- **Úvodná obrazovka** — rotujúca drôtená zemeguľa + plniaci sa pruh + nápis **„ČOSKORO"**
+  (`Components/LoadingGlobe.razor`, štýly `.kw-splash` a spol. v `app.css`). Nápis je zámerne
+  „ČOSKORO", nie „Načítava sa" — shell v 1.0.0 nič nenačítava a obsah (dashboard UI) príde
+  ďalšou verziou cez auto-update; nekonečné „načítavanie" by pôsobilo ako zaseknutá appka.
+  Rovnaká obrazovka je aj ako **pred-boot splash** v `wwwroot/index.html`, takže prechod na
+  Blazor pri štarte je plynulý (bez záblesku). Pri zmene značky/rozloženia/textu treba upraviť
+  **obe** kópie (razor komponent aj statický splash v `index.html`).
 
 ## Vývojárske prostredie
 
