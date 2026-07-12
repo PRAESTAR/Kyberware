@@ -58,6 +58,9 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   charcoal (light/dark podľa systému, CSS tokeny) a **úvodná obrazovka** s rotujúcou zemeguľou
   (`LoadingGlobe` + pred-boot splash v `index.html`, plynulý prechod) a nápisom **„ČOSKORO"**
   — shell nič nenačítava, obsah (dashboard UI) príde ďalšou verziou cez auto-update.
+- **Horná lišta** (`TopStrip`) — ovládanie 1:1 podľa Claude desktop (bočný panel, prepínanie
+  zobrazenia, hľadanie, späť/dopredu); v 1.0.0 všetky tlačidlá zámerne **neaktívne** — funkcie
+  zapne dashboard UI. Jediný aktívny prvok je update chip zarovnaný vpravo v lište.
 - Značková ikona (červená lebka, priehľadné pozadie) na `.exe`, splash screene, taskbare aj
   MkDocs favicone.
 
