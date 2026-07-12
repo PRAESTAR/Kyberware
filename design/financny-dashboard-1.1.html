@@ -90,9 +90,56 @@
     * { transition: none !important; animation: none !important; }
   }
 
-  /* ==== rozloženie appky — bočný panel vľavo, 1:1 podľa Claude desktop ==== */
+  /* ==== rozloženie appky — horná lišta + bočný panel vľavo, 1:1 podľa Claude desktop ==== */
   html, body { height: 100%; }
-  .app { display: flex; height: 100vh; overflow: hidden; }
+  .app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* horná lišta: prepnutie sidebaru · (pripravované zobrazenie) · hľadanie · späť/dopredu */
+  .topstrip {
+    display: flex; align-items: center; gap: 2px;
+    height: 42px; padding: 0 8px; flex-shrink: 0;
+    background: var(--kw-canvas); border-bottom: 1px solid var(--kw-hairline);
+  }
+  .strip-btn {
+    width: 32px; height: 32px; border: none; background: none; border-radius: 8px;
+    display: grid; place-items: center; color: var(--kw-muted);
+  }
+  .strip-btn:hover:not(:disabled) { background: var(--kw-surface-soft); color: var(--kw-body); }
+  .strip-btn:active:not(:disabled) { background: var(--kw-surface-card); }
+  .strip-btn:disabled { opacity: 0.35; cursor: default; }
+  .strip-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .strip-gap { width: 6px; }
+
+  /* fulltextové hľadanie — paleta cez celý systém (Ctrl+K) */
+  .search-overlay {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    background: rgba(20, 20, 19, 0.30);
+    align-items: flex-start; justify-content: center; padding-top: 12vh;
+  }
+  .search-overlay.open { display: flex; }
+  .search-panel {
+    width: min(560px, calc(100vw - 32px));
+    background: var(--kw-canvas); border: 1px solid var(--kw-hairline);
+    border-radius: 14px; box-shadow: 0 18px 50px rgba(20, 20, 19, 0.25); overflow: hidden;
+  }
+  .search-panel input {
+    width: 100%; border: none; outline: none; background: transparent;
+    padding: 15px 18px; font: inherit; font-size: 15px; color: var(--kw-ink);
+    border-bottom: 1px solid var(--kw-hairline);
+  }
+  .search-results { max-height: 46vh; overflow-y: auto; padding: 6px; }
+  .search-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    border: none; background: none; padding: 9px 12px; border-radius: 9px;
+    font-size: 13.5px; color: var(--kw-body);
+  }
+  .search-item:hover, .search-item.sel { background: var(--kw-surface-soft); }
+  .search-item .grp {
+    margin-left: auto; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--kw-muted); flex-shrink: 0;
+  }
+  .search-empty { padding: 16px; color: var(--kw-muted); font-size: 13px; text-align: center; }
 
   .sidebar {
     width: 264px; flex-shrink: 0;
@@ -104,11 +151,6 @@
   }
   .side-head { display: flex; align-items: center; gap: 8px; padding: 4px 10px 14px; }
   .wordmark { font-family: "Tiempos Headline", Georgia, serif; font-size: 19px; color: var(--kw-ink); }
-  .side-collapse {
-    margin-left: auto; border: none; background: none; color: var(--kw-muted);
-    font-size: 15px; padding: 4px 6px; border-radius: 6px;
-  }
-  .side-collapse:hover { background: var(--kw-surface-card); color: var(--kw-body); }
 
   .side-new {
     display: flex; align-items: center; gap: 10px;
@@ -158,15 +200,8 @@
     display: grid; place-items: center; font-size: 12px; font-weight: 600;
   }
 
-  /* zbalený panel — obsah na celú šírku, plávajúce tlačidlo na rozbalenie (ako Claude) */
+  /* zbalený panel — obsah na celú šírku; prepína prvá ikona hornej lišty */
   .app.collapsed .sidebar { display: none; }
-  .side-expand {
-    display: none; position: fixed; top: 12px; left: 12px; z-index: 40;
-    border: 1px solid var(--kw-hairline); background: var(--kw-surface-soft); color: var(--kw-muted);
-    border-radius: 8px; padding: 6px 9px; font-size: 14px;
-  }
-  .app.collapsed ~ .side-expand, .app.collapsed .side-expand { display: block; }
-  .side-expand:hover { color: var(--kw-body); background: var(--kw-surface-card); }
 
   .page { flex: 1; overflow-y: auto; padding: 26px 32px 60px; scroll-behavior: smooth; }
   .page-inner { max-width: 1220px; margin: 0 auto; }
@@ -175,7 +210,7 @@
   /* úzke okno: sidebar sa správa ako overlay (obsah nezužuje); default zbalený rieši JS */
   @media (max-width: 900px) {
     .sidebar {
-      position: fixed; left: 0; top: 0; bottom: 0; z-index: 60;
+      position: fixed; left: 0; top: 42px; bottom: 0; z-index: 60;
       box-shadow: 6px 0 24px rgba(20, 20, 19, 0.18);
     }
     .page { padding: 22px 18px 48px; }
@@ -336,10 +371,31 @@
 </style>
 
 <div class="app" id="app">
+
+<!-- horná lišta — ovládanie 1:1 podľa Claude desktop -->
+<div class="topstrip" role="toolbar" aria-label="Hlavné ovládanie">
+  <button class="strip-btn" id="strip-sidebar" title="Zobraziť/skryť bočný panel" aria-label="Prepnúť bočný panel">
+    <svg viewBox="0 0 16 16"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/></svg>
+  </button>
+  <button class="strip-btn" id="strip-view" title="Prepínanie zobrazenia — pripravujeme" aria-label="Prepínanie zobrazenia (neaktívne)" disabled>
+    <svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="2"/><line x1="6.5" y1="2.5" x2="6.5" y2="13.5"/></svg>
+  </button>
+  <button class="strip-btn" id="strip-search" title="Hľadať vo všetkých dashboardoch a systéme (Ctrl+K)" aria-label="Hľadať">
+    <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/></svg>
+  </button>
+  <span class="strip-gap"></span>
+  <button class="strip-btn" id="strip-back" title="Späť" aria-label="Späť" disabled>
+    <svg viewBox="0 0 16 16"><line x1="13" y1="8" x2="3" y2="8"/><polyline points="7,4 3,8 7,12"/></svg>
+  </button>
+  <button class="strip-btn" id="strip-fwd" title="Dopredu" aria-label="Dopredu" disabled>
+    <svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8"/><polyline points="9,4 13,8 9,12"/></svg>
+  </button>
+</div>
+
+<div class="app-body">
 <aside class="sidebar" aria-label="Navigácia">
   <div class="side-head">
     <span class="wordmark">Kyberware</span>
-    <button class="side-collapse" id="side-collapse" title="Zbaliť panel" aria-label="Zbaliť bočný panel">⟨⟨</button>
   </div>
 
   <button class="side-new" id="side-new">
@@ -367,8 +423,6 @@
     </span>
   </div>
 </aside>
-
-<button class="side-expand" id="side-expand" title="Rozbaliť panel" aria-label="Rozbaliť bočný panel">⟩⟩</button>
 
 <main class="page">
 <div class="page-inner">
@@ -538,6 +592,15 @@
   </section>
 </div>
 </main>
+</div><!-- /.app-body -->
+</div><!-- /.app -->
+
+<!-- fulltextové hľadanie cez všetky dashboardy a systém (Ctrl+K) -->
+<div class="search-overlay" id="search-overlay" role="dialog" aria-label="Hľadanie">
+  <div class="search-panel">
+    <input type="text" id="search-input" placeholder="Hľadať v dashboardoch a systéme…" autocomplete="off">
+    <div class="search-results" id="search-results"></div>
+  </div>
 </div>
 
 <div id="tip" role="status"></div>
@@ -1095,25 +1158,121 @@
     renderOrders(); renderAssets(); renderAssetTrend();
   }
 
+  function switchFirm(key) {
+    firm = key;
+    document.querySelectorAll(".firm-item[data-firm]").forEach((c) =>
+      c.setAttribute("aria-pressed", String(c.dataset.firm === key)));
+    renderAll();
+  }
   document.querySelectorAll(".firm-item[data-firm]").forEach((item) => {
-    item.addEventListener("click", () => {
-      firm = item.dataset.firm;
-      document.querySelectorAll(".firm-item[data-firm]").forEach((c) =>
-        c.setAttribute("aria-pressed", String(c === item)));
-      renderAll();
-    });
+    item.addEventListener("click", () => { recordNav(); switchFirm(item.dataset.firm); });
   });
 
-  // bočný panel — zbalenie/rozbalenie ako v Claude appke
-  $("#side-collapse").addEventListener("click", () => $("#app").classList.add("collapsed"));
-  $("#side-expand").addEventListener("click", () => $("#app").classList.remove("collapsed"));
-  // úzke okno: štartuje zbalený (sidebar je potom overlay cez tlačidlo vľavo hore)
+  /* ===== horná lišta ===== */
+  // prepnutie bočného panelu (prvá ikona); úzke okno štartuje zbalené
+  $("#strip-sidebar").addEventListener("click", () => $("#app").classList.toggle("collapsed"));
   if (window.innerWidth <= 900) { $("#app").classList.add("collapsed"); }
 
-  // primárna akcia panelu: skok na formulár zákazky
+  // história späť/dopredu — rovnaká mechanika ako v prehliadači (stav = firma + pozícia)
+  const pageEl = document.querySelector(".page");
+  const histBack = [], histFwd = [];
+  const snapshot = () => ({ firm, scroll: pageEl.scrollTop });
+  function applyState(s) {
+    if (s.firm !== firm) { switchFirm(s.firm); }
+    pageEl.scrollTop = s.scroll;
+  }
+  function updateNavButtons() {
+    $("#strip-back").disabled = histBack.length === 0;
+    $("#strip-fwd").disabled = histFwd.length === 0;
+  }
+  function recordNav() { histBack.push(snapshot()); histFwd.length = 0; updateNavButtons(); }
+  $("#strip-back").addEventListener("click", () => {
+    if (histBack.length === 0) { return; }
+    histFwd.push(snapshot()); applyState(histBack.pop()); updateNavButtons();
+  });
+  $("#strip-fwd").addEventListener("click", () => {
+    if (histFwd.length === 0) { return; }
+    histBack.push(snapshot()); applyState(histFwd.pop()); updateNavButtons();
+  });
+  // každá navigácia sa zapisuje do histórie: sekcie v sidebari aj primárna akcia
+  document.querySelectorAll(".side-nav a").forEach((a) => a.addEventListener("click", recordNav));
   $("#side-new").addEventListener("click", () => {
+    recordNav();
     document.getElementById("sekcia-zakazky").scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(() => $("#o-name").focus(), 350);
+  });
+
+  /* ===== fulltextové hľadanie cez všetky dashboardy a systém (lupa / Ctrl+K) ===== */
+  const overlay = $("#search-overlay"), searchInput = $("#search-input"), resultsEl = $("#search-results");
+  function searchIndex() {
+    const items = [];
+    const toSection = (id) => () => document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+    items.push({ label: "Prehľad — rok a plnenie mesiaca", grp: "Sekcia", run: toSection("sekcia-prehlad") });
+    items.push({ label: "Plánované zákazky", grp: "Sekcia", run: toSection("sekcia-zakazky") });
+    items.push({ label: "Mesačné náklady podľa kategórií", grp: "Sekcia", run: toSection("sekcia-naklady") });
+    items.push({ label: "Celkový majetok", grp: "Sekcia", run: toSection("sekcia-majetok") });
+    items.push({ label: "Zdroje dát", grp: "Sekcia", run: toSection("sekcia-zdroje") });
+    items.push({ label: "Skupina MAGØRS (konsolidované)", grp: "Spoločnosť", run: () => switchFirm("group") });
+    for (const [key, f] of Object.entries(FIRMS)) {
+      items.push({ label: f.name, grp: "Spoločnosť", run: () => switchFirm(key) });
+    }
+    for (const o of orders) {
+      items.push({ label: o.name, grp: "Zákazka", run: toSection("sekcia-zakazky") });
+    }
+    for (const c of CATEGORIES) {
+      items.push({ label: c.name, grp: "Náklady", run: toSection("sekcia-naklady") });
+    }
+    for (const label of ["Bitcoin", "Ethereum", "Peniaze na účtoch", "Pohľadávky", "Hmotný a nehmotný majetok"]) {
+      items.push({ label, grp: "Majetok", run: toSection("sekcia-majetok") });
+    }
+    for (const label of ["Databáza Kyberware", "POHODA", "Money / iný ERP", "Banka (API)", "Trhové kurzy (krypto / FX)"]) {
+      items.push({ label, grp: "Systém", run: toSection("sekcia-zdroje") });
+    }
+    return items;
+  }
+  function renderResults(query) {
+    const q = query.trim().toLowerCase();
+    const hits = searchIndex().filter((it) => q === "" || it.label.toLowerCase().includes(q));
+    resultsEl.replaceChildren();
+    if (hits.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "search-empty";
+      empty.textContent = "Nič sa nenašlo — skús iný výraz.";
+      resultsEl.append(empty);
+      return;
+    }
+    hits.slice(0, 12).forEach((it, i) => {
+      const btn = document.createElement("button");
+      btn.className = "search-item" + (i === 0 ? " sel" : "");
+      const label = document.createElement("span");
+      label.textContent = it.label;
+      const grp = document.createElement("span");
+      grp.className = "grp";
+      grp.textContent = it.grp;
+      btn.append(label, grp);
+      btn.addEventListener("click", () => { closeSearch(); recordNav(); it.run(); });
+      resultsEl.append(btn);
+    });
+  }
+  function openSearch() {
+    overlay.classList.add("open");
+    searchInput.value = "";
+    renderResults("");
+    searchInput.focus();
+  }
+  function closeSearch() { overlay.classList.remove("open"); }
+  $("#strip-search").addEventListener("click", openSearch);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) { closeSearch(); } });
+  searchInput.addEventListener("input", () => renderResults(searchInput.value));
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const first = resultsEl.querySelector(".search-item");
+      if (first) { first.click(); }
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+    else if (e.key === "Escape" && overlay.classList.contains("open")) { closeSearch(); }
   });
 
   $("#yearly-table-toggle").addEventListener("click", (e) => {
