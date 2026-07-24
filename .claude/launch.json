@@ -2,12 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "kyberware-web",
-      "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "src/Kyberware.Web", "--launch-profile", "http"],
-      "port": 1337
-    },
-    {
       "name": "kyberware-api",
       "runtimeExecutable": "dotnet",
       "runtimeArgs": ["run", "--project", "src/Kyberware.Api", "--launch-profile", "http"],
