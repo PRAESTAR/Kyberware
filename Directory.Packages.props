@@ -85,7 +85,11 @@
   </ItemGroup>
 
   <ItemGroup Label="Transitive pins (CVE / vulnerability fixes)">
-    <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.9" />
+    <!--
+      System.Security.Cryptography.Xml bump 2026-07-23: 10.0.9 ma High GHSA-mmjf-rqrv-855v;
+      opravene v 10.0.10 (NuGet audit gate build blokoval - ziadny suppress, bump podla doktriny).
+    -->
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.10" />
     <PackageVersion Include="Microsoft.AspNetCore.DataProtection" Version="10.0.9" />
     <!--
       Microsoft.OpenApi pin 2026-07-01: Microsoft.AspNetCore.OpenApi 10.0.9 stále ťahá

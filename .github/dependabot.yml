@@ -1,0 +1,23 @@
+# Dependabot (ADR-0021) — automatické update PR pre závislosti.
+# PR idú do develop (Git-flow: PR vždy do develop, nie do master). NuGet verzie žijú
+# centrálne v Directory.Packages.props; pip = docs toolchain (requirements-docs.txt).
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    target-branch: "develop"
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    target-branch: "develop"
+
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    target-branch: "develop"

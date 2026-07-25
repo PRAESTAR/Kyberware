@@ -168,6 +168,36 @@ s prvým modulom pribudne `GET /api/v1/admin/modules` — agregovaný zoznam mod
 > 📐 **Záväzné pravidlá pre každého codera** (DoD, testy, bezpečnosť, verziovanie):
 > [`docs/development/guidelines.md`](docs/development/guidelines.md)
 
+## Bezpečnostný audit — OpenSSF Scorecard
+
+Snapshot k verzii **1.0.0** (sken 2026-07-25, Scorecard v5.5.0): celkové skóre **1.6/10**.
+Číslo samotné je pre **privátny jednočlenný repozitár zavádzajúce** — časť checkov má
+štrukturálny strop (self-merge PR, jediný prispievateľ, história zámerne od 1.0.0) a viacero
+checkov na privátnom repe reportuje falošné negatíva (Scorecard nevidel workflows, PR ani
+tokeny, hoci v repe sú). Hodnotu majú jednotlivé nálezy:
+
+| Check | Skóre | Interpretácia pre Kyberware |
+| --- | --- | --- |
+| Vulnerabilities | 0 | 18× PYSEC advisory v **docs toolchaine** (`requirements-docs.txt` minimá `pillow`/`cairosvg`) — netýka sa .NET kódu; rieši sa bumpom minim |
+| Dependency-Update-Tool | 0 | chýba `.github/dependabot.yml` (politika v [nuget-packages.md](docs/reference/nuget-packages.md) ho predpokladá) |
+| Branch-Protection | 0 | `master`/`develop` bez technickej ochrany — na privátnom repe vyžaduje GitHub Pro |
+| Security-Policy | 0 | chýba `SECURITY.md` |
+| SAST | 0 | falošné negatívum — Roslyn security analyzéry (`AnalysisModeSecurity=All`) bežia v builde, Scorecard vidí len CodeQL v CI |
+| License / Binary-Artifacts | 9 / 10 | v poriadku |
+| Code-Review · Contributors · CII · Fuzzing · Maintained | 0–3 | štrukturálne stropy privátneho sólo repa — bez akčného záveru |
+
+Scorecard **nie je súčasťou DoD brán** (meria hygienu repozitára, nie build — kód kryjú
+prísnejšie brány: NuGet audit, `TreatWarningsAsErrors`, security analyzéry, testy). Doktrína
+auditu a náprava nálezov z 1.0.0 (Dependabot, `SECURITY.md`, branch protection, bump minim
+docs toolchainu): [ADR-0021](docs/architecture/decisions/0021-openssf-scorecard-audit.md).
+Spúšťa sa manuálne pri release alebo kvartálne; nový výsledok zapíš sem ako ďalší snapshot:
+
+```powershell
+# binarka: https://github.com/ossf/scorecard/releases (windows_amd64)
+$env:GITHUB_AUTH_TOKEN = (gh auth token)
+.\scorecard.exe --repo=github.com/PRAESTAR/Kyberware --show-details
+```
+
 ## Dokumentácia
 
 Komplexná projektová dokumentácia (architektúra, ADR, integrácie, deployment, know-how) je v `docs/` a generuje sa cez **MkDocs Material**.

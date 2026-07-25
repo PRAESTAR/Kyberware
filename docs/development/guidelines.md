@@ -68,6 +68,9 @@ Verzie sa **neudržiavajú ručne v configu** (driftovali by) — appka ich **sa
 - **Žiadne PII v logoch** ([GDPR](data-protection.md), [ADR-0011](../architecture/decisions/0011-data-protection-gdpr.md)).
 - Hardening je v `Kyberware.Hosting` — **nereplikuj** ho inde; MCP pravidlá viď
   [MCP](../architecture/mcp.md).
+- **OpenSSF Scorecard** — periodický audit hygieny repozitára pri release (snapshot v README,
+  [ADR-0021](../architecture/decisions/0021-openssf-scorecard-audit.md)); **nie je DoD brána** —
+  vyhodnocujú sa jednotlivé nálezy, nie číslo.
 
 ## ⚡ Škálovanie — cieľ 1M používateľov na jednom serveri
 
