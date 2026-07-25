@@ -108,7 +108,7 @@
   <ItemGroup Label="Testing">
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
     <!-- FluentAssertions zámerne pinnuté na 7.x: v8+ vyžaduje komerčnú licenciu (Xceed) nad určitý obrat firmy. 7.0.0 je posledná free major verzia — nebumpovať bez licenčnej analýzy. -->
     <PackageVersion Include="FluentAssertions" Version="7.0.0" />
     <PackageVersion Include="NSubstitute" Version="5.3.0" />
