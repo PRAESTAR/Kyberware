@@ -162,6 +162,7 @@ nav:
           - architecture/decisions/0018-user-administration.md
           - architecture/decisions/0019-desktop-client-architecture.md
           - architecture/decisions/0020-client-auto-update-velopack.md
+          - architecture/decisions/0021-openssf-scorecard-audit.md
   - Backend:
       - backend/api.md
       - Application: backend/application-layer.md

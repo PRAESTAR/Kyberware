@@ -24,10 +24,15 @@ Bump verzie sa robí **výhradne v `release/` alebo `hotfix/` vetve**.
    - `pwsh ./scripts/run-tests.ps1` → **`OVERALL: OK`** (build 0/0, dependency audit `Vulnerable: 0`, všetky testy PASS),
    - commit na release vetvu (Conventional Commits, `chore(release): X.Y.Z — ...`),
    - `mkdocs build --strict` → exit 0 (spúšťaj **po commite** — git-revision-date plugin zlyháva na necommitnutých súboroch).
-6. **Push** release vetvy; merge robí používateľ:
+6. **Scorecard snapshot (ADR-0021):** spusti OpenSSF Scorecard nad repom
+   (`$env:GITHUB_AUTH_TOKEN = (gh auth token)`; binárka z ossf/scorecard releases,
+   `.\scorecard.exe --repo=github.com/PRAESTAR/Kyberware --show-details`) a aktualizuj sekciu
+   „Bezpečnostný audit — OpenSSF Scorecard" v README (skóre, dátum, verzia nástroja,
+   nové/vyriešené nálezy). **Nie je to brána** — vyhodnocuj nálezy, nie číslo.
+7. **Push** release vetvy; merge robí používateľ:
    - `release/X.Y.Z` → `master` **`--no-ff`** + **tag holým SemVer** (`X.Y.Z`),
    - `release/X.Y.Z` → `develop` (back-merge).
-7. **Nikdy:** `git push --force` na `master`/`develop`; commit/push bez pokynu používateľa.
+8. **Nikdy:** `git push --force` na `master`/`develop`; commit/push bez pokynu používateľa.
 
 ## Vydanie desktop klienta (nezávislé od platformy)
 

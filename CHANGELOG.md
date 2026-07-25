@@ -6,6 +6,19 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
 
 ## [Unreleased]
 
+### Bezpečnosť
+- **OpenSSF Scorecard — periodický audit hygieny repozitára**
+  ([ADR-0021](docs/architecture/decisions/0021-openssf-scorecard-audit.md)): snapshot k 1.0.0
+  v README; audit sa spúšťa pri release (krok v `/release` runbooku) alebo kvartálne —
+  **nie je DoD brána**, vyhodnocujú sa nálezy, nie číslo.
+- Náprava nálezov prvého skenu: **Dependabot** (`.github/dependabot.yml` —
+  nuget/github-actions/pip, týždenne, PR do `develop`), **`SECURITY.md`** (kanál na nahlásenie
+  zraniteľnosti), **branch protection** na `master`/`develop` (blokovanie force-push a mazania;
+  technické vynútenie doktríny) a bump minim docs toolchainu (`pillow>=12.3.0`,
+  `cairosvg>=2.9.0` — PYSEC advisories).
+- Bump `System.Security.Cryptography.Xml` na **10.0.10** — High advisory GHSA-mmjf-rqrv-855v
+  zachytené NuGet audit bránou po presune vývoja na nový stroj.
+
 ## [1.0.0] - 2026-07-09
 
 > **Core — základný kameň.** Prvé stabilné vydanie Kyberware: kompletné jadro platformy,
