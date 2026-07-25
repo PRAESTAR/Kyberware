@@ -52,7 +52,7 @@ jobs:
         run: mkdocs build --strict
 
       - name: Upload artifact (manuálne stiahnutie)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kyberware-docs-${{ github.sha }}
           path: site
