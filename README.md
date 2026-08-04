@@ -34,6 +34,12 @@ web UI natívny klient — technológia **MAUI Blazor Hybrid**, verejný OAuth k
 client secret v appke), komunikuje výlučne cez `Kyberware.Api`. Zatiaľ nezačaté (samostatná fáza);
 UI/dashboard sa rieši až vo finálnej verzii `1.0.0`.
 
+**Písmo:** celé UI (aj táto dokumentácia) používa
+**[Noto Sans](https://fonts.google.com/noto/specimen/Noto+Sans)** (SIL Open Font License).
+V klientovi je **zabalený v appke** (`assets/fonts/NotoSans.ttf`, variabilný TTF), nie načítaný
+z Google CDN — klient je on-prem a offline-first, externé volanie by ho v odstrihnutej sieti
+rozbilo. Licencia OFL vyžaduje, aby font sprevádzal jej text: `assets/fonts/OFL.txt`.
+
 ## Technologický stack
 
 | Oblasť | Voľba |
@@ -49,6 +55,7 @@ UI/dashboard sa rieši až vo finálnej verzii `1.0.0`.
 | Resilience | Polly |
 | Hosting | IIS na Windows Server 2019 |
 | Testy | xUnit, FluentAssertions, NSubstitute, Testcontainers |
+| Písmo (UI aj dokumentácia) | [Noto Sans](https://fonts.google.com/noto/specimen/Noto+Sans) (SIL OFL) |
 
 ## Predpoklady pre vývoj
 
