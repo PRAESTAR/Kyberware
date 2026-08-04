@@ -50,8 +50,8 @@ theme:
         icon: material/weather-sunny
         name: Prepnúť na svetlý režim
   font:
-    text: Inter
-    code: JetBrains Mono
+    text: Noto Sans
+    code: Noto Sans Mono
   icon:
     repo: fontawesome/brands/github
     edit: material/pencil

@@ -22,8 +22,10 @@
         <EnableDefaultCssItems>false</EnableDefaultCssItems>
         <Nullable>enable</Nullable>
 
-        <!-- Klient má vlastné SemVer nezávislé od platformy (ADR-0019 bod 4) — override Directory.Build.props. -->
-        <Version>0.1.0-pre-alpha</Version>
+        <!-- Klient má vlastné SemVer nezávislé od platformy (ADR-0019 bod 4) — override Directory.Build.props.
+             Prvé spoločné vydanie štartuje na rovnakom čísle ako jadro (1.0.0), ako ADR pripúšťa;
+             nezávislosť ostáva — ďalšie verzie klienta sa môžu od platformy rozísť. -->
+        <Version>1.0.0</Version>
 
         <!-- Enable XAML source generation for faster build times and improved performance.
              This generates C# code from XAML at compile time instead of runtime inflation.
@@ -42,8 +44,16 @@
         <!-- App Identifier -->
         <ApplicationId>com.magors.kyberware.desktop</ApplicationId>
 
+        <!-- Ikona .exe (apphost) — Prieskumnik, Alt+Tab, Spravca uloh. MAUI by tuto property
+             doplnilo samo z generovaneho appicon.ico, to je vsak single-entry 64x64; nas
+             znackovy .ico ma 7 velkosti (16-256), takze je ostry vsade. Taskbar to NERIESI —
+             ten sa nastavuje az za behu cez AppWindow.SetTaskbarIcon (viz MauiProgram). -->
+        <ApplicationIcon>$(MSBuildThisFileDirectory)..\..\assets\branding\kyberware.ico</ApplicationIcon>
+
         <!-- Versions -->
-        <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+        <!-- MAUI z ApplicationDisplayVersion odvodzuje InformationalVersion (a teda hlavicku
+             X-Client-Version), preto tu drz plne SemVer zhodne s <Version> vyssie — nie "1.0". -->
+        <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
         <ApplicationVersion>1</ApplicationVersion>
 
         <!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
@@ -71,8 +81,28 @@
         <!-- Malá značková ikona pre vlastný horný panel (TitleBar v App.xaml.cs) — crisp v malej veľkosti. -->
         <MauiImage Include="..\..\assets\branding\kyberware.png" Link="Resources\Images\titlebar_logo.png" BaseSize="22,22" />
 
-        <!-- Custom Fonts -->
-        <MauiFont Include="Resources\Fonts\*" />
+        <!-- Multi-size .ico vedla .exe — za behu ho potrebuje AppWindow.SetTaskbarIcon
+             (prijima cestu k .ico suboru). CopyToPublishDirectory je nutne, lebo Velopack
+             bali vystup z dotnet publish. -->
+        <None Include="..\..\assets\branding\kyberware.ico" Link="kyberware.ico"
+              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+
+        <!-- Pismo: Noto Sans (SIL OFL) — variabilny TTF, jeden fyzicky subor v assets/fonts
+             (zdroj pravdy, rovnaky vzor ako assets/branding). Zabalene v appke, nie z CDN:
+             klient je on-prem a offline-first (ADR-0019 bod 5), externe volanie by ho rozbilo.
+             Licencia OFL vyzaduje, aby text licencie sprevadzal font -> assets/fonts/OFL.txt. -->
+        <MauiFont Include="..\..\assets\fonts\NotoSans.ttf" Link="Resources\Fonts\NotoSans.ttf" />
+
+        <!-- Ten isty subor pre WebView (@font-face v wwwroot/app.css). -->
+        <Content Include="..\..\assets\fonts\NotoSans.ttf" Link="wwwroot\fonts\NotoSans.ttf"
+                 CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <Content Include="..\..\assets\fonts\OFL.txt" Link="wwwroot\fonts\OFL.txt"
+                 CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+
+        <!-- Subsety pre CJK a arabcinu (len znaky pouzite v popiske, ~16 KB spolu) — zakladne
+             Noto Sans tieto pisma neobsahuje. Regeneracia: docs/deployment/desktop-client.md. -->
+        <Content Include="..\..\assets\fonts\NotoSans*-subset.woff2" Link="wwwroot\fonts\%(Filename)%(Extension)"
+                 CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 
         <!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
         <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />

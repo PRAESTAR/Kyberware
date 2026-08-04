@@ -11,6 +11,7 @@ using Kyberware.Desktop.Configuration;
 using Kyberware.Desktop.Offline;
 using Kyberware.Desktop.Update;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.LifecycleEvents;
 using Velopack;
 
 namespace Kyberware.Desktop;
@@ -28,8 +29,31 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-            });
+                fonts.AddFont("NotoSans.ttf", "NotoSans");
+            })
+#if WINDOWS
+            // Ikona na taskbare pre **unpackaged** WinUI 3 (WindowsPackageType=None): appka nemá
+            // MSIX manifest s ikonami, takže Windows si ju na taskbare nemá odkiaľ vziať a zobrazí
+            // zástupnú. MAUI si v konštruktore okna ťahá len 32×32 z .exe (rieši titulok/Alt+Tab,
+            // nie taskbar) — taskbar sa nastavuje samostatne cez SetTaskbarIcon (Windows App SDK
+            // 1.7+). OnWindowCreated beží až po MAUI konštruktore a pred Activate, takže vyhráva.
+            .ConfigureLifecycleEvents(events => events.AddWindows(windows => windows.OnWindowCreated(window =>
+            {
+                // Multi-size .ico (16–256) kopírovaný vedľa .exe — ostrý v každej veľkosti.
+                var iconPath = Path.Combine(AppContext.BaseDirectory, "kyberware.ico");
+                if (!File.Exists(iconPath))
+                {
+                    // Chýbajúci súbor by SetIcon zhodil výnimkou a appka by nenaštartovala;
+                    // ikona je kozmetika, nie dôvod na pád (rovnaká fail-open doktrína ako inde).
+                    return;
+                }
+
+                var appWindow = window.AppWindow;
+                appWindow.SetIcon(iconPath);
+                appWindow.SetTaskbarIcon(iconPath);
+            })))
+#endif
+            ;
 
         builder.Services.AddMauiBlazorWebView();
 
