@@ -12,6 +12,14 @@ public static class ClientBuildInfo
     /// Vráti verziu klientského assembly (napr. <c>Kyberware.Desktop</c>), alebo <c>"0.0.0"</c>,
     /// ak assembly informačnú verziu nenesie.
     /// </summary>
+    /// <remarks>
+    /// Deterministický build pripája k informačnej verzii **build metadáta** (<c>+&lt;sha&gt;</c>).
+    /// Tie sa tu odrezávajú: hodnota ide do hlavičky <c>X-Client-Version</c> a server ju parsuje
+    /// ako číselné SemVer — s <c>+sha</c> by parsovanie zlyhalo a kompatibilitná kontrola
+    /// (<c>Client:MinSupportedVersion</c>, ADR-0019 bod 4) by ticho neurobila nič. Rovnaký princíp
+    /// má serverové <c>BuildInfo</c> v <c>Kyberware.Shared</c>. Pred-vydaniový suffix
+    /// (<c>-rc.1</c>) sa **zachováva** — je súčasťou verzie.
+    /// </remarks>
     public static string GetVersion(Assembly clientAssembly)
     {
         ArgumentNullException.ThrowIfNull(clientAssembly);
@@ -20,6 +28,12 @@ public static class ClientBuildInfo
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
             .InformationalVersion;
 
-        return string.IsNullOrWhiteSpace(informational) ? "0.0.0" : informational;
+        if (string.IsNullOrWhiteSpace(informational))
+        {
+            return "0.0.0";
+        }
+
+        var plus = informational.IndexOf('+', StringComparison.Ordinal);
+        return plus >= 0 ? informational[..plus] : informational;
     }
 }
