@@ -4,6 +4,57 @@
   Tokeny prevzaté ako dizajnový jazyk (nie brand identita — žiadne logá/wordmark).
 */
 
+/*
+  Noto Sans (SIL OFL) — jednotné písmo celej appky. Variabilný TTF je **zabalený v appke**
+  (wwwroot/fonts/), nie z Google CDN: klient je on-prem a offline-first (ADR-0019 bod 5),
+  externé volanie by ho v odstrihnutej sieti rozbilo a posielalo by request tretej strane.
+  Pokrýva latinku, gréčtinu a cyriliku — nie CJK/arabčinu (na tie treba Noto Sans CJK/Arabic).
+*/
+@font-face {
+    font-family: "Noto Sans";
+    src: url("fonts/NotoSans.ttf") format("truetype");
+    font-weight: 100 900;
+    font-stretch: 62.5% 100%;
+    font-style: normal;
+    font-display: swap;
+}
+
+/*
+  CJK, arabčinu ani dévanágarí základné Noto Sans neobsahuje. Namiesto celých rodín (Noto Sans
+  SC ~17 MB, JP ~9 MB, Arabic ~0,8 MB, Devanagari ~0,6 MB) sú tu **subsety len s použitými
+  znakmi** popisky — spolu ~28 KB.
+  Rovnaký názov rodiny + `unicode-range` = prehliadač si sám vyberie správny súbor podľa znaku,
+  takže `font-family` sa nikde nemení. Regenerácia po zmene textov: pozri
+  docs/deployment/desktop-client.md.
+*/
+@font-face {
+    font-family: "Noto Sans";
+    src: url("fonts/NotoSansSC-subset.woff2") format("woff2");
+    unicode-range: U+51FA, U+5373, U+5C06, U+63A8; /* 即将推出 */
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("fonts/NotoSansJP-subset.woff2") format("woff2");
+    unicode-range: U+516C, U+65E5, U+8FD1, U+958B; /* 近日公開 */
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("fonts/NotoSansArabic-subset.woff2") format("woff2");
+    unicode-range: U+0627-0628, U+0631, U+0642, U+064A-064B; /* قريبًا */
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("fonts/NotoSansDevanagari-subset.woff2") format("woff2");
+    unicode-range: U+0906, U+091C, U+0926, U+0930, U+0932, U+0939, U+093E, U+0948, U+094D; /* जल्द आ रहा है */
+    font-display: swap;
+}
+
 :root {
     /* Light — krémový canvas */
     --kw-canvas: #faf9f5;
@@ -23,6 +74,11 @@
     --kw-error-fg: #c64545;
     --kw-offline-bg: #f7eedd;
     --kw-offline-fg: #8a6a1f;
+
+    /* Úvodná obrazovka — vlastné tokeny, lebo je vždy tmavá (viď .kw-splash). */
+    --kw-splash-bg: #181715;
+    --kw-splash-ink: #ffffff;
+    --kw-loader: #e0322a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -51,15 +107,15 @@
 html, body {
     background-color: var(--kw-canvas);
     color: var(--kw-body);
-    font-family: Inter, "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif;
+    font-family: "Noto Sans", "Segoe UI Variable Text", "Segoe UI", sans-serif;
     font-size: 16px;
     line-height: 1.55;
     margin: 0;
 }
 
-/* Nadpisy nesú editoriálny serif hlas (Copernicus/Tiempos fallback stack). */
+/* Nadpisy zatiaľ tiež Noto Sans (jednotné písmo); typografia sa bude ladiť s dashboard UI. */
 h1, h2, h3, .kw-display {
-    font-family: "Tiempos Headline", Georgia, Garamond, "Times New Roman", serif;
+    font-family: "Noto Sans", "Segoe UI Variable Text", "Segoe UI", sans-serif;
     font-weight: 400;
     color: var(--kw-ink);
     letter-spacing: -0.02em;
@@ -177,7 +233,7 @@ label {
     border-radius: 12px;
     background: var(--kw-surface-card);
     color: var(--kw-body);
-    font-family: "JetBrains Mono", Consolas, ui-monospace, monospace;
+    font-family: "Noto Sans", "Segoe UI", sans-serif;
     font-size: 13px;
     line-height: 1.6;
     white-space: pre-wrap;
@@ -210,65 +266,15 @@ label {
 }
 
 /*
-  Horná lišta (Components/TopStrip.razor + statická kópia v index.html) — ovládanie 1:1 podľa
-  Claude desktop. V 1.0.0 sú všetky tlačidlá neaktívne (funkcie prídu s dashboard UI);
-  jediný aktívny prvok je update chip vpravo v lište.
-*/
-.kw-topstrip {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    height: 42px;
-    padding: 0 8px;
-    background: var(--kw-canvas);
-    border-bottom: 1px solid var(--kw-hairline);
-}
-
-.kw-strip-btn {
-    width: 32px;
-    height: 32px;
-    border: none;
-    background: none;
-    border-radius: 8px;
-    display: grid;
-    place-items: center;
-    color: var(--kw-muted);
-    cursor: pointer;
-}
-
-.kw-strip-btn:hover:not(:disabled) {
-    background: var(--kw-surface-soft);
-    color: var(--kw-body);
-}
-
-.kw-strip-btn:disabled {
-    opacity: 0.35;
-    cursor: default;
-}
-
-.kw-strip-btn svg {
-    width: 16px;
-    height: 16px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.kw-strip-gap {
-    width: 6px;
-}
-
-/*
   Auto-update chip (ADR-0020, Components/UpdatePill.razor) — UX presne ako Claude appka:
   objaví sa vpravo hore, až keď je nová verzia ticho stiahnutá; klik reštartuje do novej verzie.
-  Pozícia zarovnaná do riadku hornej lišty (42px, chip 32px → top 5px).
+  Shell 1.0.0 nemá žiadnu vlastnú lištu (len natívny TitleBar), takže chip pláva v pravom
+  hornom rohu obsahu.
 */
 .kw-update-pill {
     position: fixed;
-    top: 5px;
-    right: 8px;
+    top: 12px;
+    right: 12px;
     z-index: 100;
     display: inline-flex;
     align-items: center;
@@ -308,6 +314,10 @@ label {
 
 @media (prefers-reduced-motion: reduce) {
     .kw-update-dot { animation: none; }
+
+    /* Bez animácií necháme len prvý jazyk — správa je rovnaká, blikanie textu odpadá. */
+    .kw-caption span { animation: none; opacity: 0; }
+    .kw-caption span:first-child { opacity: 1; }
 }
 
 /*
@@ -316,85 +326,118 @@ label {
   pred aj po naštartovaní WebView, plynulý prechod. Všetky farby cez tokeny (light/dark automaticky).
 */
 .kw-splash {
-    /* pod hornou lištou (42px) — splash vypĺňa zvyšok okna bez scrollu */
-    min-height: calc(100vh - 42px);
+    /* shell nemá vlastnú lištu — splash vypĺňa celé okno bez scrollu */
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: var(--kw-canvas);
+    /*
+      Úvodná obrazovka je **vždy tmavá**, nezávisle od systémovej témy: zemeguľa aj biela
+      popiska sú navrhnuté na tmavé pozadie a na krémovom canvase by biely text zmizol.
+      Zvyšok appky tému naďalej rešpektuje.
+    */
+    background: var(--kw-splash-bg);
 }
 
 .kw-scene {
     width: 200px;
     height: 200px;
-    perspective: 640px;
     margin-bottom: 48px;
 }
 
+/*
+  Zemeguľa je <canvas> — kreslí ju js/globe.js ako **textúrovanú guľu** (inverzná ortografická
+  projekcia na pixel + Lambertovo tieňovanie). Preto tu nie je žiadna geometria ani farba, len
+  rozmer plátna; paleta gule (modrá/zelená) žije v globe.js, lebo je to obrazový prvok, nie
+  súčasť koralovej UI palety.
+*/
 .kw-globe {
-    position: relative;
+    display: block;
     width: 200px;
     height: 200px;
-    transform-style: preserve-3d;
-    animation: kw-spin 9s linear infinite;
-}
-
-.kw-ring {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    border: 1.25px solid var(--kw-primary);
-    border-radius: 50%;
-    box-sizing: border-box;
-}
-
-.kw-mer, .kw-eq {
-    width: 180px;
-    height: 180px;
-    margin: -90px 0 0 -90px;
-}
-
-.kw-par-t, .kw-par-b {
-    width: 138px;
-    height: 138px;
-    margin: -69px 0 0 -69px;
-    opacity: 0.6;
 }
 
 .kw-track {
     width: 280px;
     height: 6px;
-    background: var(--kw-hairline);
+    /* Splash je vždy tmavý, takže dráha nesmie brať tému — inak by v light režime svietila. */
+    background: rgb(255 255 255 / 12%);
     border-radius: 999px;
     overflow: hidden;
 }
 
+/* Jeden cyklus pruhu = 3 s = jeden jazyk v popiske (načítanie a preklopenie idú spolu). */
 .kw-fill {
     height: 100%;
     width: 0;
-    background: var(--kw-primary);
+    background: var(--kw-loader);
     border-radius: 999px;
-    animation: kw-fill 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    animation: kw-fill 3s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
-/* Verzálkové „ČOSKORO" — eyebrow štýl (obsah príde ďalšou verziou, nie nekonečné načítavanie). */
+/*
+  Popiska „Už čoskoro" rotuje 9 svetovými jazykmi po 3 s (celý cyklus 27 s). Je to **čisté CSS**
+  bez JS zámerne: rovnaké značkovanie beží v pred-boot splashi (index.html) aj v Blazor komponente
+  (LoadingGlobe.razor), takže prechod pri štarte WebView nie je vidieť. Jazyky sú vyskladané tak,
+  aby ich pokrylo zabalené Noto Sans (latinka + cyrilika) — žiadny škaredý fallback.
+*/
 .kw-caption {
+    position: relative;
+    width: 100%;
+    height: 20px;
     margin-top: 22px;
+    text-align: center;
     font-size: 13px;
     font-weight: 600;
-    color: var(--kw-muted);
+    color: var(--kw-splash-ink);
     letter-spacing: 0.18em;
+    text-transform: uppercase;
 }
 
-@keyframes kw-spin {
-    from { transform: rotateY(0); }
-    to { transform: rotateY(360deg); }
+.kw-caption span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    /* step-end = žiadna interpolácia: text sa v okamihu dokončenia pruhu proste vymení. */
+    animation: kw-caption-cycle 27s step-end infinite;
 }
+
+/*
+  Arabčina aj dévanágarí sú spájané písma — arabčina ligatúrami, hindčina horným ťahom
+  (širorékha). Rozpal medzi znakmi by ich rozlomil, preto pre ne letter-spacing vypíname.
+*/
+.kw-caption span[lang="ar"],
+.kw-caption span[lang="hi"] {
+    letter-spacing: normal;
+}
+
+.kw-caption span:nth-child(1) { animation-delay: 0s; }
+.kw-caption span:nth-child(2) { animation-delay: 3s; }
+.kw-caption span:nth-child(3) { animation-delay: 6s; }
+.kw-caption span:nth-child(4) { animation-delay: 9s; }
+.kw-caption span:nth-child(5) { animation-delay: 12s; }
+.kw-caption span:nth-child(6) { animation-delay: 15s; }
+.kw-caption span:nth-child(7) { animation-delay: 18s; }
+.kw-caption span:nth-child(8) { animation-delay: 21s; }
+.kw-caption span:nth-child(9) { animation-delay: 24s; }
+
 
 @keyframes kw-fill {
     0% { width: 0; opacity: 1; }
     64% { width: 100%; opacity: 1; }
     82% { width: 100%; opacity: 1; }
     100% { width: 100%; opacity: 0; }
+}
+
+/*
+  Jeden jazyk = 3 s z 27 s cyklu (11,111 %). Bez prelínania — v spojení so `step-end` drží
+  hodnota od svojej značky až po ďalšiu, takže text sa vymení skokom presne na hranici 3 s
+  (keď sa dokončí plniaci sa pruh).
+*/
+@keyframes kw-caption-cycle {
+    0%      { opacity: 1; }
+    11.111% { opacity: 0; }
+    100%    { opacity: 0; }
 }

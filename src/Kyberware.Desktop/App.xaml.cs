@@ -13,10 +13,8 @@ public partial class App : Application
 
 		// Vlastný horný panel v štýle Claude appky — značkové logo + wordmark vľavo, pozadie
 		// splýva s canvasom obsahu (light/dark podľa systému, zladené s wwwroot/app.css).
-		// POZN.: MAUI TitleBar je Windows/Mac Catalyst-only a v aktuálnom *unpackaged* dev builde
-		// (WindowsPackageType=None) sa nerenderuje — Windows zobrazuje default caption; farba +
-		// logo + ikony (canvas, taskbar) postačujú pre 1.0.0. Panel sa aktivuje po zabalení
-		// klienta (MSIX/App Installer, ADR-0019 bod 3) — pripravená infra, nie mŕtvy kód.
+		// Renderuje sa aj v unpackaged builde (WindowsPackageType=None); ikonu na taskbare
+		// určuje samostatne ikona .exe (<ApplicationIcon> v csproj), nie tento panel.
 		var titleBar = new TitleBar
 		{
 			Title = "Kyberware",
