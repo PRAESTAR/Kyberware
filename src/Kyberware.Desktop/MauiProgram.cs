@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Kyberware.Client;
 using Kyberware.Client.Api;
 using Kyberware.Client.Auth;
@@ -51,6 +52,18 @@ public static class MauiProgram
                 var appWindow = window.AppWindow;
                 appWindow.SetIcon(iconPath);
                 appWindow.SetTaskbarIcon(iconPath);
+
+                // Hranatý dizajnový jazyk appky (viď wwwroot/app.css) — Windows 11 by inak cez DWM
+                // automaticky zaoblil rohy okna nad hranatým obsahom. DWMWA_WINDOW_CORNER_PREFERENCE
+                // je dostupný len od Windows 11 (build 22000+); na staršom Windowe volanie zlyhá
+                // potichu (fail-open, rovnaká doktrína ako pri ikone vyššie) a okno má default rohy.
+                var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+                var cornerPreference = DwmWindowCornerPreference.DoNotRound;
+                NativeMethods.DwmSetWindowAttribute(
+                    hwnd,
+                    DwmWindowAttribute.WindowCornerPreference,
+                    ref cornerPreference,
+                    sizeof(DwmWindowCornerPreference));
             })))
 #endif
             ;
@@ -103,3 +116,30 @@ public static class MauiProgram
         return builder.Build();
     }
 }
+
+#if WINDOWS
+/// <summary>P/Invoke na dwmapi.dll pre <see cref="DwmWindowAttribute.WindowCornerPreference"/> — žiadny
+/// spravovaný ekvivalent vo Windows App SDK, štandardný spôsob pre WinUI 3 desktop appky.</summary>
+internal static class NativeMethods
+{
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmSetWindowAttribute(
+        nint hwnd,
+        DwmWindowAttribute attribute,
+        ref DwmWindowCornerPreference value,
+        int cbAttribute);
+}
+
+internal enum DwmWindowAttribute
+{
+    WindowCornerPreference = 33,
+}
+
+internal enum DwmWindowCornerPreference
+{
+    Default = 0,
+    DoNotRound = 1,
+    Round = 2,
+    RoundSmall = 3,
+}
+#endif

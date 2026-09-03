@@ -143,7 +143,7 @@ h1:focus {
     outline: none;
 }
 
-/* Primárne tlačidlo — koralové CTA (výška 40px, 8px radius, 14px/500). */
+/* Primárne tlačidlo — koralové CTA (výška 40px, hranaté rohy, 14px/500). */
 .kw-btn {
     display: inline-flex;
     align-items: center;
@@ -151,7 +151,7 @@ h1:focus {
     height: 40px;
     padding: 0 20px;
     border: none;
-    border-radius: 8px;
+    border-radius: 0;
     background-color: var(--kw-primary);
     color: var(--kw-on-primary);
     font-family: inherit;
@@ -176,7 +176,7 @@ input[type="text"], input:not([type]) {
     height: 40px;
     padding: 0 14px;
     border: 1px solid var(--kw-hairline);
-    border-radius: 8px;
+    border-radius: 0;
     background-color: var(--kw-canvas);
     color: var(--kw-ink);
     font-family: inherit;
@@ -204,7 +204,7 @@ label {
 .kw-status {
     display: inline-block;
     padding: 8px 14px;
-    border-radius: 8px;
+    border-radius: 0;
     font-size: 14px;
     margin-top: 12px;
 }
@@ -230,7 +230,7 @@ label {
     overflow: auto;
     padding: 24px;
     border: 1px solid var(--kw-hairline);
-    border-radius: 12px;
+    border-radius: 0;
     background: var(--kw-surface-card);
     color: var(--kw-body);
     font-family: "Noto Sans", "Segoe UI", sans-serif;
@@ -282,7 +282,7 @@ label {
     background: var(--kw-primary);
     color: var(--kw-on-primary);
     border: none;
-    border-radius: 999px;
+    border-radius: 0;
     padding: 7px 15px;
     font: inherit;
     font-size: 13px;
@@ -302,7 +302,7 @@ label {
 .kw-update-dot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-on-primary);
     animation: kw-update-pulse 2s ease-in-out infinite;
 }
@@ -363,7 +363,7 @@ label {
     height: 6px;
     /* Splash je vždy tmavý, takže dráha nesmie brať tému — inak by v light režime svietila. */
     background: rgb(255 255 255 / 12%);
-    border-radius: 999px;
+    border-radius: 0;
     overflow: hidden;
 }
 
@@ -372,7 +372,7 @@ label {
     height: 100%;
     width: 0;
     background: var(--kw-loader);
-    border-radius: 999px;
+    border-radius: 0;
     animation: kw-fill 3s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
