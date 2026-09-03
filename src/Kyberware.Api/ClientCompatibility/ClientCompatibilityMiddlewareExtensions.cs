@@ -46,12 +46,18 @@ public static class ClientCompatibilityMiddlewareExtensions
         });
     }
 
-    // SemVer suffix (-rc.1 a pod.) sa pre porovnanie major.minor.patch odstráni — System.Version
-    // ho neparsuje, no pre kompatibilitný gate stačí porovnanie číselnej časti.
+    // Z SemVer sa pre porovnanie major.minor.patch odreže build metadáta (+<sha>, pridáva ich
+    // deterministický build) aj pred-vydaniový suffix (-rc.1) — System.Version ani jedno
+    // neparsuje. Metadáta sa musia odrezať PRVÉ: pri "1.0.0+sha" (bez pomlčky) by inak parsovanie
+    // zlyhalo a gate by ticho prepustil aj nepodporovaného klienta.
     private static bool TryParseVersion(string value, out Version version)
     {
-        var dashIndex = value.IndexOf('-', StringComparison.Ordinal);
-        var core = dashIndex >= 0 ? value[..dashIndex] : value;
+        var plusIndex = value.IndexOf('+', StringComparison.Ordinal);
+        var withoutMetadata = plusIndex >= 0 ? value[..plusIndex] : value;
+
+        var dashIndex = withoutMetadata.IndexOf('-', StringComparison.Ordinal);
+        var core = dashIndex >= 0 ? withoutMetadata[..dashIndex] : withoutMetadata;
+
         return Version.TryParse(core, out version!);
     }
 }

@@ -47,8 +47,10 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   zapisuje lokálnu konfiguráciu mimo inštalačného balíčka appky.
 - **Offline read-only cache** — LiteDB (pure-managed, embedded) šifrovaná heslom chráneným
   Windows DPAPI, cache-aside per pohľad; žiadne zápisy offline.
-- **Verziovanie klienta** — vlastné SemVer nezávislé od platformy, kompatibilita cez `/api/v1`
-  kontrakt + `Client:MinSupportedVersion` (hlavička `X-Client-Version`, staršia verzia dostane
+- **Verziovanie klienta** — vlastné SemVer nezávislé od platformy; prvé spoločné vydanie
+  štartuje na rovnakom čísle ako jadro (**klient `1.0.0`**, ADR-0019 bod 4 to pripúšťa),
+  ďalšie verzie sa môžu rozísť. Kompatibilita cez `/api/v1` kontrakt +
+  `Client:MinSupportedVersion` (hlavička `X-Client-Version`, staršia verzia dostane
   `426 Upgrade Required`).
 - **Auto-update cez Velopack** ([ADR-0020](docs/architecture/decisions/0020-client-auto-update-velopack.md)) —
   UX presne ako Claude appka: feed (interný IIS priečinok, `UpdateFeedUrl` v `clientsettings.json`)
@@ -68,14 +70,28 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   hooks, `agents/`, `output-styles/`); pripravené šablóny (`CLAUDE.local.md.example`,
   `.claude/rules/README.md`) a gitignore vzor — nič sa nepridáva do zásoby, len pri spúšťači.
 - **Vizuál v dizajnovom jazyku Claude appky** — teplý krémový canvas + koralový akcent + tmavý
-  charcoal (light/dark podľa systému, CSS tokeny) a **úvodná obrazovka** s rotujúcou zemeguľou
-  (`LoadingGlobe` + pred-boot splash v `index.html`, plynulý prechod) a nápisom **„ČOSKORO"**
-  — shell nič nenačítava, obsah (dashboard UI) príde ďalšou verziou cez auto-update.
-- **Horná lišta** (`TopStrip`) — ovládanie 1:1 podľa Claude desktop (bočný panel, prepínanie
-  zobrazenia, hľadanie, späť/dopredu); v 1.0.0 všetky tlačidlá zámerne **neaktívne** — funkcie
-  zapne dashboard UI. Jediný aktívny prvok je update chip zarovnaný vpravo v lište.
+  charcoal (light/dark podľa systému, CSS tokeny) a **úvodná obrazovka** s rotujúcou zemeguľou —
+  `<canvas>` s **textúrovanou guľou** (procedurálny povrch: machová zeleň, piesočné pásma,
+  zvírená hladina, lem pobrežia a polárne čiapky; Lambertovo tieňovanie; inverzná ortografická
+  projekcia na pixel s predpočítanými poľami, takže beží plynulo bez WebGL; `wwwroot/js/globe.js`,
+  pobrežia generované z Natural Earth skriptom `scripts/generate-world-map.py`). Splash je
+  **vždy tmavý** s **bielou popiskou** a **červeným** plniacim sa pruhom — (`LoadingGlobe` +
+  pred-boot splash v `index.html`, plynulý prechod) a nápisom **„UŽ ČOSKORO"**,
+  ktorý **rotuje 9 svetovými jazykmi po 3 s** (sk, en, zh-Hans, ja, de, es, pt, ar, hi) synchronizovane
+  s plniacim sa pruhom (čisté CSS, bez JS) — shell nič nenačítava, obsah (dashboard UI) príde
+  ďalšou verziou cez auto-update.
+- **Písmo [Noto Sans](https://fonts.google.com/noto/specimen/Noto+Sans)** (SIL OFL) v celom UI aj
+  v dokumentácii. V klientovi **zabalené v appke** (`assets/fonts/`, variabilný TTF zdieľaný
+  natívnou vrstvou aj WebView), nie z Google CDN — on-prem a offline-first klient nesmie závisieť
+  od externého volania. Znaky pre CJK, arabčinu a dévanágarí nesú **subsetované fonty s ~28 KB**
+  namiesto ~27 MB celých rodín. Text licencie OFL sprevádza font (`assets/fonts/OFL.txt`).
+- **Shell bez navigačnej lišty** — jediné chrome je natívny `TitleBar` (značkové logo +
+  wordmark); žiadne neaktívne ovládanie, ktoré by pôsobilo ako rozbitá appka. Navigácia príde
+  s dashboard UI, ktoré ju naplní funkciou. Jediný aktívny prvok shellu je update chip vpravo hore.
 - Značková ikona (červená lebka, priehľadné pozadie) na `.exe`, splash screene, taskbare aj
-  MkDocs favicone.
+  MkDocs favicone. Unpackaged build nemá MSIX manifest, takže taskbar sa nastavuje za behu cez
+  `AppWindow.SetTaskbarIcon` (Windows App SDK 1.7+) — `<ApplicationIcon>` rieši len `.exe`
+  (Prieskumník, Alt+Tab); viď [Natívny klient](docs/deployment/desktop-client.md).
 
 ### Bezpečnostné jadro — MCP (Master Control Program)
 - **MCP** ([ADR-0014](docs/architecture/decisions/0014-mcp-master-control-program.md)) — riadiace

@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Kyberware.Client;
 using Kyberware.Client.Api;
 using Kyberware.Client.Auth;
@@ -11,6 +12,7 @@ using Kyberware.Desktop.Configuration;
 using Kyberware.Desktop.Offline;
 using Kyberware.Desktop.Update;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.LifecycleEvents;
 using Velopack;
 
 namespace Kyberware.Desktop;
@@ -28,8 +30,43 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-            });
+                fonts.AddFont("NotoSans.ttf", "NotoSans");
+            })
+#if WINDOWS
+            // Ikona na taskbare pre **unpackaged** WinUI 3 (WindowsPackageType=None): appka nemá
+            // MSIX manifest s ikonami, takže Windows si ju na taskbare nemá odkiaľ vziať a zobrazí
+            // zástupnú. MAUI si v konštruktore okna ťahá len 32×32 z .exe (rieši titulok/Alt+Tab,
+            // nie taskbar) — taskbar sa nastavuje samostatne cez SetTaskbarIcon (Windows App SDK
+            // 1.7+). OnWindowCreated beží až po MAUI konštruktore a pred Activate, takže vyhráva.
+            .ConfigureLifecycleEvents(events => events.AddWindows(windows => windows.OnWindowCreated(window =>
+            {
+                // Multi-size .ico (16–256) kopírovaný vedľa .exe — ostrý v každej veľkosti.
+                var iconPath = Path.Combine(AppContext.BaseDirectory, "kyberware.ico");
+                if (!File.Exists(iconPath))
+                {
+                    // Chýbajúci súbor by SetIcon zhodil výnimkou a appka by nenaštartovala;
+                    // ikona je kozmetika, nie dôvod na pád (rovnaká fail-open doktrína ako inde).
+                    return;
+                }
+
+                var appWindow = window.AppWindow;
+                appWindow.SetIcon(iconPath);
+                appWindow.SetTaskbarIcon(iconPath);
+
+                // Hranatý dizajnový jazyk appky (viď wwwroot/app.css) — Windows 11 by inak cez DWM
+                // automaticky zaoblil rohy okna nad hranatým obsahom. DWMWA_WINDOW_CORNER_PREFERENCE
+                // je dostupný len od Windows 11 (build 22000+); na staršom Windowe volanie zlyhá
+                // potichu (fail-open, rovnaká doktrína ako pri ikone vyššie) a okno má default rohy.
+                var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+                var cornerPreference = DwmWindowCornerPreference.DoNotRound;
+                NativeMethods.DwmSetWindowAttribute(
+                    hwnd,
+                    DwmWindowAttribute.WindowCornerPreference,
+                    ref cornerPreference,
+                    sizeof(DwmWindowCornerPreference));
+            })))
+#endif
+            ;
 
         builder.Services.AddMauiBlazorWebView();
 
@@ -79,3 +116,30 @@ public static class MauiProgram
         return builder.Build();
     }
 }
+
+#if WINDOWS
+/// <summary>P/Invoke na dwmapi.dll pre <see cref="DwmWindowAttribute.WindowCornerPreference"/> — žiadny
+/// spravovaný ekvivalent vo Windows App SDK, štandardný spôsob pre WinUI 3 desktop appky.</summary>
+internal static class NativeMethods
+{
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmSetWindowAttribute(
+        nint hwnd,
+        DwmWindowAttribute attribute,
+        ref DwmWindowCornerPreference value,
+        int cbAttribute);
+}
+
+internal enum DwmWindowAttribute
+{
+    WindowCornerPreference = 33,
+}
+
+internal enum DwmWindowCornerPreference
+{
+    Default = 0,
+    DoNotRound = 1,
+    Round = 2,
+    RoundSmall = 3,
+}
+#endif

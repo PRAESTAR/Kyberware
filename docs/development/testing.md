@@ -183,7 +183,7 @@ Každý test je v logu označený ako **PASS**, **WARNING** (skipped — aj s d�
 ================================================================
  Kyberware - test log
 ================================================================
-Version (compiled): 0.1.0
+Version (compiled): 1.0.0
 Git commit        : dd06792
 Git branch        : devel
 Date / time       : 2026-06-21 21:14:14 +02:00
@@ -206,6 +206,15 @@ Total: 4   PASS: 2   WARNING(skip): 1   ERROR: 1
 ---------------- RESULT ----------------
 OVERALL: FAILURE
 ```
+
+!!! warning "Pred spustením zavri bežiacu appku"
+    Skript buildí **celé riešenie**, takže bežiaci `Kyberware.Api` alebo `Kyberware.Desktop`
+    drží zamknuté výstupné súbory a build padne na `MSB3027` / `MSB3021`
+    („file is locked by…"). Nie je to chyba kódu — zavri appku a spusti znova:
+
+    ```powershell
+    Get-Process -Name 'Kyberware.Desktop','Kyberware.Api' -ErrorAction SilentlyContinue | Stop-Process -Force
+    ```
 
 !!! note "Poznámka k Windows PowerShell"
     Skript je úmyselne písaný v **ASCII** (zdroj) a TRX/`.props` číta cez `XmlDocument.Load()`,

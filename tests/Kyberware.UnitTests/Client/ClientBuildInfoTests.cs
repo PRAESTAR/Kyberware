@@ -17,6 +17,19 @@ public sealed class ClientBuildInfoTests
     }
 
     [Fact]
+    public void Verzia_neobsahuje_build_metadata_a_je_parsovatelna()
+    {
+        // Deterministický build pripája +<sha>; hodnota ide do hlavičky X-Client-Version a server
+        // ju parsuje ako číselné SemVer — s metadátami by kompatibilitný gate ticho neurobil nič.
+        var version = ClientBuildInfo.GetVersion(Assembly.GetExecutingAssembly());
+
+        version.Should().NotContain("+", "build metadáta sa musia odrezať");
+
+        var core = version.Split('-')[0];
+        Version.TryParse(core, out _).Should().BeTrue("číselná časť musí ostať parsovateľná");
+    }
+
+    [Fact]
     public void Null_assembly_zlyha()
     {
         var act = () => ClientBuildInfo.GetVersion(null!);

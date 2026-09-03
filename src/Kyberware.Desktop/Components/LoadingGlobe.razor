@@ -5,20 +5,23 @@
 *@
 <div class="kw-splash">
     <div class="kw-scene">
-        <div class="kw-globe">
-            <div class="kw-ring kw-mer" style="transform:rotateY(0deg)"></div>
-            <div class="kw-ring kw-mer" style="transform:rotateY(30deg)"></div>
-            <div class="kw-ring kw-mer" style="transform:rotateY(60deg)"></div>
-            <div class="kw-ring kw-mer" style="transform:rotateY(90deg)"></div>
-            <div class="kw-ring kw-mer" style="transform:rotateY(120deg)"></div>
-            <div class="kw-ring kw-mer" style="transform:rotateY(150deg)"></div>
-            <div class="kw-ring kw-eq" style="transform:rotateX(90deg)"></div>
-            <div class="kw-ring kw-par-t" style="transform:translateY(-58px) rotateX(90deg)"></div>
-            <div class="kw-ring kw-par-b" style="transform:translateY(58px) rotateX(90deg)"></div>
-        </div>
+        <canvas class="kw-globe" aria-hidden="true"></canvas>
     </div>
     <div class="kw-track"><div class="kw-fill"></div></div>
-    @* „ČOSKORO" namiesto „Načítava sa…" — 1.0.0 shell nič nenačítava; obsah príde ďalšou verziou
-       (auto-update, ADR-0020). Nekonečné „načítavanie" by pôsobilo ako zaseknutá appka. *@
-    <div class="kw-caption">ČOSKORO</div>
+    @* „Už čoskoro" namiesto „Načítava sa…" — 1.0.0 shell nič nenačítava; obsah príde ďalšou
+       verziou (auto-update, ADR-0020). Nekonečné „načítavanie" by pôsobilo ako zaseknutá appka.
+       Popiska rotuje 9 jazykmi po 3 s (CSS, .kw-caption; verzálky rieši text-transform) —
+       rovnaký blok je aj v pred-boot splashi wwwroot/index.html, pri zmene uprav OBE kópie.
+       Znaky pre CJK a arabčinu nesú subsetované fonty (viď @font-face v app.css). *@
+    <div class="kw-caption">
+        <span lang="sk">Už čoskoro</span>
+        <span lang="en">Coming soon</span>
+        <span lang="zh-Hans">即将推出</span>
+        <span lang="ja">近日公開</span>
+        <span lang="de">Demnächst</span>
+        <span lang="es">Próximamente</span>
+        <span lang="pt">Em breve</span>
+        <span lang="ar" dir="rtl">قريبًا</span>
+        <span lang="hi">जल्द आ रहा है</span>
+    </div>
 </div>

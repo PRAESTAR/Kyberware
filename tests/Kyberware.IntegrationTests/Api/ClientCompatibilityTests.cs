@@ -76,9 +76,26 @@ public sealed class ClientCompatibilityTests
     }
 
     [Theory]
+    [InlineData("1.4.9+abc123")]      // deterministický build pripája build metadáta (+<sha>)
+    [InlineData("1.4.9-rc.1+abc123")] // pred-vydanie aj s metadátami
+    public async Task Starsi_klient_s_build_metadatami_tiez_dostane_426(string clientVersion)
+    {
+        using var host = await StartHostAsync(minSupportedVersion: "1.5.0");
+        using var client = host.GetTestServer().CreateClient();
+
+        var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/", UriKind.Relative));
+        request.Headers.Add("X-Client-Version", clientVersion);
+        using var response = await client.SendAsync(request);
+
+        response.StatusCode.Should().Be((HttpStatusCode)426,
+            "build metadáta nesmú rozbiť parsovanie verzie — inak by gate ticho prepustil aj nepodporovaného klienta");
+    }
+
+    [Theory]
     [InlineData("1.5.0")]
     [InlineData("2.0.0")]
     [InlineData("1.5.0-rc.1")]
+    [InlineData("1.5.0+abc123")]
     public async Task Rovnaka_alebo_novsia_verzia_prejde(string clientVersion)
     {
         using var host = await StartHostAsync(minSupportedVersion: "1.5.0");
