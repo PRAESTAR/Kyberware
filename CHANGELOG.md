@@ -18,6 +18,13 @@ projekt používa [SemVer](https://semver.org/lang/sk/).
   `cairosvg>=2.9.0` — PYSEC advisories).
 - Bump `System.Security.Cryptography.Xml` na **10.0.10** — High advisory GHSA-mmjf-rqrv-855v
   zachytené NuGet audit bránou po presune vývoja na nový stroj.
+- Bump `Testcontainers.MsSql`/`Testcontainers.MongoDb` na **4.15.0** — dve High advisories
+  (GHSA-mggc-4xg6-vcxf, GHSA-q939-rpr3-3284) v tranzitívnom `SSH.NET 2025.1.0`; nová verzia
+  Testcontainers ťahá patchnutý **SSH.NET 2026.0.0**. Advisory sa **neumlčovalo**, balík sa bumpol.
+- Bump `BouncyCastle.Cryptography` na **2.7.0** — vynútené predchádzajúcim bumpom
+  (`SSH.NET 2026.0.0` vyžaduje `>= 2.7.0`, inak NU1109 downgrade konflikt). Dotýka sa krypto
+  jadra (`Kyberware.Security`, ADR-0009), preto overené celou krypto sadou: ML-KEM-768 a hybrid
+  KEM round-tripy, ML-DSA-65 a ECDSA podpisy, RSA-OAEP a Argon2id — všetko PASS.
 
 ## [1.0.0] - 2026-07-09
 
